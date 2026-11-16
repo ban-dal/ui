@@ -1,16 +1,16 @@
 import type { ButtonSize, ButtonVariant } from "./types"
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition-colors select-none " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 " +
+  "inline-flex items-center justify-center gap-2 rounded-control font-medium whitespace-nowrap transition-colors select-none " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
   "data-disabled:cursor-not-allowed data-disabled:opacity-50 data-pending:cursor-wait data-pending:opacity-70"
 
 const variants: Record<ButtonVariant, string> = {
-  default: "bg-neutral-900 text-white hover:not-data-disabled:bg-neutral-700",
-  secondary: "bg-neutral-100 text-neutral-900 hover:not-data-disabled:bg-neutral-200",
-  outline: "border border-neutral-400 bg-white text-neutral-900 hover:not-data-disabled:bg-neutral-100",
-  ghost: "text-neutral-900 hover:not-data-disabled:bg-neutral-100",
-  destructive: "bg-red-700 text-white hover:not-data-disabled:bg-red-800",
+  default: "bg-primary text-on-primary hover:not-data-disabled:bg-primary-hover",
+  secondary: "bg-secondary text-on-secondary hover:not-data-disabled:bg-secondary-hover",
+  outline: "border border-input bg-canvas text-default hover:not-data-disabled:bg-muted",
+  ghost: "text-default hover:not-data-disabled:bg-muted",
+  destructive: "bg-destructive text-on-destructive hover:not-data-disabled:bg-destructive-hover",
 }
 
 const sizes: Record<ButtonSize, string> = {

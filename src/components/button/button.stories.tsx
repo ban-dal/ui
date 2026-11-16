@@ -64,7 +64,7 @@ export const FocusableWhenDisabled: Story = {
   render: (args, { globals }) => (
     <div className="flex items-center gap-3">
       <ButtonFor impl={globals.impl ?? defaultImplementation} {...args} />
-      <p id="publish-hint" className="text-sm text-neutral-700">
+      <p id="publish-hint" className="text-sm text-muted">
         Add a title to publish.
       </p>
     </div>
@@ -80,8 +80,8 @@ export const Comparison: Story = {
   render: (args) => (
     <div className="grid gap-6 sm:grid-cols-2">
       {implementations.map(({ id, title }) => (
-        <section key={id} aria-labelledby={`${id}-title`} className="flex flex-col gap-3 rounded-lg border border-neutral-300 p-4">
-          <h2 id={`${id}-title`} className="text-sm font-semibold text-neutral-900">
+        <section key={id} aria-labelledby={`${id}-title`} className="flex flex-col gap-3 rounded-lg border border-default p-4">
+          <h2 id={`${id}-title`} className="text-sm font-semibold text-default">
             {title}
           </h2>
           <div className="flex flex-wrap gap-2">

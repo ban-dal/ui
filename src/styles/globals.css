@@ -1,5 +1,6 @@
 @layer ui-sdk;
 @import "tailwindcss";
+@import "./tokens.css";
 
 @custom-variant data-pending (&[data-pending]);
 @custom-variant data-disabled (&[data-disabled]);
