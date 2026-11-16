@@ -89,6 +89,7 @@ describe.each(Object.entries(buttonImplementations))("Button contract: %s", (_im
     await expect.element(button).toHaveAttribute("aria-busy", "true")
     await expect.element(button).toHaveAttribute("aria-disabled", "true")
     await expect.element(button).toHaveAttribute("data-pending")
+    await expect.element(button).toHaveAccessibleName("Save")
     await expect.element(button).toHaveFocus()
     await userEvent.keyboard("{Enter}")
     expect(onClick).toHaveBeenCalledOnce()

@@ -1,6 +1,7 @@
 import { Button as BaseButton } from "@base-ui/react/button"
 import { useState, type MouseEvent } from "react"
-import { buttonClassName } from "../styles"
+import { ButtonSpinner } from "../spinner"
+import { buttonClassName, buttonLabelClassName } from "../styles"
 import type { ButtonProps } from "../types"
 
 // Base UI has no pending state, so this tracks the Promise from onClick to match the shared contract.
@@ -13,6 +14,7 @@ export function Button({
   disabled = false,
   focusableWhenDisabled = false,
   onClick,
+  children,
   ...props
 }: ButtonProps) {
   const [pending, setPending] = useState(false)
@@ -39,6 +41,9 @@ export function Button({
       data-pending={pending ? "" : undefined}
       onClick={handleClick}
       className={buttonClassName(variant, size, className)}
-    />
+    >
+      <span className={buttonLabelClassName}>{children}</span>
+      <ButtonSpinner />
+    </BaseButton>
   )
 }

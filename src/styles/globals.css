@@ -4,3 +4,6 @@
 
 @custom-variant data-pending (&[data-pending]);
 @custom-variant data-disabled (&[data-disabled]);
+
+/* Idle: neither disabled nor busy. Hover and press feedback only apply here. */
+@custom-variant interactive (&:not([data-disabled], [data-pending]));
