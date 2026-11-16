@@ -1,0 +1,32 @@
+/*
+ * EmailInput's own parts. The field and the suggestion list reuse Combobox's module (see styles.ts).
+ * Rules sit in the `components` layer so a Tailwind utility passed through `className` still wins.
+ * The layer order is restated here because this file can load before globals.css.
+ */
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  /* Places the completion mirror over the input's text. */
+  .control {
+    position: relative;
+  }
+
+  /*
+   * Draws the input's text while a chosen domain animates in (revealCompletion in behavior.ts), since an
+   * input can't animate part of its text. Its box, padding and font are copied from the input inline.
+   */
+  .mirror {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    white-space: pre;
+    pointer-events: none;
+  }
+
+  /* The domain the suggestion added; inline-block so it can slide. */
+  .mirrorAdded {
+    display: inline-block;
+  }
+}
