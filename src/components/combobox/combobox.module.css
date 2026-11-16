@@ -1,0 +1,202 @@
+/*
+ * Combobox states and motion. The control reuses the Input group (input.module.css), so a combobox sits
+ * in a form exactly like a text field. Tokens come from src/styles/tokens.css.
+ * Rules sit in the `components` layer so a Tailwind utility passed through `className` still wins.
+ * The layer order is restated here because this file can load before globals.css.
+ */
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  /* The clear and trigger buttons sit closer to the edge than text does. */
+  .control {
+    --input-padding-end: --spacing(2);
+  }
+
+  /* Clear and trigger buttons. 24px meets the WCAG 2.2 minimum target size. */
+  .iconButton {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: --spacing(6);
+    height: --spacing(6);
+    border-radius: var(--radius-sm);
+    color: var(--text-color-muted);
+    cursor: default;
+    transition-property: color, opacity, scale;
+    transition-duration: var(--transition-duration-press);
+    transition-timing-function: var(--ease-out);
+
+    /* The clear button only appears after typing or choosing; it grows in from 75%. */
+    @starting-style {
+      opacity: 0;
+      scale: 0.75;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      @starting-style {
+        scale: 1;
+      }
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--text-color-default);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--outline-color-focus);
+    }
+  }
+
+  /* Turns with the list: open points up. `data-open` is ui-sdk's attribute, `data-popup-open` Base UI's. */
+  .chevron {
+    width: --spacing(4);
+    height: --spacing(4);
+    transition: rotate var(--transition-duration-popover) var(--ease-out);
+
+    :is([data-open], [data-popup-open]) > & {
+      rotate: 180deg;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  /*
+   * The list's height cap. Put it on the element that receives --available-height (ui-sdk's content,
+   * Base UI's positioner): ui-sdk registers that property as non-inheriting for the whole page.
+   */
+  .listHeight {
+    --list-height: min(var(--available-height), 18rem);
+  }
+
+  .positioner {
+    z-index: 50;
+  }
+
+  /*
+   * Opens from the control: fades and scales up from 96% over 200ms, and leaves faster (150ms).
+   * The list is as wide as the control, so it grows from the middle of the edge touching it (from data-side;
+   * ui-sdk reports --transform-origin as the popup's corner when anchored to the control).
+   * Under reduced motion only the fade remains.
+   */
+  .popup {
+    z-index: 50;
+    width: var(--anchor-width);
+    max-height: var(--list-height);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: --spacing(1);
+    border: 1px solid var(--border-color-default);
+    border-radius: var(--radius-surface);
+    background-color: var(--background-color-surface);
+    color: var(--text-color-default);
+    box-shadow: var(--shadow-lg);
+    outline: none;
+    transform-origin: top;
+    transition-property: opacity, scale;
+    transition-duration: var(--transition-duration-popover);
+    transition-timing-function: var(--ease-out);
+
+    &[data-side="top"] {
+      transform-origin: bottom;
+    }
+
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+      scale: 0.96;
+
+      @media (prefers-reduced-motion: reduce) {
+        scale: 1;
+      }
+    }
+
+    &[data-ending-style] {
+      transition-duration: var(--transition-duration-tooltip);
+    }
+  }
+
+  /*
+   * Rows that appear while filtering fade in (opacity only, since this runs on every keystroke).
+   * The highlight appears instantly and fades out only for the pointer, so the mouse leaves a short trail
+   * while arrow keys stay crisp. Base UI has no modality attribute; its wrapper sets data-modality itself.
+   */
+  .item {
+    display: flex;
+    align-items: center;
+    gap: --spacing(2);
+    padding: --spacing(1.5) --spacing(2);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    cursor: default;
+    user-select: none;
+    outline: none;
+    transition-property: opacity, background-color;
+    transition-duration: var(--transition-duration-press);
+    transition-timing-function: var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    &[data-highlighted] {
+      background-color: var(--background-color-muted);
+    }
+
+    &[data-highlighted],
+    [data-modality="keyboard"] & {
+      transition-property: opacity;
+    }
+
+    &[data-disabled] {
+      opacity: 0.5;
+    }
+  }
+
+  .indicator {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    width: --spacing(4);
+    height: --spacing(4);
+    margin-inline-start: auto;
+    color: var(--text-color-default);
+  }
+
+  .empty {
+    padding: --spacing(1.5) --spacing(2);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--text-color-muted);
+    transition: opacity var(--transition-duration-press) var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  /* While a query matches, the rest of the label recedes and the match turns bold, so it never relies on color alone. */
+  .matchRest {
+    color: var(--text-color-muted);
+  }
+
+  .match {
+    background-color: transparent;
+    color: var(--text-color-default);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .icon {
+    width: --spacing(4);
+    height: --spacing(4);
+  }
+}
