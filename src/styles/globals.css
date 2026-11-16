@@ -1,0 +1,5 @@
+@layer ui-sdk;
+@import "tailwindcss";
+
+@custom-variant data-pending (&[data-pending]);
+@custom-variant data-disabled (&[data-disabled]);
