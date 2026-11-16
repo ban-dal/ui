@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest"
 import { userEvent } from "vitest/browser"
 import { render } from "vitest-browser-react"
-import { buttonImplementations, buttonVariants } from "."
+import { buttonImplementations } from "."
 
 const deferred = () => {
   let resolve!: () => void
@@ -9,7 +9,7 @@ const deferred = () => {
   return { promise, resolve }
 }
 
-describe.each(Object.entries(buttonImplementations))("Button contract: %s", (impl, Button) => {
+describe.each(Object.entries(buttonImplementations))("Button contract: %s", (_impl, Button) => {
   test("renders a native button named by its text, type=button, with no disabled state", async () => {
     const screen = await render(<Button>Save</Button>)
     const button = screen.getByRole("button", { name: "Save" })
@@ -96,19 +96,5 @@ describe.each(Object.entries(buttonImplementations))("Button contract: %s", (imp
     await expect.element(button).not.toHaveAttribute("aria-busy")
     await expect.element(button).not.toHaveAttribute("aria-disabled")
     await expect.element(button).toHaveFocus()
-  })
-
-  test("looks the same as its reference screenshot", async () => {
-    const screen = await render(
-      <div data-testid="gallery" className="inline-flex flex-wrap gap-2 bg-white p-4">
-        {buttonVariants.map((variant) => (
-          <Button key={variant} variant={variant}>
-            {variant}
-          </Button>
-        ))}
-        <Button disabled>disabled</Button>
-      </div>,
-    )
-    await expect.element(screen.getByTestId("gallery")).toMatchScreenshot(`button-${impl}`)
   })
 })

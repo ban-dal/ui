@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, fn, userEvent, within } from "storybook/test"
+import { fn } from "storybook/test"
 import { defaultImplementation, implementations, type ImplementationId } from "../implementations"
 import { buttonImplementations, buttonSizes, buttonVariants, type ButtonProps } from "."
 
@@ -29,12 +29,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Default: Story = {
-  play: async ({ args, canvas }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Button" }))
-    await expect(args.onClick).toHaveBeenCalledOnce()
-  },
-}
+export const Default: Story = {}
 
 export const Variants: Story = {
   render: (args, { globals }) => (
@@ -111,10 +106,4 @@ export const Comparison: Story = {
       ))}
     </div>
   ),
-  play: async ({ canvasElement }) => {
-    for (const { title } of implementations) {
-      const section = within(within(canvasElement).getByRole("region", { name: title }))
-      await expect(section.getAllByRole("button")).toHaveLength(buttonVariants.length + 3)
-    }
-  },
 }

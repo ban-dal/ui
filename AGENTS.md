@@ -21,9 +21,9 @@ src/components/<name>/
   base-ui/<name>.tsx        # @base-ui/react implementation
   index.ts                  # <name>Implementations map, keyed by ImplementationId
   <name>.stories.tsx        # renders the implementation picked in the Storybook toolbar, plus a Comparison story
-  <name>.contract.test.tsx  # describe.each over every implementation: keyboard, focus, ARIA, screenshot
+  <name>.contract.test.tsx  # describe.each over every implementation: keyboard, focus, ARIA
 ```
 
-- `npm run storybook`: browse components; switch libraries with the Implementation toolbar.
-- `npm run test:components`: contract tests in Chromium. `npm run test:update-screenshots` rewrites the reference screenshots.
-- `npm run test:storybook`: runs every story's play function and the a11y checks.
+- `npm run storybook`: browse components; switch libraries with the Implementation toolbar. Check visual differences here, with the Comparison story, rather than in tests.
+- `npm run test:components`: contract tests in Chromium.
+- `npm run test:storybook`: renders every story and runs its a11y checks.

@@ -12,8 +12,7 @@
     "build-storybook": "storybook build",
     "test": "vitest",
     "test:components": "vitest run --project components",
-    "test:storybook": "vitest run --project storybook",
-    "test:update-screenshots": "vitest run --project components --update"
+    "test:storybook": "vitest run --project storybook"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
