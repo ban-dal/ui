@@ -96,8 +96,9 @@
   /* Durations by usage, read by `duration-*`. UI stays under 300ms; only modals and drawers go above. */
   --transition-duration-press: 160ms; /* press and hover feedback */
   --transition-duration-tooltip: 150ms;
-  --transition-duration-popover: 200ms; /* popovers, menus, selects */
-  --transition-duration-resize: 150ms; /* a popup resizing as its content changes, often on every keystroke */
+  --transition-duration-popover: 260ms; /* popovers, menus, selects */
+  --transition-duration-resize: 220ms; /* a popup resizing as its content changes, often on every keystroke */
+  --transition-duration-highlight: 120ms; /* the active option in a list, moved by pointer or keyboard */
   --transition-duration-modal: 250ms;
   --transition-duration-drawer: 400ms;
 

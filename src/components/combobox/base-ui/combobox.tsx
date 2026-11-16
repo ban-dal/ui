@@ -1,5 +1,5 @@
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox"
-import { useMemo, useRef, useState, type KeyboardEvent } from "react"
+import { useMemo, useRef, useState } from "react"
 import { ClearIcon } from "../../input/clear-icon"
 import { animateCommittedText, useComboboxSearch, useListMotion } from "../behavior"
 import { CheckIcon, ChevronIcon, LeavingRows, MatchedLabel } from "../parts"
@@ -19,10 +19,6 @@ import {
 } from "../styles"
 import type { ComboboxProps } from "../types"
 
-const navigationKeys = new Set(["ArrowDown", "ArrowUp", "Home", "End", "PageDown", "PageUp"])
-
-// Base UI doesn't say whether the keyboard or the pointer moved the highlight, which the item styles need
-// (arrow keys move it instantly, the pointer leaves a short fade). This tracks it as ui-sdk's data-modality does.
 // Base UI keeps a Hangul composition intact but only filters once a syllable is committed, so the list is
 // filtered here from the live input text (`filteredItems`), the same way as the ui-sdk wrapper.
 export function Combobox({
@@ -54,7 +50,6 @@ export function Combobox({
   const selected = value !== undefined ? value : uncontrolledValue
   const { setText, query, visibleOptions } = useComboboxSearch(options, selected == null ? undefined : labels.get(selected))
   const visibleValues = useMemo(() => visibleOptions.map((option) => option.value), [visibleOptions])
-  const [modality, setModality] = useState<"keyboard" | "pointer">("pointer")
   const { onOpenChange, setPopup, leaving, settle } = useListMotion(visibleOptions)
 
   return (
@@ -81,7 +76,6 @@ export function Combobox({
           aria-label={ariaLabel}
           aria-describedby={ariaDescribedBy}
           aria-invalid={invalid || undefined}
-          onKeyDown={(event: KeyboardEvent) => navigationKeys.has(event.key) && setModality("keyboard")}
           className={comboboxInputClassName}
         />
         {clearable && (
@@ -97,8 +91,6 @@ export function Combobox({
         <BaseCombobox.Positioner anchor={control} sideOffset={4} className={`${comboboxPositionerClassName} ${comboboxListHeightClassName}`}>
           <BaseCombobox.Popup
             ref={setPopup}
-            data-modality={modality}
-            onPointerMove={() => setModality("pointer")}
             className={`${comboboxPopupClassName} ${comboboxPositionedPopupClassName}`}
           >
             <BaseCombobox.Empty className={comboboxEmptyClassName}>{emptyMessage}</BaseCombobox.Empty>

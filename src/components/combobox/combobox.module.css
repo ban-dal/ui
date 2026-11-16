@@ -133,8 +133,7 @@
   /*
    * Rows that appear while filtering fade in and rise 4px into place, as long as the list's height easing
    * (useListMotion in behavior.ts slides the rows that stay and fades the ones that leave). Reduced motion
-   * keeps the fade only. The highlight appears instantly and fades out only for the pointer, so the mouse leaves a short trail
-   * while arrow keys stay crisp. Base UI has no modality attribute; its wrapper sets data-modality itself.
+   * keeps the fade only. The highlight fades in and out briefly (120ms) for the pointer and the keyboard alike.
    */
   .item {
     display: flex;
@@ -148,7 +147,7 @@
     user-select: none;
     outline: none;
     transition-property: opacity, translate, background-color;
-    transition-duration: var(--transition-duration-resize), var(--transition-duration-resize), var(--transition-duration-press);
+    transition-duration: var(--transition-duration-resize), var(--transition-duration-resize), var(--transition-duration-highlight);
     transition-timing-function: var(--ease-out);
 
     @starting-style {
@@ -162,11 +161,6 @@
 
     &[data-highlighted] {
       background-color: var(--background-color-muted);
-    }
-
-    &[data-highlighted],
-    [data-modality="keyboard"] & {
-      transition-property: opacity, translate;
     }
 
     &[data-disabled] {
