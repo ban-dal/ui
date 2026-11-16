@@ -1,0 +1,149 @@
+/*
+ * Button states and motion. Tokens come from src/styles/tokens.css.
+ * Rules sit in the `components` layer so a Tailwind utility passed through `className` still wins.
+ * The layer order is restated here because this file can load before globals.css.
+ */
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-control);
+    font-weight: var(--font-weight-medium);
+    white-space: nowrap;
+    user-select: none;
+    transition-property: color, background-color, border-color, scale;
+    transition-duration: var(--transition-duration-press);
+    transition-timing-function: var(--ease-out);
+
+    &:focus-visible {
+      outline: 2px solid var(--outline-color-focus);
+      outline-offset: 2px;
+    }
+
+    /* Press feedback while idle (neither disabled nor busy), dropped under reduced motion. */
+    @media (prefers-reduced-motion: no-preference) {
+      &:active:not([data-disabled], [data-pending]) {
+        scale: 0.97;
+      }
+    }
+
+    /* Base UI also sets data-disabled while pending; pending must look busy, not unavailable. */
+    &[data-disabled]:not([data-pending]) {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    &[data-pending] {
+      cursor: wait;
+    }
+  }
+
+  /* Variants: fill, text, and a hover fill that only applies while idle on devices that hover. */
+  .default {
+    --hover-fill: var(--background-color-primary-hover);
+    background-color: var(--background-color-primary);
+    color: var(--text-color-on-primary);
+  }
+
+  .secondary {
+    --hover-fill: var(--background-color-secondary-hover);
+    background-color: var(--background-color-secondary);
+    color: var(--text-color-on-secondary);
+  }
+
+  .outline {
+    --hover-fill: var(--background-color-muted);
+    border: 1px solid var(--border-color-input);
+    background-color: var(--background-color-canvas);
+    color: var(--text-color-default);
+  }
+
+  .ghost {
+    --hover-fill: var(--background-color-muted);
+    color: var(--text-color-default);
+  }
+
+  .destructive {
+    --hover-fill: var(--background-color-destructive-hover);
+    background-color: var(--background-color-destructive);
+    color: var(--text-color-on-destructive);
+  }
+
+  @media (hover: hover) {
+    :is(.default, .secondary, .outline, .ghost, .destructive):hover:not([data-disabled], [data-pending]) {
+      background-color: var(--hover-fill);
+    }
+  }
+
+  .sm {
+    height: --spacing(8);
+    padding-inline: --spacing(3);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  .md {
+    height: --spacing(10);
+    padding-inline: --spacing(4);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  .lg {
+    height: --spacing(12);
+    padding-inline: --spacing(6);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  /* Hidden with opacity, not visibility: hidden text would drop out of the accessible name and the width would collapse. */
+  .label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: --spacing(2);
+    transition: opacity var(--transition-duration-press) var(--ease-out);
+
+    [data-pending] & {
+      opacity: 0;
+    }
+  }
+
+  /* Enters after 100ms so quick actions never flash a spinner; leaving has no delay. */
+  .spinner {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: --spacing(4);
+    height: --spacing(4);
+    opacity: 0;
+    scale: 0.9;
+    transition-property: opacity, scale;
+    transition-duration: var(--transition-duration-press);
+    transition-timing-function: var(--ease-out);
+
+    [data-pending] & {
+      opacity: 1;
+      scale: 1;
+      transition-delay: 100ms;
+      animation: spin 1s linear infinite;
+
+      /* Still turning, so the busy state stays legible, but slowly. */
+      @media (prefers-reduced-motion: reduce) {
+        animation-duration: 6s;
+      }
+    }
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}

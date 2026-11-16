@@ -1,0 +1,153 @@
+/*
+ * Text field states and motion. Tokens come from src/styles/tokens.css.
+ * Rules sit in the `components` layer so a Tailwind utility passed through `className` still wins.
+ * The layer order is restated here because this file can load before globals.css.
+ */
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  /*
+   * The border, fill and focus halo sit on the group so addons and the clear button share one box.
+   * State is read from the native input inside, the same for every implementation.
+   * Later rules win on purpose: hover < focus < invalid, then the read-only and disabled fills.
+   */
+  .group {
+    --halo: transparent;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: --spacing(2);
+    padding-inline: var(--input-padding) var(--input-padding-end, var(--input-padding));
+    border: 1px solid var(--border-color-field);
+    border-radius: var(--radius-control);
+    background-color: var(--background-color-field);
+    color: var(--text-color-default);
+    cursor: text;
+    /* The halo is always 3px and only changes color, so the box never appears to grow. */
+    box-shadow: 0 0 0 3px var(--halo), var(--shadow-xs);
+    transition-property: border-color, box-shadow, background-color;
+    transition-duration: var(--transition-duration-press);
+    transition-timing-function: var(--ease-out);
+
+    /* Hover only where the field can be edited. */
+    @media (hover: hover) {
+      &:hover:not(:has(input:disabled, input[readonly])) {
+        border-color: var(--border-color-field-hover);
+      }
+    }
+
+    /* The ring follows only the input's focus, so a focused clear button keeps its own ring. */
+    &:has(input:focus-visible) {
+      --halo: var(--ring-color-focus);
+      border-color: var(--border-color-focus);
+
+      /* Forced colors drop box-shadow; a transparent outline shows as the system focus color. */
+      @media (forced-colors: active) {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+      }
+    }
+
+    &:has(input[aria-invalid="true"]) {
+      border-color: var(--border-color-error);
+
+      &:has(input:focus-visible) {
+        --halo: var(--ring-color-error);
+      }
+    }
+
+    &:has(input[readonly]) {
+      background-color: var(--background-color-muted);
+    }
+
+    /* A gray fill marks disabled; the resting field stays on the canvas so it never reads as disabled. */
+    &:has(input:disabled) {
+      background-color: var(--background-color-muted);
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  /* 16px text below the sm breakpoint stops iOS Safari from zooming the page when the input takes focus. */
+  .sm,
+  .md {
+    --input-padding: --spacing(3);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+
+    @variant sm {
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+    }
+  }
+
+  .sm {
+    height: --spacing(8);
+  }
+
+  .md {
+    height: --spacing(10);
+  }
+
+  .lg {
+    --input-padding: --spacing(4);
+    height: --spacing(12);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  .input {
+    height: 100%;
+    min-width: 0;
+    flex: 1;
+    background-color: transparent;
+    outline: none;
+
+    &::placeholder {
+      color: var(--text-color-placeholder);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  .addon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    color: var(--text-color-muted);
+    user-select: none;
+  }
+
+  /* 24px meets the WCAG 2.2 minimum target size; the negative margin keeps the group's padding visually even. */
+  .clear {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: --spacing(6);
+    height: --spacing(6);
+    margin-inline-end: --spacing(-1);
+    border-radius: var(--radius-sm);
+    color: var(--text-color-muted);
+    cursor: default;
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--text-color-default);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--outline-color-focus);
+    }
+  }
+
+  .icon {
+    width: --spacing(4);
+    height: --spacing(4);
+  }
+}

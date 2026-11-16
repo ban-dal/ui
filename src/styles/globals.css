@@ -1,21 +1,3 @@
 @layer ui-sdk;
 @import "tailwindcss";
 @import "./tokens.css";
-
-@custom-variant data-pending (&[data-pending]);
-@custom-variant data-disabled (&[data-disabled]);
-
-/* Idle: neither disabled nor busy. Hover and press feedback only apply here. */
-@custom-variant interactive (&:not([data-disabled], [data-pending]));
-
-/* Text field groups, read from the native input inside so every implementation styles the same. */
-@custom-variant field-focus (&:has(input:focus-visible));
-@custom-variant field-invalid (&:has(input[aria-invalid="true"]));
-/* Hover only while the border would otherwise sit at rest. */
-@custom-variant field-hover {
-  @media (hover: hover) {
-    &:hover:not(:has(input:disabled, input[readonly], input:focus-visible, input[aria-invalid="true"])) {
-      @slot;
-    }
-  }
-}

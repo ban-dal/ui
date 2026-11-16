@@ -16,13 +16,22 @@ Each atomic component has one props contract and one implementation per headless
 ```
 src/components/<name>/
   types.ts                  # shared props contract
-  styles.ts                 # shared Tailwind classes, styled from data-* state
+  <name>.module.css         # states, pseudo-classes, transitions and keyframes, styled from data-* state
+  styles.ts                 # maps the module's classes to the parts both implementations render
   ui-sdk/<name>.tsx         # @ui-sdk/react implementation
   base-ui/<name>.tsx        # @base-ui/react implementation
   index.ts                  # <name>Implementations map, keyed by ImplementationId
   <name>.stories.tsx        # renders the implementation picked in the Storybook toolbar, plus a Comparison story
   <name>.contract.test.tsx  # describe.each over every implementation: keyboard, focus, ARIA
 ```
+
+## Styling
+
+- Components style themselves in a CSS Module, not Tailwind classes. Use native nesting, `@starting-style` and `@media (prefers-reduced-motion)` there, and read tokens from `src/styles/tokens.css` with `var()`.
+- Each module starts with `@layer theme, base, components, utilities;` and `@reference "../../styles/globals.css";`, and puts its rules in `@layer components`, so a Tailwind utility passed through `className` still wins. `--spacing()` and `@variant` work there.
+- Tailwind is for tokens, page and story layout, and one-off overrides through `className`.
+
+## Commands
 
 - `npm run storybook`: browse components; switch libraries with the Implementation toolbar. Check visual differences here, with the Comparison story, rather than in tests.
 - `npm run test:components`: contract tests in Chromium.
