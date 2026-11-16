@@ -27,7 +27,8 @@
 
   /* Text */
   --text-color-default: var(--color-neutral-950);
-  --text-color-muted: var(--color-neutral-600); /* hints, placeholders, secondary text */
+  --text-color-muted: var(--color-neutral-600); /* hints and secondary text */
+  --text-color-placeholder: var(--color-neutral-500); /* lighter than muted so it never reads as a value; 4.5:1 */
 
   /* Borders */
   --border-color-default: var(--color-neutral-200); /* dividers and surface edges (decorative) */
@@ -35,6 +36,18 @@
 
   /* Focus */
   --outline-color-focus: var(--color-blue-600);
+  --border-color-focus: var(--color-blue-600); /* a field's border while focused, needs 3:1 */
+  --ring-color-focus: --alpha(var(--color-blue-500) / 25%); /* soft halo around a focused field */
+  --ring-color-error: --alpha(var(--color-red-500) / 25%);
+
+  /*
+   * Text fields: a quiet border at rest, so forms read calm.
+   * The fill matches the canvas; a gray fill reads as disabled, which uses `bg-muted`.
+   * The resting border is decorative (below 3:1); the focused border carries the 3:1 boundary.
+   */
+  --background-color-field: var(--color-white);
+  --border-color-field: var(--color-neutral-200);
+  --border-color-field-hover: var(--color-neutral-300);
 
   /* Action intents: fill, its hover, and the text on it */
   --background-color-primary: var(--color-neutral-900);
@@ -103,11 +116,19 @@
 
       --text-color-default: var(--color-neutral-50);
       --text-color-muted: var(--color-neutral-400);
+      --text-color-placeholder: var(--color-neutral-400); /* neutral-500 drops below 4.5:1 on dark fills */
 
       --border-color-default: var(--color-neutral-800);
       --border-color-input: var(--color-neutral-500);
 
       --outline-color-focus: var(--color-blue-400);
+      --border-color-focus: var(--color-blue-400);
+      --ring-color-focus: --alpha(var(--color-blue-400) / 30%);
+      --ring-color-error: --alpha(var(--color-red-500) / 30%);
+
+      --background-color-field: var(--color-neutral-950);
+      --border-color-field: var(--color-neutral-800);
+      --border-color-field-hover: var(--color-neutral-700);
 
       --background-color-primary: var(--color-neutral-50);
       --background-color-primary-hover: var(--color-neutral-300);
