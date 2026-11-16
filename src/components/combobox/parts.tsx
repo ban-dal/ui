@@ -1,5 +1,6 @@
 import { matchLabel } from "./match"
-import { comboboxIconClassName, comboboxMatchClassName, comboboxMatchRestClassName } from "./styles"
+import type { LeavingRow } from "./behavior"
+import { comboboxIconClassName, comboboxItemClassName, comboboxLeavingClassName, comboboxMatchClassName, comboboxMatchRestClassName } from "./styles"
 
 /** The label with the part that matched the query marked. Its text content stays the whole label. */
 export function MatchedLabel({ label, query }: { label: string; query: string }) {
@@ -28,4 +29,30 @@ export function CheckIcon() {
       <path d="M3.5 8.5l3 3 6-7" />
     </svg>
   )
+}
+
+/**
+ * Rows that just left the list, drawn where they were while they fade out. Hidden from assistive
+ * technology and the pointer: they are pictures of rows, not options.
+ */
+export function LeavingRows<T extends { label: string }>({
+  rows,
+  query,
+  onDone,
+}: {
+  rows: LeavingRow<T>[]
+  query: string
+  onDone: (key: number) => void
+}) {
+  return rows.map((row) => (
+    <div
+      key={row.key}
+      aria-hidden="true"
+      className={`${comboboxItemClassName} ${comboboxLeavingClassName}`}
+      style={{ top: row.top, height: row.height }}
+      onAnimationEnd={() => onDone(row.key)}
+    >
+      <MatchedLabel label={row.option.label} query={query} />
+    </div>
+  ))
 }

@@ -97,6 +97,7 @@
   --transition-duration-press: 160ms; /* press and hover feedback */
   --transition-duration-tooltip: 150ms;
   --transition-duration-popover: 200ms; /* popovers, menus, selects */
+  --transition-duration-resize: 150ms; /* a popup resizing as its content changes, often on every keystroke */
   --transition-duration-modal: 250ms;
   --transition-duration-drawer: 400ms;
 

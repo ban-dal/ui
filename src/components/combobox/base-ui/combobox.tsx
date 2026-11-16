@@ -1,8 +1,8 @@
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox"
 import { useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { ClearIcon } from "../../input/clear-icon"
-import { animateCommittedText, useComboboxSearch } from "../behavior"
-import { CheckIcon, ChevronIcon, MatchedLabel } from "../parts"
+import { animateCommittedText, useComboboxSearch, useListMotion } from "../behavior"
+import { CheckIcon, ChevronIcon, LeavingRows, MatchedLabel } from "../parts"
 import {
   comboboxChevronClassName,
   comboboxControlClassName,
@@ -11,8 +11,10 @@ import {
   comboboxInputClassName,
   comboboxItemClassName,
   comboboxItemIndicatorClassName,
+  comboboxListClassName,
   comboboxListHeightClassName,
   comboboxPopupClassName,
+  comboboxPositionedPopupClassName,
   comboboxPositionerClassName,
 } from "../styles"
 import type { ComboboxProps } from "../types"
@@ -53,6 +55,7 @@ export function Combobox({
   const { setText, query, visibleOptions } = useComboboxSearch(options, selected == null ? undefined : labels.get(selected))
   const visibleValues = useMemo(() => visibleOptions.map((option) => option.value), [visibleOptions])
   const [modality, setModality] = useState<"keyboard" | "pointer">("pointer")
+  const { onOpenChange, setPopup, leaving, settle } = useListMotion(visibleOptions)
 
   return (
     <BaseCombobox.Root
@@ -67,6 +70,7 @@ export function Combobox({
       }}
       onInputValueChange={(next) => setText(next)}
       filteredItems={visibleValues}
+      onOpenChange={(next) => onOpenChange(next)}
       itemToStringLabel={labelOf}
       autoHighlight
     >
@@ -92,14 +96,15 @@ export function Combobox({
       <BaseCombobox.Portal>
         <BaseCombobox.Positioner anchor={control} sideOffset={4} className={`${comboboxPositionerClassName} ${comboboxListHeightClassName}`}>
           <BaseCombobox.Popup
+            ref={setPopup}
             data-modality={modality}
             onPointerMove={() => setModality("pointer")}
-            className={comboboxPopupClassName}
+            className={`${comboboxPopupClassName} ${comboboxPositionedPopupClassName}`}
           >
             <BaseCombobox.Empty className={comboboxEmptyClassName}>{emptyMessage}</BaseCombobox.Empty>
-            <BaseCombobox.List>
+            <BaseCombobox.List className={comboboxListClassName}>
               {(item: string) => (
-                <BaseCombobox.Item key={item} value={item} disabled={disabledValues.has(item)} className={comboboxItemClassName}>
+                <BaseCombobox.Item key={item} data-option={item} value={item} disabled={disabledValues.has(item)} className={comboboxItemClassName}>
                   <MatchedLabel label={labelOf(item)} query={query} />
                   <BaseCombobox.ItemIndicator className={comboboxItemIndicatorClassName}>
                     <CheckIcon />
@@ -107,6 +112,7 @@ export function Combobox({
                 </BaseCombobox.Item>
               )}
             </BaseCombobox.List>
+            <LeavingRows rows={leaving} query={query} onDone={settle} />
           </BaseCombobox.Popup>
         </BaseCombobox.Positioner>
       </BaseCombobox.Portal>

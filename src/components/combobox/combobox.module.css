@@ -88,8 +88,11 @@
     z-index: 50;
     width: var(--anchor-width);
     max-height: var(--list-height);
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    /*
+     * The list inside scrolls with its own cap; the popup only clips, so easing its height never resizes
+     * what's inside. `clip`, not `hidden`, so nothing (a library scrolling an option into view) can scroll it.
+     */
+    overflow: clip;
     padding: --spacing(1);
     border: 1px solid var(--border-color-default);
     border-radius: var(--radius-surface);
@@ -120,9 +123,17 @@
     }
   }
 
+  /* The popup's cap minus its padding and border. */
+  .list {
+    max-height: calc(var(--list-height) - --spacing(2) - 2px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
   /*
-   * Rows that appear while filtering fade in (opacity only, since this runs on every keystroke).
-   * The highlight appears instantly and fades out only for the pointer, so the mouse leaves a short trail
+   * Rows that appear while filtering fade in and rise 4px into place, as long as the list's height easing
+   * (useListMotion in behavior.ts slides the rows that stay and fades the ones that leave). Reduced motion
+   * keeps the fade only. The highlight appears instantly and fades out only for the pointer, so the mouse leaves a short trail
    * while arrow keys stay crisp. Base UI has no modality attribute; its wrapper sets data-modality itself.
    */
   .item {
@@ -136,12 +147,17 @@
     cursor: default;
     user-select: none;
     outline: none;
-    transition-property: opacity, background-color;
-    transition-duration: var(--transition-duration-press);
+    transition-property: opacity, translate, background-color;
+    transition-duration: var(--transition-duration-resize), var(--transition-duration-resize), var(--transition-duration-press);
     transition-timing-function: var(--ease-out);
 
     @starting-style {
       opacity: 0;
+      translate: 0 4px;
+
+      @media (prefers-reduced-motion: reduce) {
+        translate: none;
+      }
     }
 
     &[data-highlighted] {
@@ -150,12 +166,29 @@
 
     &[data-highlighted],
     [data-modality="keyboard"] & {
-      transition-property: opacity;
+      transition-property: opacity, translate;
     }
 
     &[data-disabled] {
       opacity: 0.5;
     }
+  }
+
+  /* A row that just left: drawn where it was, sinking 4px as it fades. Not an option, so nothing can press it. */
+  .leaving {
+    position: absolute;
+    inset-inline: --spacing(1);
+    pointer-events: none;
+    animation: leave var(--transition-duration-resize) var(--ease-out) forwards;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation-name: fade-out;
+    }
+  }
+
+  /* Base UI's popup is not positioned itself; the leaving rows are placed inside it. */
+  .positioned {
+    position: relative;
   }
 
   .indicator {
@@ -198,5 +231,18 @@
   .icon {
     width: --spacing(4);
     height: --spacing(4);
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
   }
 }
