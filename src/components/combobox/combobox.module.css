@@ -13,6 +13,17 @@
     --input-padding-end: --spacing(2);
   }
 
+  /* The SDK normally overlays a trigger on a standalone input. Here it has its own flex slot. */
+  .control:has(> [data-slot="combobox-input"]) {
+    & > [data-slot="combobox-input"] {
+      padding-inline-end: 0;
+    }
+    & > [data-slot="combobox-trigger"] {
+      margin-inline-start: 0;
+      width: --spacing(6);
+    }
+  }
+
   /* Clear and trigger buttons. 24px meets the WCAG 2.2 minimum target size. */
   .iconButton {
     background: transparent;
@@ -27,14 +38,17 @@
     border-radius: var(--radius-sm);
     color: var(--text-color-muted);
     cursor: default;
+    transition-delay: 0s;
     transition-property: color, opacity, scale;
     transition-duration: var(--transition-duration-press);
     transition-timing-function: var(--ease-out);
 
     /* The clear button only appears after typing or choosing; it grows in from 75%. */
-    @starting-style {
-      opacity: 0;
-      scale: 0.75;
+    &:not([data-slot="combobox-trigger"]) {
+      @starting-style {
+        opacity: 0;
+        scale: 0.75;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -76,16 +90,12 @@
    * Opens from the control: fades and scales up from 96% over 200ms, and leaves faster (150ms).
    * The list is as wide as the control, so it grows from the middle of the edge touching it (from data-side;
    * ui-sdk reports --transform-origin as the popup's corner when anchored to the control).
-   * Under reduced motion only the fade remains.
+   * Email suggestions are immediate, even when reopening after zero matches.
    */
   .popup {
     z-index: 50;
     width: var(--anchor-width);
     max-height: var(--list-height);
-    /*
-     * The list inside scrolls with its own cap; the popup only clips, so easing its height never resizes
-     * what's inside. `clip`, not `hidden`, so nothing (a library scrolling an option into view) can scroll it.
-     */
     overflow: clip;
     padding: 5px;
     border: 1px solid var(--border-color-default);
@@ -99,11 +109,17 @@
     transition-duration: var(--transition-duration-popover);
     transition-timing-function: var(--ease-out);
 
+    &[data-slot="autocomplete-content"] {
+      transition: none;
+      scale: none;
+      opacity: 1;
+    }
+
     &[data-side="top"] {
       transform-origin: bottom;
     }
 
-    &:is([data-starting-style], [data-ending-style]) {
+    &[data-slot="combobox-content"]:is([data-starting-style], [data-ending-style]) {
       opacity: 0;
       scale: 0.96;
 
@@ -124,11 +140,7 @@
     overscroll-behavior: contain;
   }
 
-  /*
-   * Rows that appear while filtering fade in and rise 4px into place, as long as the list's height easing
-   * (useListMotion in behavior.ts slides the rows that stay and fades the ones that leave). Reduced motion
-   * keeps the fade only. The highlight fades in and out briefly (120ms) for the pointer and the keyboard alike.
-   */
+  /* Results and keyboard highlights update in the same frame as the query. */
   .item {
     min-height: 36px;
     overflow-wrap: anywhere;
@@ -145,20 +157,7 @@
     cursor: default;
     user-select: none;
     outline: none;
-    transition-property: opacity, translate, background-color;
-    transition-duration:
-      var(--transition-duration-resize), var(--transition-duration-resize),
-      var(--transition-duration-highlight);
-    transition-timing-function: var(--ease-out);
-
-    @starting-style {
-      opacity: 0;
-      translate: 0 4px;
-
-      @media (prefers-reduced-motion: reduce) {
-        translate: none;
-      }
-    }
+    transition: none;
 
     &[data-highlighted] {
       background-color: var(--background-color-muted);
@@ -166,18 +165,6 @@
 
     &[data-disabled] {
       opacity: 0.5;
-    }
-  }
-
-  /* A row that just left: drawn where it was, sinking 4px as it fades. Not an option, so nothing can press it. */
-  .leaving {
-    position: absolute;
-    inset-inline: --spacing(1);
-    pointer-events: none;
-    animation: leave var(--transition-duration-resize) var(--ease-out) forwards;
-
-    @media (prefers-reduced-motion: reduce) {
-      animation-name: fade-out;
     }
   }
 
@@ -196,11 +183,7 @@
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
     color: var(--text-color-muted);
-    transition: opacity var(--transition-duration-press) var(--ease-out);
-
-    @starting-style {
-      opacity: 0;
-    }
+    transition: none;
 
     &:empty {
       display: none;
@@ -221,18 +204,5 @@
   .icon {
     width: --spacing(4);
     height: --spacing(4);
-  }
-}
-
-@keyframes leave {
-  to {
-    opacity: 0;
-    translate: 0 4px;
-  }
-}
-
-@keyframes fade-out {
-  to {
-    opacity: 0;
   }
 }

@@ -7,7 +7,7 @@ import {
   AutocompleteList,
 } from "@ui-sdk/react/autocomplete"
 import { useRef, useState } from "react"
-import { LeavingRows, MatchedLabel } from "../../combobox/parts"
+import { MatchedLabel } from "../../combobox/parts"
 import { ClearIcon } from "../../input/clear-icon"
 import { revealCompletion, useEmailSuggestions } from "../behavior"
 import {
@@ -41,7 +41,7 @@ export function EmailInput(props: EmailInputProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   // The list lines up with the whole bordered control, not just the text input inside it.
   const [control, setControl] = useState<HTMLDivElement | null>(null)
-  const { text, setText, suggestions, open, requestOpen, setPopup, leaving, settle } = useEmailSuggestions(props)
+  const { text, setText, suggestions, open, requestOpen } = useEmailSuggestions(props)
 
   return (
     <Autocomplete
@@ -50,7 +50,9 @@ export function EmailInput(props: EmailInputProps) {
         setText(next)
         if (details.reason === "item-press") {
           const typed = text
-          requestAnimationFrame(() => revealCompletion(inputRef.current, typed))
+          requestAnimationFrame(() => {
+            if (inputRef.current?.value === next) revealCompletion(inputRef.current, typed)
+          })
         }
       }}
       open={open}
@@ -81,7 +83,7 @@ export function EmailInput(props: EmailInputProps) {
           </AutocompleteClear>
         )}
       </div>
-      <AutocompleteContent ref={setPopup} anchor={control} sideOffset={8} className={`${emailInputListHeightClassName} ${emailInputPopupClassName}`}>
+      <AutocompleteContent anchor={control} sideOffset={8} className={`${emailInputListHeightClassName} ${emailInputPopupClassName}`}>
         <AutocompleteList className={emailInputListClassName}>
           {suggestions.map((suggestion) => (
             <AutocompleteItem key={suggestion.value} data-option={suggestion.value} value={suggestion.value} className={emailInputItemClassName}>
@@ -89,7 +91,6 @@ export function EmailInput(props: EmailInputProps) {
             </AutocompleteItem>
           ))}
         </AutocompleteList>
-        <LeavingRows rows={leaving} query={text} onDone={settle} />
       </AutocompleteContent>
     </Autocomplete>
   )

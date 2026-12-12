@@ -1,10 +1,7 @@
 import { Check, ChevronDown } from "lucide-react"
 import { matchLabel } from "./match"
-import type { LeavingRow } from "./behavior"
 import {
   comboboxIconClassName,
-  comboboxItemClassName,
-  comboboxLeavingClassName,
   comboboxMatchClassName,
   comboboxMatchRestClassName,
 } from "./styles"
@@ -28,30 +25,4 @@ export function ChevronIcon({ className }: { className?: string }) {
 
 export function CheckIcon() {
   return <Check aria-hidden className={comboboxIconClassName} />
-}
-
-/**
- * Rows that just left the list, drawn where they were while they fade out. Hidden from assistive
- * technology and the pointer: they are pictures of rows, not options.
- */
-export function LeavingRows<T extends { label: string }>({
-  rows,
-  query,
-  onDone,
-}: {
-  rows: LeavingRow<T>[]
-  query: string
-  onDone: (key: number) => void
-}) {
-  return rows.map((row) => (
-    <div
-      key={row.key}
-      aria-hidden="true"
-      className={`${comboboxItemClassName} ${comboboxLeavingClassName}`}
-      style={{ top: row.top, height: row.height }}
-      onAnimationEnd={() => onDone(row.key)}
-    >
-      <MatchedLabel label={row.option.label} query={query} />
-    </div>
-  ))
 }

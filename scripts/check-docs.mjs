@@ -43,12 +43,61 @@ try {
         if (id === "combobox" || id === "email-input") {
           const field = page.locator(".demo input[role=combobox]")
           await field.click()
-          await field.fill(id === "combobox" ? "ㅅㅇ" : "test@")
+          await field.fill(id === "combobox" ? "ㅅㅇ" : "kdh@n")
           await page.getByRole("option").first().waitFor()
-          await page
-            .locator('[data-slot="combobox-content"] > div[aria-hidden="true"]')
-            .first()
-            .waitFor({ state: "detached" })
+          if (id === "combobox") {
+            await page.locator('[data-slot="combobox-content"]').evaluate(async (popup) => {
+              await Promise.allSettled(popup.getAnimations().map((a) => a.finished))
+            })
+          }
+          const centered = await field.evaluate((el) => {
+            const center = (node) => {
+              const rect = node.getBoundingClientRect()
+              return rect.y + rect.height / 2
+            }
+            const group = el.parentElement
+            return [...group.children].every(
+              (child) => !child.offsetWidth || Math.abs(center(child) - center(group)) <= 1,
+            )
+          })
+          if (!centered) failures.push([mode, id, "vertical alignment"])
+          if (id === "email-input") {
+            await field.evaluate((el) => {
+              window.emailFrame = new Promise((resolve) => {
+                el.addEventListener(
+                  "input",
+                  () =>
+                    requestAnimationFrame(() => {
+                      const popup = document.querySelector('[data-slot="autocomplete-content"]')
+                      const options = [...document.querySelectorAll('[role="option"]')]
+                      resolve(
+                        popup &&
+                          getComputedStyle(popup).opacity === "1" &&
+                          options.length === 5 &&
+                          options.every(
+                            (row) =>
+                              getComputedStyle(row).opacity === "1" &&
+                              row.getBoundingClientRect().bottom <=
+                                popup.getBoundingClientRect().bottom,
+                          ),
+                      )
+                    }),
+                  { once: true },
+                )
+              })
+            })
+            await field.press("Backspace")
+            if (!(await page.evaluate(() => window.emailFrame)))
+              failures.push([mode, id, "suggestions hidden on first frame"])
+            await field.press("ArrowDown")
+            if (
+              !(await field.evaluate((el) => {
+                const active = document.getElementById(el.getAttribute("aria-activedescendant"))
+                return active?.hasAttribute("data-highlighted") && !active.getAnimations().length
+              }))
+            )
+              failures.push([mode, id, "delayed keyboard highlight"])
+          }
           const box = await field.boundingBox()
           if (!box || box.width < 120) failures.push([mode, id, "input bounds", box])
           if (await field.evaluate((el) => getComputedStyle(el).outlineStyle !== "none"))

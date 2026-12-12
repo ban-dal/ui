@@ -112,6 +112,7 @@
 
   .group .input {
     align-self: stretch;
+    height: auto;
     width: auto;
     border: 0;
     padding: 0;

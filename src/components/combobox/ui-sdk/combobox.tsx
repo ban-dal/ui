@@ -11,8 +11,8 @@ import {
 } from "@ui-sdk/react/combobox"
 import { useMemo, useRef, useState, type FormEvent } from "react"
 import { ClearIcon } from "../../input/clear-icon"
-import { animateCommittedText, useComboboxSearch, useListMotion } from "../behavior"
-import { CheckIcon, ChevronIcon, LeavingRows, MatchedLabel } from "../parts"
+import { animateCommittedText, useComboboxSearch } from "../behavior"
+import { CheckIcon, ChevronIcon, MatchedLabel } from "../parts"
 import {
   comboboxChevronClassName,
   comboboxControlClassName,
@@ -57,7 +57,6 @@ export function Combobox({
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue ?? null)
   const selected = value !== undefined ? value : uncontrolledValue
   const { text, setText, query, visibleOptions } = useComboboxSearch(options, selected == null ? undefined : labels.get(selected))
-  const { onOpenChange, setPopup, leaving, settle } = useListMotion(visibleOptions)
 
   return (
     <UiSdkCombobox
@@ -71,7 +70,6 @@ export function Combobox({
       }}
       query={text}
       onQueryChange={(next) => setText(next)}
-      onOpenChange={(next) => onOpenChange(next)}
       filter={false}
       itemToLabel={(item: string) => labels.get(item) ?? item}
       autoHighlight
@@ -98,7 +96,7 @@ export function Combobox({
           <ChevronIcon className={comboboxChevronClassName} />
         </ComboboxTrigger>
       </div>
-      <ComboboxContent ref={setPopup} anchor={control} sideOffset={8} className={`${comboboxListHeightClassName} ${comboboxPopupClassName}`}>
+      <ComboboxContent anchor={control} sideOffset={8} className={`${comboboxListHeightClassName} ${comboboxPopupClassName}`}>
         <ComboboxEmpty className={comboboxEmptyClassName}>{emptyMessage}</ComboboxEmpty>
         <ComboboxList className={comboboxListClassName}>
           {visibleOptions.map((option) => (
@@ -117,7 +115,6 @@ export function Combobox({
             </ComboboxItem>
           ))}
         </ComboboxList>
-        <LeavingRows rows={leaving} query={query} onDone={settle} />
       </ComboboxContent>
     </UiSdkCombobox>
   )

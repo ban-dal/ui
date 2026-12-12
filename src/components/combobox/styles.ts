@@ -14,7 +14,6 @@ export const comboboxListHeightClassName = css.listHeight
 export const comboboxPopupClassName = css.popup
 export const comboboxListClassName = css.list
 export const comboboxItemClassName = css.item
-export const comboboxLeavingClassName = css.leaving
 export const comboboxItemIndicatorClassName = css.indicator
 export const comboboxEmptyClassName = css.empty
 export const comboboxMatchRestClassName = css.matchRest
