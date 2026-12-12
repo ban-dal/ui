@@ -188,18 +188,27 @@ try {
                 errors.push([node.dataset.slot, "outside preview"])
             }
             const field = demo.querySelector(
-              '[data-slot="date-input"], [data-slot="time-input"], [data-slot="password-input"], [data-slot="otp-input-slot"], [data-slot="number-input-control"]',
+              '[data-slot="date-input"], [data-slot="time-input"], [data-slot="password-input"], [data-slot="otp-input-slot"]',
             )
             if (field && field.offsetHeight < 44) errors.push(["field height", field.offsetHeight])
-            for (const control of demo.querySelectorAll(
-              '[data-slot="number-input-group"] button',
-            )) {
-              if (
-                control.textContent.trim() ||
-                control.querySelectorAll("svg").length !== 1 ||
-                getComputedStyle(control, "::before").content !== "none"
+
+            for (const group of demo.querySelectorAll('[data-slot="group"]')) {
+              const parts = [...group.children].filter((el) =>
+                el.matches('[data-slot="input-group"], [data-slot="select-trigger"]'),
               )
-                errors.push(["duplicate number controls"])
+              if (group.scrollWidth > group.clientWidth + 1) errors.push(["group overflow"])
+              if (parts.length !== 2) continue
+              const [left, right] = parts.map((el) => el.getBoundingClientRect())
+              if (
+                Math.abs(left.right - right.left) > 0.5 ||
+                left.height !== right.height ||
+                parts.some(
+                  (el) =>
+                    getComputedStyle(el).borderLeftWidth !== "0px" ||
+                    getComputedStyle(el).boxShadow !== "none",
+                )
+              )
+                errors.push(["group seam"])
             }
             return errors
           })

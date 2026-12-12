@@ -37,6 +37,7 @@ body {
   > [data-slot="collapsible"],
   > [data-slot="field"],
   > [data-slot="input-group"],
+  > [data-slot="stack"]:has(> [data-slot="group"]),
   [data-slot="combobox-input"],
   [data-slot="autocomplete-input"]
 ) {
@@ -250,6 +251,10 @@ body {
 }
 .demo:has(.tiptap) {
   width: 100%;
+}
+.demo > [data-slot="stack"]:has(> [data-slot="group"]) {
+  width: 100%;
+  gap: 16px;
 }
 .demo > form,
 .demo > [data-slot="field"] {

@@ -5,10 +5,10 @@ const result = {}
 for (const file of readdirSync("src/examples")) {
   const id = file.replace(".tsx", "")
   const local = "src/components/" + id + "/types.ts"
-  if (["button", "input", "email-input", "combobox", "rich-text-editor"].includes(id)) {
+  if (["button", "group", "input", "email-input", "combobox", "rich-text-editor"].includes(id)) {
     result[id] = []
     for (const [, part, body] of read(local).matchAll(
-      /export interface (\w+)Props\s*\{([^}]+)\}/g,
+      /export interface (\w+)Props(?: extends [^{]+)?\s*\{([^}]+)\}/g,
     )) {
       for (const [, prop, type] of body.matchAll(/^\s*([\w?"-]+):\s*(.+)$/gm))
         result[id].push([part, prop, type.trim().replace(/;$/, "")])

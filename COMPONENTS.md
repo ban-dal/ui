@@ -32,8 +32,8 @@
 ## 입력과 선택, 편집
 
 - Button의 누름 전환이 SDK의 필터용 지연 300ms를 이어받지 않도록 했다. 320px 터치 화면에서 저장 중 버튼 폭을 검사한다.
-- NumberInput의 기본 기호와 예제 텍스트가 겹쳤다. Lucide 아이콘 하나만 표시한다. NumberInput과 OTPInput은 포커스 표시가 이웃 칸에 걸치지 않도록 안쪽에 그린다.
-- DateInput, TimeInput, PasswordInput과 숫자·인증번호 입력의 높이를 44px로 맞췄다. Calendar와 DateField의 월 이동 행은 달력 전체 너비를 차지한다. 한국어 일자에서 반복되는 ‘일’은 화면에서만 생략한다.
+- Group은 Select와 Input의 순서를 바꿔도 외곽선 하나를 유지하고 각 컨트롤의 폼 값과 키보드 이동을 보존한다. OTPInput의 포커스는 칸 안쪽에 그린다.
+- DateInput, TimeInput, PasswordInput과 인증번호 입력의 높이를 44px로 맞췄다. Calendar와 DateField의 월 이동 행은 달력 전체 너비를 차지한다. 한국어 일자에서 반복되는 ‘일’은 화면에서만 생략한다.
 - Switch의 라벨을 손잡이 중앙에 맞췄다. 터치 환경에서 RichTextEditor의 버튼을 44px로 넓히고 긴 문자열로 편집 영역의 넘침을 검사한다.
 
 ## 탐색과 알림

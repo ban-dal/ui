@@ -60,10 +60,10 @@ export const catalog = [
     "입력 목적을 라벨에 표시합니다. Enter로 줄을 바꿉니다.",
   ],
   [
-    "NumberInput",
-    "number-input",
-    "수량을 직접 입력하거나 한 단계씩 조절합니다.",
-    "위아래 방향키로 수량을 조절합니다.",
+    "Group",
+    "group",
+    "여러 컨트롤을 구분선 없이 하나의 테두리 안에 배치합니다.",
+    "Select를 앞뒤로 바꿔 배치하거나 Button을 추가할 수 있습니다. Tab으로 요소 사이를 이동하세요. 세로로 묶으려면 orientation을 vertical로 지정합니다.",
   ],
   [
     "PasswordInput",
