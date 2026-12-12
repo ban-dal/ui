@@ -40,6 +40,20 @@ try {
         )
         if (id !== "start") await page.waitForSelector(".demo > :not([aria-busy=true])")
         if (id === "rich-text-editor") await page.waitForSelector(".tiptap")
+        if (id === "combobox" || id === "email-input") {
+          const field = page.locator(".demo input[role=combobox]")
+          await field.click()
+          await field.fill(id === "combobox" ? "ㅅㅇ" : "test@")
+          await page.getByRole("option").first().waitFor()
+          await page
+            .locator('[data-slot="combobox-content"] > div[aria-hidden="true"]')
+            .first()
+            .waitFor({ state: "detached" })
+          const box = await field.boundingBox()
+          if (!box || box.width < 120) failures.push([mode, id, "input bounds", box])
+          if (await field.evaluate((el) => getComputedStyle(el).outlineStyle !== "none"))
+            failures.push([mode, id, "duplicate field outline"])
+        }
         if (id === "select") {
           const trigger = page.getByRole("combobox", { name: "진행 시간" })
           await trigger.click()

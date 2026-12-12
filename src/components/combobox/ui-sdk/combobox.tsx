@@ -98,7 +98,7 @@ export function Combobox({
           <ChevronIcon className={comboboxChevronClassName} />
         </ComboboxTrigger>
       </div>
-      <ComboboxContent ref={setPopup} anchor={control} sideOffset={4} className={`${comboboxListHeightClassName} ${comboboxPopupClassName}`}>
+      <ComboboxContent ref={setPopup} anchor={control} sideOffset={8} className={`${comboboxListHeightClassName} ${comboboxPopupClassName}`}>
         <ComboboxEmpty className={comboboxEmptyClassName}>{emptyMessage}</ComboboxEmpty>
         <ComboboxList className={comboboxListClassName}>
           {visibleOptions.map((option) => (

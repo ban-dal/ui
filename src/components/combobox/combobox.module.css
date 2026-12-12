@@ -15,6 +15,9 @@
 
   /* Clear and trigger buttons. 24px meets the WCAG 2.2 minimum target size. */
   .iconButton {
+    background: transparent;
+    border: 0;
+    padding: 0;
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
@@ -84,12 +87,12 @@
      * what's inside. `clip`, not `hidden`, so nothing (a library scrolling an option into view) can scroll it.
      */
     overflow: clip;
-    padding: --spacing(1);
+    padding: 5px;
     border: 1px solid var(--border-color-default);
     border-radius: var(--radius-surface);
     background-color: var(--background-color-surface);
     color: var(--text-color-default);
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-popup);
     outline: none;
     transform-origin: top;
     transition-property: opacity, scale;
@@ -116,7 +119,7 @@
 
   /* The popup's cap minus its padding and border. */
   .list {
-    max-height: calc(var(--list-height) - --spacing(2) - 2px);
+    max-height: calc(var(--list-height) - 12px);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -127,11 +130,16 @@
    * keeps the fade only. The highlight fades in and out briefly (120ms) for the pointer and the keyboard alike.
    */
   .item {
+    min-height: 36px;
+    overflow-wrap: anywhere;
+    @media (pointer: coarse) {
+      min-height: 44px;
+    }
     display: flex;
     align-items: center;
     gap: --spacing(2);
     padding: --spacing(1.5) --spacing(2);
-    border-radius: var(--radius-sm);
+    border-radius: 8px;
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
     cursor: default;

@@ -112,14 +112,14 @@
 
   .group .input {
     align-self: stretch;
-    width: 0;
+    width: auto;
     border: 0;
     padding: 0;
     box-shadow: none;
     color: inherit;
     font: inherit;
     min-width: 0;
-    flex: 1;
+    flex: 1 1 auto;
     background-color: transparent;
     outline: none;
     &:focus-visible {

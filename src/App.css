@@ -16,7 +16,7 @@ body {
   --paper: var(--background-color-surface);
   --fg: var(--text-color-default);
 }
-.docs :is(a, button, input):focus-visible {
+.docs :is(a, button, input):not(.demo *):focus-visible {
   outline: 2px solid var(--outline-color-focus);
   outline-offset: 2px;
 }
@@ -34,8 +34,8 @@ body {
   > form,
   > [data-slot="field"],
   > [data-slot="input-group"],
-  > [data-slot="combobox"],
-  > [data-slot="autocomplete"]
+  [data-slot="combobox-input"],
+  [data-slot="autocomplete-input"]
 ) {
   width: min(100%, 320px);
 }

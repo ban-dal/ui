@@ -81,7 +81,7 @@ export function EmailInput(props: EmailInputProps) {
           </AutocompleteClear>
         )}
       </div>
-      <AutocompleteContent ref={setPopup} anchor={control} sideOffset={4} className={`${emailInputListHeightClassName} ${emailInputPopupClassName}`}>
+      <AutocompleteContent ref={setPopup} anchor={control} sideOffset={8} className={`${emailInputListHeightClassName} ${emailInputPopupClassName}`}>
         <AutocompleteList className={emailInputListClassName}>
           {suggestions.map((suggestion) => (
             <AutocompleteItem key={suggestion.value} data-option={suggestion.value} value={suggestion.value} className={emailInputItemClassName}>
