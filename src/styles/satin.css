@@ -82,12 +82,36 @@
     border: 1px solid var(--border-color-input);
     border-radius: 9px;
     min-height: 44px;
-    min-width: 150px;
-    &:is(:focus-visible, [data-open]) {
+    width: 12rem;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    padding-block: 8px;
+    &:not([data-disabled]):is(:focus-visible, [data-open]) {
       outline: 2px solid var(--border-color-focus);
       outline-offset: 2px;
       background: var(--background-color-field-focus);
     }
+    & [data-slot="select-value"] {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    & > svg:last-child,
+    &::after {
+      flex-shrink: 0;
+      @media (prefers-reduced-motion: no-preference) {
+        transition: rotate 180ms var(--ease-out);
+      }
+    }
+    &[data-open] > svg:last-child,
+    &[data-open]::after {
+      rotate: 180deg;
+    }
+  }
+  [data-slot="field"] [data-slot="select-trigger"] {
+    width: 100%;
   }
   :is(
     [data-slot="select-content"],
@@ -102,12 +126,40 @@
     background: var(--ui-background);
     color: var(--ui-foreground);
   }
-  [data-slot="select-content"] {
+  [data-slot="select-content"]:not([data-presentation="sheet"]) {
     padding: 5px;
+    min-width: min(var(--anchor-width), var(--available-width));
+    max-width: min(var(--available-width), 100vw - 16px);
+    max-height: min(20rem, var(--available-height));
   }
   [data-slot="select-item"] {
     border-radius: 8px;
     min-height: 36px;
+    overflow-wrap: anywhere;
+    &[data-selected] {
+      font-weight: 600;
+      background: var(--background-color-muted);
+    }
+    &[data-selected]:not(:has([data-slot="select-item-indicator"]))::after {
+      content: "";
+      margin-inline-start: auto;
+      flex: 0 0 1rem;
+      height: 1rem;
+      background: currentColor;
+      mask: var(--ui-icon-check) center / contain no-repeat;
+    }
+    &[data-highlighted]:not([data-selected]) {
+      background: var(--background-color-canvas);
+    }
+    [data-modality="keyboard"] &[data-highlighted] {
+      outline: 2px solid var(--border-color-focus);
+      outline-offset: -2px;
+    }
+    &[data-disabled] {
+      cursor: not-allowed;
+      opacity: 1;
+      color: var(--text-color-muted);
+    }
   }
   :is([data-slot="select-content"], [data-slot="popover-content"]):not(
     [data-presentation="sheet"]

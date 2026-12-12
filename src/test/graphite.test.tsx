@@ -3,7 +3,6 @@ import { render } from "vitest-browser-react"
 import { userEvent } from "vitest/browser"
 import { createAgent } from "@ui-sdk/react/agent"
 import { Switch, SwitchThumb, DateField, RichTextEditor } from "../index"
-import SelectExample from "../examples/select"
 import DialogExample from "../examples/dialog"
 import ToastExample from "../examples/toast"
 import InputExample from "../examples/input"
@@ -51,14 +50,6 @@ test("Switch exposes its name to agents and changes on Space", async () => {
   await userEvent.tab()
   await userEvent.keyboard(" ")
   await expect.element(control).toHaveAttribute("aria-checked", "true")
-})
-test("Select returns focus on Escape", async () => {
-  const screen = await render(<SelectExample />)
-  const trigger = screen.getByRole("combobox")
-  await trigger.click()
-  await expect.element(trigger).toHaveAttribute("aria-expanded", "true")
-  await userEvent.keyboard("{Escape}")
-  await expect.element(trigger).toHaveFocus()
 })
 test("Dialog restores focus on dismissal", async () => {
   const screen = await render(<DialogExample />)

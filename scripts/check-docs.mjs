@@ -40,6 +40,31 @@ try {
         )
         if (id !== "start") await page.waitForSelector(".demo > :not([aria-busy=true])")
         if (id === "rich-text-editor") await page.waitForSelector(".tiptap")
+        if (id === "select") {
+          const trigger = page.getByRole("combobox", { name: "진행 시간" })
+          await trigger.click()
+          await page.keyboard.press("ArrowDown")
+          const list = page.getByRole("listbox")
+          await list.waitFor()
+          await list.evaluate(async (el) => {
+            await Promise.all(
+              el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})),
+            )
+          })
+          const anchor = await trigger.boundingBox()
+          const popup = await list.boundingBox()
+          if (
+            !anchor ||
+            !popup ||
+            anchor.width < 150 ||
+            Math.abs(anchor.width - popup.width) > 1 ||
+            popup.x < 0 ||
+            popup.x + popup.width > width ||
+            popup.y < 0 ||
+            popup.y + popup.height > 850
+          )
+            failures.push([mode, id, "popup bounds", anchor, popup])
+        }
         const issues = await page.evaluate(async () => {
           await document.fonts.ready
           const report = await window.axe.run(document, {
