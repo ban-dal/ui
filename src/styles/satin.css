@@ -227,6 +227,20 @@
     }
   }
   @media (pointer: coarse) {
+    button:is(
+      [data-slot="popover-trigger"],
+      [data-slot="popover-close"],
+      [data-slot="menu-trigger"],
+      [data-slot="dialog-trigger"],
+      [data-slot="dialog-close"],
+      [data-slot="alert-dialog-trigger"],
+      [data-slot="alert-dialog-close"],
+      [data-slot="drawer-trigger"],
+      [data-slot="drawer-close"]
+    ) {
+      min-inline-size: 44px;
+      min-block-size: 44px;
+    }
     [data-slot="select-item"],
     [data-slot="toolbar-button"] {
       min-height: 44px;

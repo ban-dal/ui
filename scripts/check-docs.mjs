@@ -98,7 +98,36 @@ try {
       }
     }
   }
-  console.log(pages.length + 1, "pages × 2 themes")
+  const touch = await browser.newPage({
+    viewport: { width: 375, height: 750 },
+    hasTouch: true,
+    isMobile: true,
+    colorScheme: "dark",
+  })
+  touch.setDefaultTimeout(4000)
+  for (const id of ["popover", "menu", "dialog", "alert-dialog", "drawer"]) {
+    await touch.goto(server.resolvedUrls.local[0] + "#" + id)
+    const trigger = touch.locator('[data-slot="' + id + '-trigger"]').first()
+    await trigger.tap()
+    const panel = touch.locator('[data-slot="' + id + '-content"]')
+    await panel.waitFor()
+    const action = panel.locator(
+      id === "menu" ? '[data-slot="menu-item"]' : '[data-slot="' + id + '-close"]',
+    )
+    await action.first().waitFor()
+    for (const control of [trigger, ...(await action.all())]) {
+      const [width, height] = await control.evaluate((el) => [el.offsetWidth, el.offsetHeight])
+      if (width < 44 || height < 44) failures.push([id, "touch target", width, height])
+    }
+    await touch.keyboard.press("Escape")
+    await panel.waitFor({ state: "hidden" })
+    if (!(await trigger.evaluate((el) => el === document.activeElement)))
+      failures.push([id, "focus restoration"])
+    await trigger.tap()
+    await action.first().tap()
+    await panel.waitFor({ state: "hidden" })
+  }
+  console.log(pages.length + 1, "pages × 2 themes, 5 touch overlays")
   if (failures.length) {
     console.error(JSON.stringify(failures, null, 2))
     process.exitCode = 1
