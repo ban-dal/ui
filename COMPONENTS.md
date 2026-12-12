@@ -40,3 +40,9 @@
 
 - Tabs, Accordion, Collapsible 예제는 내용 길이가 바뀌어도 가로 위치를 유지한다. 패널 표시와 SegmentedControl의 선택 표시를 짧게 전환한다.
 - Toast의 본문이 남는 공간을 채우고 닫기 버튼이 끝에 놓인다. 320px 터치 화면에서 위치와 닫기 동작을 확인한다.
+
+## 화면과 모션 검증
+
+- Chrome에서 34개 예제의 기본 배치를 순회했다. 320px 터치 화면에서는 입력 중 상태, 팝업과 도구 모음의 경계도 확인했다. 문서의 복사 버튼은 긴 코드와 겹치지 않도록 별도 공간을 둔다.
+- Dialog, AlertDialog, Menu, Popover, Select, DatePicker, Combobox, EmailInput, Tooltip을 열고 닫는 도중 다시 열었다. 일반 모드에서는 다시 연 뒤 250ms에 모두 불투명하고 종료 상태가 남지 않았다. 동작 줄이기에서는 9종의 전환 시간이 0초였다.
+- EmailInput은 `kdh@n`, `kdh@x`, `kdh@naver.com`에서 한 글자를 지운 뒤 다음 프레임에 각각 5개, 5개, 1개가 표시됐다. 방향키와 Enter로 선택한 값도 확인했다.
