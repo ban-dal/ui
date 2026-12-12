@@ -103,6 +103,27 @@ try {
           if (await field.evaluate((el) => getComputedStyle(el).outlineStyle !== "none"))
             failures.push([mode, id, "duplicate field outline"])
         }
+        if (id === "tooltip") {
+          const triggers = page.locator('.demo [data-slot="tooltip-trigger"]')
+          const tips = page.locator('[data-slot="tooltip-content"]:visible')
+          await triggers.first().hover()
+          await tips.first().waitFor()
+          for (const index of [1, 2, 3, 4, 3, 2, 1, 0]) {
+            const trigger = triggers.nth(index)
+            await trigger.hover()
+            const label = await trigger.getAttribute("aria-label")
+            const shown = await tips.evaluateAll((nodes) =>
+              nodes
+                .filter((node) => getComputedStyle(node).opacity !== "0")
+                .map((node) => [node.textContent, node.hasAttribute("data-instant")]),
+            )
+            if (shown.length !== 1 || shown[0][0] !== label || !shown[0][1])
+              failures.push([mode, id, "hover handoff", label, shown])
+          }
+          await page.keyboard.press("Escape")
+          await tips.first().waitFor({ state: "hidden" })
+          await page.mouse.move(0, 0)
+        }
         if (id === "select") {
           const trigger = page.getByRole("combobox", { name: "진행 시간" })
           await trigger.click()

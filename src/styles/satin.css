@@ -183,6 +183,10 @@
       }
       &[data-slot="tooltip-content"] {
         --open-duration: 100ms;
+        /* The next trigger opens instantly, so never leave the previous label over it. */
+        &[data-ending-style] {
+          transition: none;
+        }
       }
       &:is([data-starting-style], [data-ending-style]) {
         opacity: 0;
