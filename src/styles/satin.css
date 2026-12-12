@@ -154,6 +154,44 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
+    :is([data-slot="dialog-backdrop"], [data-slot="alert-dialog-backdrop"]):not(
+      [data-presentation="sheet"]
+    ) {
+      transition: opacity 180ms ease;
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+      &[data-ending-style] {
+        transition-duration: 120ms;
+      }
+    }
+    :is(
+      [data-slot="menu-content"],
+      [data-slot="date-picker-content"],
+      [data-slot="tooltip-content"]:not([data-instant]),
+      [data-slot="dialog-content"],
+      [data-slot="alert-dialog-content"]
+    ):not([data-presentation="sheet"]) {
+      --open-duration: 160ms;
+      transform-origin: var(--transform-origin, center);
+      transition:
+        opacity var(--open-duration) ease,
+        scale var(--open-duration) var(--ease-out);
+      &:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+        --open-duration: 180ms;
+        transform-origin: center;
+      }
+      &[data-slot="tooltip-content"] {
+        --open-duration: 100ms;
+      }
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+        scale: 0.97;
+      }
+      &[data-ending-style] {
+        transition-duration: 120ms;
+      }
+    }
     [data-slot="segmented-control-indicator"] {
       transition:
         left 160ms var(--ease-out),

@@ -302,7 +302,8 @@ body {
     Consolas,
     monospace;
   overflow: auto;
-  padding: 22px 54px 22px 22px;
+  margin-inline-end: 54px;
+  padding: 22px 0 22px 22px;
   tab-size: 2;
 }
 .docs main > p {
@@ -371,6 +372,10 @@ body {
   }
   .docs main {
     padding: 32px 0 60px;
+  }
+  .snippet pre {
+    margin-inline-end: 0;
+    padding: 52px 14px 16px;
   }
   .preview {
     padding: 28px 12px;

@@ -165,6 +165,15 @@ try {
             v.id,
             v.nodes.slice(0, 2).map((n) => n.target.join(" ")),
           ])
+          for (const code of document.querySelectorAll(".snippet pre")) {
+            const button = code.parentElement.querySelector("button").getBoundingClientRect()
+            const box = code.getBoundingClientRect()
+            if (
+              box.right > button.left &&
+              box.top + parseFloat(getComputedStyle(code).paddingTop) < button.bottom
+            )
+              rows.push(["copy button covers code"])
+          }
           if (document.documentElement.scrollWidth > innerWidth)
             rows.push(["overflow", document.documentElement.scrollWidth])
           return rows
