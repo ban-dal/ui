@@ -16,7 +16,8 @@
     font-weight: var(--font-weight-medium);
     white-space: nowrap;
     user-select: none;
-    transition-property: color, background-color, border-color, scale;
+    transition-delay: 0s;
+    transition-property: color, background-color, border-color, scale, translate, box-shadow;
     transition-duration: var(--transition-duration-press);
     transition-timing-function: var(--ease-out);
 
@@ -31,6 +32,8 @@
     }
 
     &[data-pending] {
+      transition-delay: 0s;
+      filter: none;
       cursor: wait;
     }
   }

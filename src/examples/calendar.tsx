@@ -25,7 +25,13 @@ export default function Example() {
         </div>
         <CalendarGrid>
           <CalendarWeekdays>{(i) => <CalendarWeekday index={i} />}</CalendarWeekdays>
-          <CalendarWeeks>{(cell) => <CalendarDay value={cell.date} />}</CalendarWeeks>
+          <CalendarWeeks>
+            {(cell) => (
+              <CalendarDay value={cell.date}>
+                {(day) => day.label.replace(/^(\d+)일$/, "$1")}
+              </CalendarDay>
+            )}
+          </CalendarWeeks>
         </CalendarGrid>
       </Calendar>
     </>

@@ -10,6 +10,8 @@
     & [data-slot="toolbar"] {
       display: flex;
       flex-wrap: wrap;
+      border: 0;
+      border-radius: 13px 13px 0 0;
       border-bottom: 1px solid var(--border-color-default);
       padding: 6px;
       gap: 3px;

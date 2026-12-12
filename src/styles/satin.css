@@ -13,6 +13,7 @@
     gap: 0;
   }
   [data-slot="row"]:has([data-slot="calendar-heading"]) {
+    grid-column: 1 / -1;
     width: 100%;
     justify-content: space-between;
   }
@@ -24,10 +25,86 @@
   [data-slot="calendar"] [data-slot="row"] {
     justify-content: space-between;
   }
-  [data-slot="date-picker-input"] {
-    min-height: 44px;
+  [data-slot="date-picker"] {
+    max-width: 100%;
+    & > [data-slot="row"] > [data-slot="date-picker-input"] {
+      min-width: 0;
+      padding-inline-end: 44px;
+    }
+    & > [data-slot="row"] > [data-slot="date-picker-trigger"] {
+      width: 36px;
+      height: 36px;
+      margin-inline-start: -40px;
+      margin-inline-end: 4px;
+    }
+  }
+  [data-slot="date-picker-content"] {
+    max-width: calc(100vw - 16px);
+    max-height: var(--available-height);
+    overflow-y: auto;
+  }
+  :is([data-slot="calendar-previous"], [data-slot="calendar-next"]) {
+    width: 32px;
+    height: 32px;
+  }
+  :is([data-slot="number-input-increment"], [data-slot="number-input-decrement"]) {
+    width: 44px;
+    height: 44px;
+    & > svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+  [data-slot="number-input-control"],
+  [data-slot="otp-input-slot"] {
+    height: 44px;
     background: var(--background-color-field);
-    border-radius: 9px;
+    color: var(--text-color-field);
+    font-variant-numeric: tabular-nums;
+    font-size: 1rem;
+  }
+  [data-slot="otp-input-slot"] {
+    width: 44px;
+    min-width: 0;
+  }
+  [data-slot="otp-input-group"] {
+    max-width: 100%;
+  }
+  [data-slot="password-input"] > [data-slot="password-input-control"] {
+    min-width: 0;
+    color: inherit;
+    font-size: 1rem;
+  }
+  [data-slot="password-input-toggle"] {
+    width: 36px;
+    height: 36px;
+  }
+  :is(
+    [data-slot="date-input"],
+    [data-slot="time-input"],
+    [data-slot="password-input"],
+    [data-slot="textarea"],
+    [data-slot="date-picker-input"]
+  ) {
+    background: var(--background-color-field);
+    border-color: var(--border-color-field);
+    color: var(--text-color-field);
+    border-radius: var(--radius-control);
+    font-size: 1rem;
+    &:is(:focus-visible, :focus-within) {
+      background: var(--background-color-field-focus);
+      border-color: var(--border-color-focus);
+      outline: 2px solid var(--border-color-focus);
+      outline-offset: 2px;
+    }
+  }
+  :is(
+    [data-slot="date-input"],
+    [data-slot="time-input"],
+    [data-slot="password-input"],
+    [data-slot="date-picker-input"]
+  ) {
+    min-height: 44px;
   }
   [data-slot="date-picker-input"]:focus-visible,
   [data-slot="select-trigger"]:focus-visible {
@@ -42,6 +119,75 @@
   [data-slot]:focus-visible {
     outline: 2px solid var(--outline-color-focus);
     outline-offset: 2px;
+  }
+  [data-slot="number-input-control"]:focus-visible,
+  [data-slot="otp-input-slot"][data-active] {
+    background: var(--background-color-field-focus);
+    border-color: var(--border-color-focus);
+    outline: 2px solid var(--border-color-focus);
+    outline-offset: -2px;
+  }
+  [data-slot="password-input-control"]:focus-visible,
+  :is([data-slot="date-input-segment"], [data-slot="time-input-segment"]):focus-visible {
+    outline: none;
+  }
+  :is(label, [data-slot="label"]):has(> [data-slot="switch"]) {
+    line-height: max(1.5em, 26px);
+    & > [data-slot="switch"] {
+      margin-block-start: calc((1lh - 26px) / 2);
+    }
+  }
+  [data-slot="toast"] {
+    & > [data-slot="stack"] {
+      flex: 1 1 0;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    & > [data-slot="toast-close"] {
+      margin-inline-start: auto;
+    }
+  }
+  :is([data-slot="accordion-trigger"], [data-slot="collapsible-trigger"])[aria-expanded="true"] {
+    & > svg:last-child,
+    &::after {
+      rotate: 180deg;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot="segmented-control-indicator"] {
+      transition:
+        left 160ms var(--ease-out),
+        top 160ms var(--ease-out),
+        width 160ms var(--ease-out);
+    }
+    :is([data-slot="accordion-trigger"], [data-slot="collapsible-trigger"]) {
+      & > svg,
+      &::after {
+        transition: rotate 180ms var(--ease-out);
+      }
+    }
+    :is([data-slot="accordion-panel"], [data-slot="collapsible-panel"], [data-slot="tabs-panel"]) {
+      transition:
+        opacity 140ms ease,
+        translate 160ms var(--ease-out);
+      @starting-style {
+        opacity: 0;
+        translate: 0 -3px;
+      }
+    }
+    [data-slot="toast"] {
+      transition:
+        opacity 150ms ease,
+        translate 180ms var(--ease-out);
+      @starting-style {
+        opacity: 0;
+        translate: 0 8px;
+      }
+      &[data-ending-style] {
+        opacity: 0;
+        translate: 0 4px;
+      }
+    }
   }
   [data-slot="switch"] {
     width: 46px;
@@ -228,6 +374,14 @@
   }
   @media (pointer: coarse) {
     button:is(
+      [data-slot="toast-close"],
+      [data-slot="toolbar-button"],
+      [data-slot="toggle"],
+      [data-slot="tooltip-trigger"],
+      [data-slot="tabs-tab"],
+      [data-slot="segmented-control-item"],
+      [data-slot="collapsible-trigger"],
+      [data-slot="accordion-trigger"],
       [data-slot="popover-trigger"],
       [data-slot="popover-close"],
       [data-slot="menu-trigger"],

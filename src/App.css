@@ -32,6 +32,9 @@ body {
 }
 .demo:has(
   > form,
+  > [data-slot="tabs"],
+  > [data-slot="accordion"],
+  > [data-slot="collapsible"],
   > [data-slot="field"],
   > [data-slot="input-group"],
   [data-slot="combobox-input"],
@@ -242,6 +245,9 @@ body {
   flex-wrap: wrap;
   min-width: 0;
 }
+.demo > :is([data-slot="tabs"], [data-slot="accordion"], [data-slot="collapsible"]) {
+  width: 100%;
+}
 .demo:has(.tiptap) {
   width: 100%;
 }
@@ -261,7 +267,11 @@ body {
   flex-wrap: wrap;
   justify-content: center;
 }
+.demo:has(> [data-slot="row"] + output, > [data-slot="date-picker"]) {
+  flex-direction: column;
+}
 .demo > output {
+  min-height: 1lh;
   font-size: 13px;
   color: var(--mut);
 }

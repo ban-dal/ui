@@ -128,6 +128,34 @@ try {
           )
             failures.push([mode, id, "popup bounds", anchor, popup])
         }
+        if (id !== "start") {
+          const geometry = await page.locator(".demo").evaluate((demo) => {
+            const errors = []
+            const bounds = demo.parentElement.getBoundingClientRect()
+            for (const node of demo.querySelectorAll("[data-slot]")) {
+              const rect = node.getBoundingClientRect()
+              if (rect.width <= 1 || rect.height <= 1 || node.closest("[hidden]")) continue
+              if (rect.left < bounds.left - 1 || rect.right > bounds.right + 1)
+                errors.push([node.dataset.slot, "outside preview"])
+            }
+            const field = demo.querySelector(
+              '[data-slot="date-input"], [data-slot="time-input"], [data-slot="password-input"], [data-slot="otp-input-slot"], [data-slot="number-input-control"]',
+            )
+            if (field && field.offsetHeight < 44) errors.push(["field height", field.offsetHeight])
+            for (const control of demo.querySelectorAll(
+              '[data-slot="number-input-group"] button',
+            )) {
+              if (
+                control.textContent.trim() ||
+                control.querySelectorAll("svg").length !== 1 ||
+                getComputedStyle(control, "::before").content !== "none"
+              )
+                errors.push(["duplicate number controls"])
+            }
+            return errors
+          })
+          if (geometry.length) failures.push([mode, id, geometry])
+        }
         const issues = await page.evaluate(async () => {
           await document.fonts.ready
           const report = await window.axe.run(document, {
@@ -176,7 +204,80 @@ try {
     await action.first().tap()
     await panel.waitFor({ state: "hidden" })
   }
-  console.log(pages.length + 1, "pages × 2 themes, 5 touch overlays")
+  await touch.setViewportSize({ width: 320, height: 640 })
+  for (const id of ["calendar", "date-picker", "toast", "rich-text-editor", "button", "switch"]) {
+    await touch.goto(server.resolvedUrls.local[0] + "#" + id)
+    const demo = touch.locator(".demo")
+    await demo.locator("> :not([aria-busy=true])").first().waitFor()
+    if (id === "calendar" || id === "date-picker") {
+      if (id === "date-picker") await demo.locator('[data-slot="date-picker-trigger"]').tap()
+      const heading = touch.locator('[data-slot="calendar-heading"]')
+      await heading.waitFor()
+      const month = await heading.innerText()
+      await touch.locator('[data-slot="calendar-next"]').tap()
+      if ((await heading.innerText()) === month) failures.push([id, "month did not change"])
+      const dayLabels = await touch.locator('[data-slot="calendar-day"]').allTextContents()
+      if (dayLabels.length < 28 || dayLabels.some((day) => /일$/.test(day)))
+        failures.push([id, "calendar day format"])
+      const grid = await touch.locator('[data-slot="calendar-grid"]').boundingBox()
+      const title = await heading.boundingBox()
+      if (
+        grid.x < 0 ||
+        grid.x + grid.width > 320 ||
+        Math.abs(grid.x + grid.width / 2 - title.x - title.width / 2) > 1
+      )
+        failures.push([id, "calendar alignment", grid, title])
+    }
+    if (id === "toast") {
+      await demo.locator("button").tap()
+      const toast = touch.locator('[data-slot="toast"]')
+      const close = toast.locator('[data-slot="toast-close"]')
+      await close.waitFor()
+      if (
+        !(await close.evaluate(
+          (el) => el.parentElement.clientWidth - el.offsetLeft - el.offsetWidth <= 20,
+        ))
+      )
+        failures.push([id, "close alignment"])
+      await close.tap()
+      await toast.waitFor({ state: "hidden" })
+    }
+    if (id === "rich-text-editor") {
+      await demo.locator(".tiptap").fill("A".repeat(150))
+      if (
+        await demo.evaluate(
+          (el) =>
+            el.scrollWidth > el.clientWidth ||
+            [...el.querySelectorAll("button")].some((button) => button.offsetWidth < 44),
+        )
+      )
+        failures.push([id, "toolbar or editor overflow"])
+    }
+    if (id === "button") {
+      const save = demo.locator("button").first()
+      const width = await save.evaluate((el) => el.offsetWidth)
+      await save.tap()
+      if (
+        !(await save.evaluate(
+          (el, before) =>
+            el.hasAttribute("data-pending") &&
+            el.offsetWidth === before &&
+            getComputedStyle(el).transitionDelay === "0s",
+          width,
+        ))
+      )
+        failures.push([id, "loading changed width or delayed press"])
+    }
+    if (id === "switch") {
+      const label = demo.locator("label")
+      for (const state of ["false", "true"]) {
+        await label.tap()
+        if ((await demo.getByRole("switch").getAttribute("aria-checked")) !== state)
+          failures.push([id, "tap", state])
+      }
+    }
+  }
+  console.log(pages.length + 1, "pages × 2 themes, 5 touch overlays, 6 narrow touch demos")
   if (failures.length) {
     console.error(JSON.stringify(failures, null, 2))
     process.exitCode = 1

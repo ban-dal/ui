@@ -37,7 +37,13 @@ export function DateField({ label, ...options }: DateFieldProps) {
         </div>
         <CalendarGrid>
           <CalendarWeekdays>{(index) => <CalendarWeekday index={index} />}</CalendarWeekdays>
-          <CalendarWeeks>{(cell) => <CalendarDay value={cell.date} />}</CalendarWeeks>
+          <CalendarWeeks>
+            {(cell) => (
+              <CalendarDay value={cell.date}>
+                {(day) => day.label.replace(/^(\d+)일$/, "$1")}
+              </CalendarDay>
+            )}
+          </CalendarWeeks>
         </CalendarGrid>
       </DatePickerContent>
     </DatePicker>
