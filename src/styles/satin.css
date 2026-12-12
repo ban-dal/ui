@@ -231,6 +231,37 @@
       }
     }
   }
+  @media (prefers-reduced-motion: no-preference) {
+    :is([data-slot="checkbox"], [data-slot="radio"]) {
+      transition:
+        background-color 120ms var(--ease-out),
+        border-color 120ms var(--ease-out);
+    }
+    [data-slot="checkbox-indicator"] {
+      clip-path: inset(0);
+      transition: clip-path 160ms var(--ease-out);
+      &[data-starting-style] {
+        clip-path: inset(0 100% 0 0);
+      }
+      &[data-ending-style] {
+        visibility: visible;
+        clip-path: inset(0 100% 0 0);
+        transition-duration: 90ms;
+      }
+    }
+    [data-slot="radio-indicator"] {
+      scale: 1;
+      transition: scale 180ms cubic-bezier(0.25, 1.65, 0.45, 1);
+      &[data-starting-style] {
+        scale: 0;
+      }
+      &[data-ending-style] {
+        visibility: visible;
+        scale: 0;
+        transition: scale 90ms ease-out;
+      }
+    }
+  }
   [data-slot="switch"] {
     width: 46px;
     height: 26px;

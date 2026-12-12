@@ -103,6 +103,34 @@ try {
           if (await field.evaluate((el) => getComputedStyle(el).outlineStyle !== "none"))
             failures.push([mode, id, "duplicate field outline"])
         }
+        if (id === "checkbox" || id === "radio") {
+          const labels = page.locator(".demo label")
+          const indicator = page.locator(`.demo [data-slot="${id}-indicator"][data-checked]`)
+          for (const reducedMotion of ["no-preference", "reduce"]) {
+            await page.emulateMedia({ reducedMotion })
+            await labels.first().click()
+            await indicator.waitFor({ state: "attached" })
+            const property = id === "checkbox" ? "clip-path" : "scale"
+            const motion = await indicator.evaluate((el) => {
+              const style = getComputedStyle(el)
+              return [style.transitionProperty, style.transitionDuration]
+            })
+            if (
+              reducedMotion === "reduce"
+                ? motion[1] !== "0s"
+                : motion[0] !== property || motion[1] === "0s"
+            )
+              failures.push([mode, id, reducedMotion, motion])
+            await labels.nth(id === "radio" ? 1 : 0).click()
+            await page
+              .locator(`.demo [data-slot="${id}-indicator"][data-ending-style]`)
+              .first()
+              .waitFor({ state: "detached" })
+            if ((await indicator.count()) !== (id === "radio" ? 1 : 0))
+              failures.push([mode, id, "selection after reversal"])
+          }
+          await page.emulateMedia({ reducedMotion: "no-preference" })
+        }
         if (id === "tooltip") {
           const triggers = page.locator('.demo [data-slot="tooltip-trigger"]')
           const tips = page.locator('[data-slot="tooltip-content"]:visible')
