@@ -1,32 +1,58 @@
-# React + TypeScript + Vite
+# Graphite · Satin
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 이상을 위한 ui-sdk 기반 컴포넌트 패키지와 한국어 문서 사이트입니다. [DESIGN.md](./DESIGN.md)에서 색상과 모션 기준을 확인할 수 있습니다.
 
-Currently, two official plugins are available:
+## 로컬 실행
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```sh
+npm ci
+npm run dev
+```
 
-## React Compiler
+문서에는 검색, 테마 전환, 키보드 사용법, 실행 예제, 복사 가능한 코드와 속성 표가 있습니다. Ctrl+K 또는 ⌘K로 검색합니다. 예제의 저장 동작은 로컬 시뮬레이션입니다.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 앱에서 사용
 
-## Expanding the Oxlint configuration
+```sh
+npm run build
+npm pack
+```
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+생성한 tarball을 대상 앱으로 복사하고 `npm install ./ban-dal-ui-0.1.0.tgz`로 설치합니다. npm 레지스트리에 공개되지 않은 로컬 패키지입니다.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+```tsx
+import "@ban-dal/ui/styles.css"
+import { Button, DateField, RichTextEditor } from "@ban-dal/ui"
+
+export function Schedule() {
+  return (
+    <>
+      <DateField label="마감일" locale="ko-KR" />
+      <RichTextEditor label="회의 메모" onValueChange={console.log} />
+      <Button onClick={() => console.log("save")}>저장</Button>
+    </>
+  )
 }
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+앱 진입점에서 스타일을 한 번 불러옵니다. 별도 Tailwind 설치가 필요 없고 글꼴은 앱에서 상속합니다. 제공 CSS에는 ui-sdk 기본 스타일이 포함되며 일부 기본 HTML 요소와 data-slot도 대상으로 합니다. 라이트와 다크를 자동 선택하며 루트의 color-scheme으로 고정할 수 있습니다. light-dark()가 지원되는 최신 브라우저를 대상으로 합니다.
+
+## 구성
+
+- `src/index.ts`는 패키지 공개 진입점입니다. Button, Input, Combobox, EmailInput, DateField, RichTextEditor는 프로젝트 전용 API입니다. 나머지 조합형 부품은 ui-sdk의 공개 API를 그대로 내보내며 공통 테마를 사용합니다.
+- `src/styles`에 테마와 공통 상태가 있고 전용 컴포넌트는 CSS Module을 사용합니다. Input의 기본 경계는 낮은 대비를 사용하므로 라벨과 편집 단서를 제공합니다.
+- `src/examples`의 TSX 예제는 미리보기와 사용 코드에 함께 쓰입니다. `src/catalog.ts`에 탐색과 사용 설명을 등록합니다. `scripts/api.mjs`가 개발 서버 시작과 빌드 전에 속성 표를 생성합니다.
+- DateField는 ISO 날짜 하나를 입력받습니다. 범위는 DatePicker 조합으로 구현합니다. RichTextEditor는 Tiptap 기반이며 초기값과 변경 결과에 JSON을 사용합니다. 저장과 서버 검증은 앱에서 담당합니다.
+- `dist`에 ESM, 타입 선언, 스타일이 생성됩니다. `dist-docs`는 독립적으로 배포 가능한 정적 사이트입니다.
+
+## 검증
+
+```sh
+npm run lint
+npx playwright install chromium
+npm run test:components
+npm run build
+npm run test:docs
+```
+
+로컬 Chrome을 사용하려면 PowerShell에서 `$env:CHROME="1"`을 설정합니다. 문서 검사는 빌드된 페이지에서 axe-core와 가로 넘침, 실제 테마 배경색을 확인합니다. 스크린 리더와 실제 터치 기기 검증은 별도로 진행합니다.

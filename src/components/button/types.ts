@@ -8,6 +8,7 @@ export type ButtonSize = (typeof buttonSizes)[number]
 
 export interface ButtonProps {
   children: ReactNode
+  loadingText?: string
   variant?: ButtonVariant
   size?: ButtonSize
   type?: "button" | "submit" | "reset"

@@ -1,0 +1,70 @@
+import { chromium } from "playwright"
+import { preview } from "vite"
+import { readdirSync } from "node:fs"
+import { createRequire } from "node:module"
+const server = await preview({
+  preview: { port: 4178, host: "127.0.0.1" },
+  build: { outDir: "dist-docs" },
+})
+let browser
+const failures = []
+try {
+  browser = await chromium.launch(process.env.CHROME ? { channel: "chrome" } : {})
+  const page = await browser.newPage()
+  page.setDefaultTimeout(4500)
+  page.on("pageerror", (err) => failures.push(err.message))
+  await page.goto(server.resolvedUrls.local[0])
+  const pages = readdirSync("src/examples").map((x) => x.replace(".tsx", ""))
+  for (const [width, mode] of [
+    [1200, "light"],
+    [375, "dark"],
+  ]) {
+    await page.setViewportSize({ width, height: 850 })
+    await page.emulateMedia({ colorScheme: mode })
+    await page.reload()
+    await page.waitForSelector("main h1")
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+    if (bg !== (mode === "dark" ? "rgb(28, 29, 33)" : "rgb(255, 255, 255)"))
+      failures.push([mode, bg])
+    await page.addScriptTag({ path: createRequire(import.meta.url).resolve("axe-core/axe.min.js") })
+    for (const id of ["start", ...pages]) {
+      await page.evaluate((id) => {
+        location.hash = id
+      }, id)
+      try {
+        await page.waitForFunction(
+          (id) =>
+            document.querySelector("main h1")?.textContent.toLowerCase() ===
+            (id === "start" ? "graphite" : id.replaceAll("-", "")),
+          id,
+        )
+        if (id !== "start") await page.waitForSelector(".demo > :not([aria-busy=true])")
+        if (id === "rich-text-editor") await page.waitForSelector(".tiptap")
+        const issues = await page.evaluate(async () => {
+          await document.fonts.ready
+          const report = await window.axe.run(document, {
+            runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] },
+          })
+          const rows = report.violations.map((v) => [
+            v.id,
+            v.nodes.slice(0, 2).map((n) => n.target.join(" ")),
+          ])
+          if (document.documentElement.scrollWidth > innerWidth)
+            rows.push(["overflow", document.documentElement.scrollWidth])
+          return rows
+        })
+        if (issues.length) failures.push([mode, id, issues])
+      } catch (e) {
+        failures.push([mode, id, e.message.slice(0, 110)])
+      }
+    }
+  }
+  console.log(pages.length + 1, "pages × 2 themes")
+  if (failures.length) {
+    console.error(JSON.stringify(failures, null, 2))
+    process.exitCode = 1
+  }
+} finally {
+  await browser?.close()
+  await server.close()
+}

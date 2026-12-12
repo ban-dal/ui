@@ -1,122 +1,297 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
-
-function App() {
-  const [count, setCount] = useState(0)
-
+import { lazy, Suspense, useState, useEffect, useRef, type ComponentType } from "react"
+import {
+  Layers,
+  Search,
+  Moon,
+  Sun,
+  Menu,
+  X,
+  Check,
+  Copy,
+  ArrowRight,
+  ArrowLeft,
+  Box,
+  BookOpen,
+  Keyboard,
+} from "lucide-react"
+import { catalog } from "./catalog"
+import api from "./api.generated.json"
+import "./App.css"
+const demos = Object.fromEntries(
+  Object.entries(import.meta.glob<{ default: ComponentType }>("./examples/*.tsx")).map(
+    ([key, load]) => [key, lazy(load)],
+  ),
+)
+const sources = import.meta.glob<string>("./examples/*.tsx", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+})
+const groups = [
+  ["입력과 선택", 0, 17],
+  ["탐색과 구조", 17, 21],
+  ["오버레이", 21, 26],
+  ["피드백과 표시", 26, 29],
+  ["날짜와 편집", 29, catalog.length],
+] as const
+function Code({ text }: { text: string }) {
+  const [done, setDone] = useState(false)
+  const ref = useRef<HTMLPreElement>(null)
+  return (
+    <div className="snippet">
+      <button
+        aria-label={done ? "복사 완료" : "코드 복사"}
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(text)
+            setDone(true)
+            setTimeout(() => setDone(false), 1400)
+          } catch {
+            if (ref.current) window.getSelection()?.selectAllChildren(ref.current)
+          }
+        }}
+      >
+        {done ? <Check /> : <Copy />}
+      </button>
+      <pre ref={ref} tabIndex={0}>
+        <code>{text}</code>
+      </pre>
+    </div>
+  )
+}
+function Setup() {
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      <div className="crumb">시작하기</div>
+      <h1>Graphite</h1>
+      <p className="lead">React 19 이상에서 사용하는 ui-sdk 기반 컴포넌트 라이브러리입니다.</p>
+      <h2>패키지 설치</h2>
+      <p>저장소에서 빌드하고 로컬 패키지를 만듭니다.</p>
+      <Code text={"npm ci\nnpm run build\nnpm pack"} />
+      <p>생성한 파일을 앱으로 복사한 뒤 설치합니다.</p>
+      <Code text="npm install ./ban-dal-ui-0.1.0.tgz" />
+      <h2>첫 번째 버튼</h2>
+      <p>앱 진입점에서 스타일을 한 번 불러오세요. 글꼴은 앱에서 상속합니다.</p>
+      <Code
+        text={
+          'import "@ban-dal/ui/styles.css"\nimport { Button } from "@ban-dal/ui"\n\nexport function Save() {\n  return <Button>저장</Button>\n}'
+        }
+      />
+      <h2>테마와 접근성</h2>
+      <p>
+        기본값은 시스템 색상 모드입니다. 문서 루트의 color-scheme을 light 또는 dark로 설정해 변경할
+        수 있습니다. 키보드 포커스는 항상 표시하고 동작 줄이기 설정을 존중합니다.
+      </p>
+      <a href="#button">Button 살펴보기 →</a>
     </>
   )
 }
-
-export default App
+export default function App() {
+  const [route, setRoute] = useState(location.hash.slice(1) || "button")
+  const [night, setNight] = useState(() =>
+    localStorage.getItem("graphite.theme")
+      ? localStorage.getItem("graphite.theme") === "dark"
+      : matchMedia("(prefers-color-scheme:dark)").matches,
+  )
+  const [search, setSearch] = useState("")
+  const [open, setOpen] = useState(false)
+  const searchRef = useRef<HTMLInputElement>(null)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const main = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const change = () => {
+      setRoute(location.hash.slice(1) || "button")
+      setOpen(false)
+      setSearch("")
+      window.scrollTo(0, 0)
+      main.current?.focus({ preventScroll: true })
+    }
+    const key = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+        e.preventDefault()
+        setOpen(true)
+        requestAnimationFrame(() => searchRef.current?.focus())
+      }
+      if (e.key === "Escape" && open) {
+        setOpen(false)
+        toggleRef.current?.focus()
+      }
+    }
+    window.addEventListener("hashchange", change)
+    window.addEventListener("keydown", key)
+    return () => {
+      window.removeEventListener("hashchange", change)
+      window.removeEventListener("keydown", key)
+    }
+  }, [open])
+  useEffect(() => {
+    document.documentElement.style.colorScheme = night ? "dark" : "light"
+  }, [night])
+  const index = Math.max(
+    0,
+    catalog.findIndex((x) => x[1] === route),
+  )
+  const [title, id, description, keyboard] = catalog[index]
+  const key = "./examples/" + id + ".tsx"
+  const Example = demos[key]
+  const start = route === "start"
+  const matches = catalog.filter(([n, s, d]) =>
+    (n + " " + s + " " + d).toLowerCase().includes(search.trim().toLowerCase()),
+  )
+  useEffect(() => {
+    document.title = (start ? "시작하기" : title) + " · Graphite"
+  }, [title, start])
+  return (
+    <div className="docs">
+      <a
+        className="skip"
+        href="#content"
+        onClick={(e) => {
+          e.preventDefault()
+          main.current?.focus()
+        }}
+      >
+        본문으로 이동
+      </a>
+      <header className="top">
+        <button
+          ref={toggleRef}
+          className="mobileMenu"
+          aria-label="문서 메뉴"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X /> : <Menu />}
+        </button>
+        <a className="brand" href="#start">
+          <Layers />
+          Graphite
+        </a>
+        <span className="version">v0.1.0</span>
+        <div className="space" />
+        <a href="#start">시작하기</a>
+        <button
+          aria-label={night ? "라이트 모드" : "다크 모드"}
+          onClick={() => {
+            localStorage.setItem("graphite.theme", night ? "light" : "dark")
+            setNight(!night)
+          }}
+        >
+          {night ? <Sun /> : <Moon />}
+        </button>
+      </header>
+      <div className="layout">
+        <nav aria-label="컴포넌트" className={open ? "opened" : ""}>
+          <div className="search">
+            <Search />
+            <input
+              type="search"
+              ref={searchRef}
+              aria-label="컴포넌트 검색"
+              placeholder="검색"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && matches[0]) {
+                  location.hash = matches[0][1]
+                  setOpen(false)
+                  setSearch("")
+                }
+              }}
+            />
+            <kbd>Ctrl K</kbd>
+          </div>
+          <a href="#start" aria-current={start ? "page" : undefined} onClick={() => setOpen(false)}>
+            <BookOpen />
+            시작하기
+          </a>
+          {groups.map(([name, a, b]) => {
+            const rows = catalog.slice(a, b).filter((row) => matches.includes(row))
+            return rows.length ? (
+              <div key={name}>
+                <strong>{name}</strong>
+                {rows.map(([n, s]) => (
+                  <a
+                    href={"#" + s}
+                    key={s}
+                    aria-current={!start && s === id ? "page" : undefined}
+                    onClick={() => setOpen(false)}
+                  >
+                    {n}
+                  </a>
+                ))}
+              </div>
+            ) : null
+          })}
+          {!matches.length && <p>검색 결과가 없습니다.</p>}
+        </nav>
+        <main id="content" ref={main} tabIndex={-1} key={route}>
+          {start ? (
+            <Setup />
+          ) : (
+            <>
+              <div className="crumb">
+                <Box />
+                Components <span>/</span> {groups.find(([, a, b]) => index >= a && index < b)?.[0]}
+              </div>
+              <h1>{title}</h1>
+              <p className="lead">{description}</p>
+              <section className="preview" aria-label={title + " 예제"}>
+                <div className="demo">
+                  <Suspense fallback={<span aria-busy="true">불러오는 중…</span>}>
+                    <Example />
+                  </Suspense>
+                </div>
+              </section>
+              <div className="hint">
+                <Keyboard />
+                <span>{keyboard}</span>
+              </div>
+              <h2>사용법</h2>
+              <Code text={sources[key].replace("../index", "@ban-dal/ui").trim()} />
+              <h2>API</h2>
+              <p>물음표가 있는 속성은 선택 사항입니다.</p>
+              <div className="api">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>컴포넌트</th>
+                      <th>속성</th>
+                      <th>타입</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {api[id].map(([part, prop, type], i) => (
+                      <tr key={i}>
+                        <td>{part}</td>
+                        <td>
+                          <code>{prop}</code>
+                        </td>
+                        <td>{type}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <footer>
+                {index > 0 && (
+                  <a href={"#" + catalog[index - 1][1]}>
+                    <ArrowLeft />
+                    {catalog[index - 1][0]}
+                  </a>
+                )}
+                <div className="space" />
+                {index < catalog.length - 1 && (
+                  <a href={"#" + catalog[index + 1][1]}>
+                    {catalog[index + 1][0]}
+                    <ArrowRight />
+                  </a>
+                )}
+              </footer>
+            </>
+          )}
+        </main>
+      </div>
+    </div>
+  )
+}

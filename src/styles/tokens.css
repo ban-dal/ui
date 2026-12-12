@@ -1,55 +1,25 @@
-/*
- * Design tokens.
- *
- * Two tiers:
- * 1. Literal: Tailwind's default palette, radius, type and spacing scales (`--color-neutral-900`, `--radius-md`).
- *    Components should not reach for these directly.
- * 2. Semantic: what components use. Color tokens are registered in Tailwind's property-scoped namespaces,
- *    so each one only generates the utility it is meant for:
- *      --background-color-*  ->  bg-*        (surfaces and fills)
- *      --text-color-*        ->  text-*      (text and icons through currentColor)
- *      --border-color-*      ->  border-*
- *      --outline-color-*     ->  outline-*   (focus indicators)
- *    `bg-primary` exists but `text-primary` does not; text placed on a fill is `text-on-<fill>`.
- *
- * Light values live in @theme. Dark values override the same variables under prefers-color-scheme,
- * which keeps every token in Baseline widely available CSS (no light-dark()).
- *
- * Contrast targets: text pairs 4.5:1, `border-input` and `outline-focus` 3:1 against the canvas.
- */
+@theme static {
+  --background-color-canvas: var(--color-white);
+  --background-color-surface: var(--color-white);
+  --background-color-muted: var(--color-neutral-100);
+  --background-color-overlay: --alpha(var(--color-black) / 50%);
 
-@theme {
-  /* Surfaces */
-  --background-color-canvas: var(--color-white); /* page background */
-  --background-color-surface: var(--color-white); /* cards, popovers, dialogs */
-  --background-color-muted: var(--color-neutral-100); /* hover and selected fills, secondary panels */
-  --background-color-overlay: --alpha(var(--color-black) / 50%); /* modal backdrop */
-
-  /* Text */
   --text-color-default: var(--color-neutral-950);
-  --text-color-muted: var(--color-neutral-600); /* hints and secondary text */
-  --text-color-placeholder: var(--color-neutral-500); /* lighter than muted so it never reads as a value; 4.5:1 */
+  --text-color-muted: var(--color-neutral-600);
+  --text-color-placeholder: var(--color-neutral-500);
 
-  /* Borders */
-  --border-color-default: var(--color-neutral-200); /* dividers and surface edges (decorative) */
-  --border-color-input: var(--color-neutral-500); /* control boundaries, needs 3:1 */
+  --border-color-default: var(--color-neutral-200);
+  --border-color-input: var(--color-neutral-500);
 
-  /* Focus */
   --outline-color-focus: var(--color-blue-600);
-  --border-color-focus: var(--color-blue-600); /* a field's border while focused, needs 3:1 */
-  --ring-color-focus: --alpha(var(--color-blue-500) / 25%); /* soft halo around a focused field */
+  --border-color-focus: var(--color-blue-600);
+  --ring-color-focus: --alpha(var(--color-blue-500) / 25%);
   --ring-color-error: --alpha(var(--color-red-500) / 25%);
 
-  /*
-   * Text fields: a quiet border at rest, so forms read calm.
-   * The fill matches the canvas; a gray fill reads as disabled, which uses `bg-muted`.
-   * The resting border is decorative (below 3:1); the focused border carries the 3:1 boundary.
-   */
   --background-color-field: var(--color-white);
   --border-color-field: var(--color-neutral-200);
   --border-color-field-hover: var(--color-neutral-300);
 
-  /* Action intents: fill, its hover, and the text on it */
   --background-color-primary: var(--color-neutral-900);
   --background-color-primary-hover: var(--color-neutral-700);
   --text-color-on-primary: var(--color-white);
@@ -62,7 +32,6 @@
   --background-color-destructive-hover: var(--color-red-800);
   --text-color-on-destructive: var(--color-white);
 
-  /* Status intents: subtle fill, text on canvas or subtle fill, and border */
   --background-color-error-subtle: var(--color-red-50);
   --text-color-error: var(--color-red-700);
   --border-color-error: var(--color-red-600);
@@ -79,26 +48,19 @@
   --text-color-info: var(--color-blue-700);
   --border-color-info: var(--color-blue-600);
 
-  /* Shape, by usage */
-  --radius-control: var(--radius-md); /* buttons, inputs, triggers */
-  --radius-surface: var(--radius-lg); /* cards, popovers, dialogs */
+  --radius-control: 9px;
+  --radius-surface: 14px;
 
-  /*
-   * Motion. Strong curves replace Tailwind's defaults so `ease-out` and `ease-in-out` stay the only choices.
-   * `ease-in` is removed: it delays the visible response, which makes UI feel sluggish.
-   * Reduced motion is handled per component (drop movement and scale, keep color and opacity), not here.
-   */
   --ease-in: initial;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* entering and responding UI */
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* elements moving across the screen */
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* sheets and drawers */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  /* Durations by usage, read by `duration-*`. UI stays under 300ms; only modals and drawers go above. */
-  --transition-duration-press: 160ms; /* press and hover feedback */
+  --transition-duration-press: 100ms;
   --transition-duration-tooltip: 150ms;
-  --transition-duration-popover: 260ms; /* popovers, menus, selects */
-  --transition-duration-resize: 220ms; /* a popup resizing as its content changes, often on every keystroke */
-  --transition-duration-highlight: 120ms; /* the active option in a list, moved by pointer or keyboard */
+  --transition-duration-popover: 200ms;
+  --transition-duration-resize: 220ms;
+  --transition-duration-highlight: 120ms;
   --transition-duration-modal: 250ms;
   --transition-duration-drawer: 400ms;
 
@@ -106,64 +68,59 @@
   --default-transition-timing-function: var(--ease-out);
 }
 
-@layer base {
+@layer components {
   :root {
-    color-scheme: light dark;
-
-    @media (prefers-color-scheme: dark) {
-      --background-color-canvas: var(--color-neutral-950);
-      --background-color-surface: var(--color-neutral-900);
-      --background-color-muted: var(--color-neutral-800);
-      --background-color-overlay: --alpha(var(--color-black) / 70%);
-
-      --text-color-default: var(--color-neutral-50);
-      --text-color-muted: var(--color-neutral-400);
-      --text-color-placeholder: var(--color-neutral-400); /* neutral-500 drops below 4.5:1 on dark fills */
-
-      --border-color-default: var(--color-neutral-800);
-      --border-color-input: var(--color-neutral-500);
-
-      --outline-color-focus: var(--color-blue-400);
-      --border-color-focus: var(--color-blue-400);
-      --ring-color-focus: --alpha(var(--color-blue-400) / 30%);
-      --ring-color-error: --alpha(var(--color-red-500) / 30%);
-
-      --background-color-field: var(--color-neutral-950);
-      --border-color-field: var(--color-neutral-800);
-      --border-color-field-hover: var(--color-neutral-700);
-
-      --background-color-primary: var(--color-neutral-50);
-      --background-color-primary-hover: var(--color-neutral-300);
-      --text-color-on-primary: var(--color-neutral-950);
-
-      --background-color-secondary: var(--color-neutral-800);
-      --background-color-secondary-hover: var(--color-neutral-700);
-      --text-color-on-secondary: var(--color-neutral-50);
-
-      --background-color-destructive: var(--color-red-700);
-      --background-color-destructive-hover: var(--color-red-600);
-      --text-color-on-destructive: var(--color-white);
-
-      --background-color-error-subtle: var(--color-red-950);
-      --text-color-error: var(--color-red-400);
-      --border-color-error: var(--color-red-500);
-
-      --background-color-success-subtle: var(--color-green-950);
-      --text-color-success: var(--color-green-400);
-      --border-color-success: var(--color-green-500);
-
-      --background-color-warning-subtle: var(--color-amber-950);
-      --text-color-warning: var(--color-amber-400);
-      --border-color-warning: var(--color-amber-500);
-
-      --background-color-info-subtle: var(--color-blue-950);
-      --text-color-info: var(--color-blue-400);
-      --border-color-info: var(--color-blue-500);
+    --background-color-canvas: light-dark(#f1f2f4, #101114);
+    --background-color-surface: light-dark(white, #1c1d21);
+    --background-color-muted: light-dark(#eaeaea, #303030);
+    --background-color-field: light-dark(#f2f2f2, #363636);
+    --background-color-field-focus: light-dark(#fff, #484848);
+    --background-color-error-subtle: light-dark(#fff3f2, #402729);
+    --background-color-primary: light-dark(#202126, #f6f7fa);
+    --background-color-secondary: var(--background-color-muted);
+    --background-color-secondary-hover: light-dark(#dedede, #414141);
+    --text-color-default: light-dark(#202126, #f6f7fa);
+    --text-color-muted: light-dark(#565b66, #c2c6d0);
+    --text-color-field: light-dark(#202020, #fafafa);
+    --text-color-placeholder: light-dark(#606060, #c9c9c9);
+    --text-color-error: light-dark(#b42318, #ffa69e);
+    --text-color-on-primary: light-dark(white, #19191c);
+    --text-color-on-secondary: var(--text-color-default);
+    --border-color-default: light-dark(#dadce0, #424449);
+    --border-color-input: light-dark(#858585, #8c8c8c);
+    --border-color-field: light-dark(#cacaca, #555);
+    --border-color-field-hover: var(--border-color-input);
+    --border-color-error: var(--text-color-error);
+    --border-color-focus: light-dark(#303030, #eee);
+    --outline-color-focus: light-dark(#2855bf, #a8c5ff);
+    --ring-color-focus: light-dark(#0001, #fff2);
+    --ring-color-error: light-dark(#b4231824, #ff958e29);
+    --shade: light-dark(#0002, #0007);
+    --shallow: light-dark(#0001, #0004);
+    --satin-face: linear-gradient(
+      180deg in oklab,
+      light-dark(#41444d, #fff),
+      light-dark(#18191e, #d5d9e2)
+    );
+    --shadow-solid:
+      inset 0 1px #ffffff55, inset 0 -1px #0002, 0 2px 3px var(--shade), 0 4px 9px var(--shallow);
+    --shadow-popup: 0 2px 5px var(--shade), 0 12px 28px var(--shallow);
+    --ui-radius: 9px;
+    --ui-font-size: 0.875rem;
+    --ui-font-sans: inherit;
+    --ui-background: var(--background-color-surface);
+    --ui-foreground: var(--text-color-default);
+    --ui-muted: var(--background-color-muted);
+    --ui-muted-foreground: var(--text-color-muted);
+    --ui-border: var(--border-color-default);
+    --ui-input: var(--border-color-input);
+    --ui-ring: var(--outline-color-focus);
+    --ui-ring-border: var(--border-color-focus);
+    --ui-shadow: var(--shadow-popup);
+    --ui-primary: var(--background-color-primary);
+    --ui-primary-foreground: var(--text-color-on-primary);
+    @media (prefers-contrast: more) {
+      --border-color-field: var(--border-color-input);
     }
-  }
-
-  body {
-    background-color: var(--background-color-canvas);
-    color: var(--text-color-default);
   }
 }

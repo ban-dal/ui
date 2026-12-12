@@ -25,14 +25,6 @@
       outline-offset: 2px;
     }
 
-    /* Press feedback while idle (neither disabled nor busy), dropped under reduced motion. */
-    @media (prefers-reduced-motion: no-preference) {
-      &:active:not([data-disabled], [data-pending]) {
-        scale: 0.97;
-      }
-    }
-
-    /* Base UI also sets data-disabled while pending; pending must look busy, not unavailable. */
     &[data-disabled]:not([data-pending]) {
       cursor: not-allowed;
       opacity: 0.5;
@@ -75,27 +67,27 @@
   }
 
   @media (hover: hover) {
-    :is(.default, .secondary, .outline, .ghost, .destructive):hover:not([data-disabled], [data-pending]) {
+    :is(.default, .secondary, .outline, .ghost, .destructive):hover:not(
+        [data-disabled],
+        [data-pending]
+      ) {
       background-color: var(--hover-fill);
     }
   }
 
   .sm {
-    height: --spacing(8);
     padding-inline: --spacing(3);
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
   }
 
   .md {
-    height: --spacing(10);
     padding-inline: --spacing(4);
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
   }
 
   .lg {
-    height: --spacing(12);
     padding-inline: --spacing(6);
     font-size: var(--text-base);
     line-height: var(--text-base--line-height);
@@ -114,34 +106,93 @@
     }
   }
 
-  /* Enters after 100ms so quick actions never flash a spinner; leaving has no delay. */
   .spinner {
+    grid-area: 1/1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     pointer-events: none;
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    width: --spacing(4);
-    height: --spacing(4);
     opacity: 0;
-    scale: 0.9;
-    transition-property: opacity, scale;
-    transition-duration: var(--transition-duration-press);
-    transition-timing-function: var(--ease-out);
-
-    [data-pending] & {
-      opacity: 1;
-      scale: 1;
-      transition-delay: 100ms;
-      animation: spin 1s linear infinite;
-
-      /* Still turning, so the busy state stays legible, but slowly. */
-      @media (prefers-reduced-motion: reduce) {
-        animation-duration: 6s;
+  }
+  .button {
+    display: inline-grid;
+    font-family: inherit;
+    font-weight: 600;
+    padding-block: 6px;
+    height: auto;
+    min-height: 44px;
+    &.sm {
+      min-height: 36px;
+      font-size: 13px;
+    }
+    &.lg {
+      min-height: 48px;
+    }
+    @media (pointer: coarse) {
+      &.sm {
+        min-height: 44px;
       }
+    }
+    &[data-pending] .spinner {
+      opacity: 1;
+    }
+  }
+  .label {
+    grid-area: 1/1;
+  }
+  .button.default {
+    &[data-disabled]:not([data-pending]) {
+      background: var(--background-color-muted);
+      box-shadow: none;
+      border-color: var(--border-color-field);
+      color: var(--text-color-muted);
+      opacity: 1;
+    }
+    @media (hover: hover) {
+      &:hover:not([data-disabled], [data-pending]) {
+        filter: contrast(0.83);
+      }
+    }
+    background: var(--satin-face);
+    box-shadow: var(--shadow-solid);
+    border: 1px solid var(--background-color-primary);
+    &:active:not([data-disabled], [data-pending]) {
+      box-shadow: inset 0 2px 4px #0003;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .button:active:not([data-disabled], [data-pending]) {
+      translate: 0 1px;
+      scale: 0.98;
+    }
+    .button .spinner,
+    .button .label {
+      transition:
+        opacity 140ms ease,
+        transform 140ms var(--ease-out);
+    }
+    .button .spinner {
+      transform: translateY(6px) scale(0.96);
+    }
+    .button[data-pending] .label {
+      transform: translateY(-6px) scale(0.96);
+    }
+    .button[data-pending] .spinner,
+    .button:not([data-pending]) .label {
+      transform: none;
+      transition-delay: 40ms;
+    }
+    .button[data-pending] .spinner svg {
+      animation: spin 0.8s linear infinite;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .button,
+    .label {
+      transition: none;
     }
   }
 }
-
 @keyframes spin {
   to {
     rotate: 1turn;

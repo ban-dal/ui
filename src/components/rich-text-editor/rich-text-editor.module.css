@@ -1,0 +1,50 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+@layer components {
+  .root {
+    width: 100%;
+    background: var(--background-color-surface);
+    border: 1px solid var(--border-color-input);
+    border-radius: 14px;
+    color: var(--text-color-default);
+    & [data-slot="toolbar"] {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border-color-default);
+      padding: 6px;
+      gap: 3px;
+    }
+    & button[aria-pressed="true"] {
+      background: var(--text-color-default);
+      color: var(--background-color-surface);
+    }
+    & :global(.tiptap) {
+      padding: 16px;
+      min-height: 160px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      outline-offset: -3px;
+      border-radius: 9px;
+      line-height: 1.65;
+    }
+    & h2 {
+      font-size: 1.35em;
+      font-weight: 600;
+    }
+    & ul {
+      list-style: disc;
+      padding-inline-start: 1.5em;
+    }
+    & ol {
+      list-style: decimal;
+      padding-inline-start: 1.5em;
+    }
+    & blockquote {
+      border-inline-start: 3px solid var(--border-color-input);
+      padding-inline-start: 1em;
+    }
+    & pre {
+      white-space: pre-wrap;
+    }
+  }
+}

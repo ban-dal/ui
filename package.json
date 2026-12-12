@@ -1,33 +1,29 @@
 {
-  "name": "ui",
+  "name": "@ban-dal/ui",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "oxlint",
+    "build": "tsc -b && vite build --mode library && tsc -p tsconfig.lib.json && vite build",
     "preview": "vite preview",
-    "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build",
-    "test": "vitest",
-    "test:components": "vitest run --project components",
-    "test:storybook": "vitest run --project storybook"
+    "lint": "oxlint src",
+    "test": "vitest run",
+    "test:components": "vitest run",
+    "test:docs": "node scripts/check-docs.mjs",
+    "prebuild": "node scripts/api.mjs",
+    "predev": "node scripts/api.mjs"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
-    "@ui-sdk/core": "^0.1.0-beta.3",
-    "@ui-sdk/react": "^0.1.0-beta.3",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
+    "@ui-sdk/core": "0.1.0-beta.25",
+    "@ui-sdk/react": "0.1.0-beta.25",
     "es-hangul": "^2.4.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "lucide-react": "^1.91.0"
   },
   "devDependencies": {
-    "@chromatic-com/storybook": "^5.6.0",
-    "@storybook/addon-a11y": "^10.6.7",
-    "@storybook/addon-docs": "^10.6.7",
-    "@storybook/addon-vitest": "^10.6.7",
-    "@storybook/react-vite": "^10.6.7",
+    "@fontsource-variable/geist": "^5.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
@@ -35,13 +31,34 @@
     "@vitejs/plugin-react": "^6.1.2",
     "@vitest/browser-playwright": "^4.1.10",
     "@vitest/coverage-v8": "^4.1.10",
+    "axe-core": "^4.10.3",
     "oxlint": "^1.90.0",
     "playwright": "^1.65.1",
-    "storybook": "^10.6.7",
+    "pretendard": "^1.3.9",
+    "prettier": "^3.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
     "vite": "^8.3.6",
     "vitest": "^4.1.10",
     "vitest-browser-react": "^2.3.0"
-  }
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ]
 }

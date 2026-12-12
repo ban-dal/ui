@@ -16,16 +16,20 @@
     --halo: transparent;
     display: flex;
     width: 100%;
+    box-sizing: border-box;
+    font-family: inherit;
     align-items: center;
     gap: --spacing(2);
     padding-inline: var(--input-padding) var(--input-padding-end, var(--input-padding));
     border: 1px solid var(--border-color-field);
     border-radius: var(--radius-control);
     background-color: var(--background-color-field);
-    color: var(--text-color-default);
+    color: var(--text-color-field);
     cursor: text;
     /* The halo is always 3px and only changes color, so the box never appears to grow. */
-    box-shadow: 0 0 0 3px var(--halo), var(--shadow-xs);
+    box-shadow:
+      0 0 0 3px var(--halo),
+      var(--shadow-xs);
     transition-property: border-color, box-shadow, background-color;
     transition-duration: var(--transition-duration-press);
     transition-timing-function: var(--ease-out);
@@ -41,6 +45,9 @@
     &:has(input:focus-visible) {
       --halo: var(--ring-color-focus);
       border-color: var(--border-color-focus);
+      outline: 2px solid var(--border-color-focus);
+      outline-offset: 2px;
+      background: var(--background-color-field-focus);
 
       /* Forced colors drop box-shadow; a transparent outline shows as the system focus color. */
       @media (forced-colors: active) {
@@ -51,6 +58,8 @@
 
     &:has(input[aria-invalid="true"]) {
       border-color: var(--border-color-error);
+      background: var(--background-color-error-subtle);
+      outline-color: var(--border-color-error);
 
       &:has(input:focus-visible) {
         --halo: var(--ring-color-error);
@@ -61,12 +70,11 @@
       background-color: var(--background-color-muted);
     }
 
-    /* A gray fill marks disabled; the resting field stays on the canvas so it never reads as disabled. */
     &:has(input:disabled) {
       background-color: var(--background-color-muted);
       box-shadow: none;
       cursor: not-allowed;
-      opacity: 0.5;
+      color: var(--text-color-muted);
     }
   }
 
@@ -84,26 +92,39 @@
   }
 
   .sm {
-    height: --spacing(8);
+    min-height: 36px;
+    @media (pointer: coarse) {
+      min-height: 44px;
+    }
   }
 
   .md {
-    height: --spacing(10);
+    min-height: 44px;
+    font-size: 1rem;
   }
 
   .lg {
     --input-padding: --spacing(4);
-    height: --spacing(12);
+    min-height: 48px;
     font-size: var(--text-base);
     line-height: var(--text-base--line-height);
   }
 
-  .input {
-    height: 100%;
+  .group .input {
+    align-self: stretch;
+    width: 0;
+    border: 0;
+    padding: 0;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
     min-width: 0;
     flex: 1;
     background-color: transparent;
     outline: none;
+    &:focus-visible {
+      outline: none;
+    }
 
     &::placeholder {
       color: var(--text-color-placeholder);

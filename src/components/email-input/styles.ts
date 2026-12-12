@@ -10,8 +10,6 @@ export {
   comboboxListClassName as emailInputListClassName,
   comboboxListHeightClassName as emailInputListHeightClassName,
   comboboxPopupClassName as emailInputPopupClassName,
-  comboboxPositionedPopupClassName as emailInputPositionedPopupClassName,
-  comboboxPositionerClassName as emailInputPositionerClassName,
 } from "../combobox/styles"
 
 export function emailInputControlClassName(size?: InputSize, className?: string) {

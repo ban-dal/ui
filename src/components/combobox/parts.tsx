@@ -1,6 +1,13 @@
+import { Check, ChevronDown } from "lucide-react"
 import { matchLabel } from "./match"
 import type { LeavingRow } from "./behavior"
-import { comboboxIconClassName, comboboxItemClassName, comboboxLeavingClassName, comboboxMatchClassName, comboboxMatchRestClassName } from "./styles"
+import {
+  comboboxIconClassName,
+  comboboxItemClassName,
+  comboboxLeavingClassName,
+  comboboxMatchClassName,
+  comboboxMatchRestClassName,
+} from "./styles"
 
 /** The label with the part that matched the query marked. Its text content stays the whole label. */
 export function MatchedLabel({ label, query }: { label: string; query: string }) {
@@ -16,19 +23,11 @@ export function MatchedLabel({ label, query }: { label: string; query: string })
 }
 
 export function ChevronIcon({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 6l4 4 4-4" />
-    </svg>
-  )
+  return <ChevronDown aria-hidden className={className} />
 }
 
 export function CheckIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className={comboboxIconClassName} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3.5 8.5l3 3 6-7" />
-    </svg>
-  )
+  return <Check aria-hidden className={comboboxIconClassName} />
 }
 
 /**

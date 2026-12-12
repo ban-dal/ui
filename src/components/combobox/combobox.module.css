@@ -51,13 +51,12 @@
     }
   }
 
-  /* Turns with the list: open points up. `data-open` is ui-sdk's attribute, `data-popup-open` Base UI's. */
   .chevron {
     width: --spacing(4);
     height: --spacing(4);
     transition: rotate var(--transition-duration-popover) var(--ease-out);
 
-    :is([data-open], [data-popup-open]) > & {
+    [data-open] > & {
       rotate: 180deg;
     }
 
@@ -66,16 +65,8 @@
     }
   }
 
-  /*
-   * The list's height cap. Put it on the element that receives --available-height (ui-sdk's content,
-   * Base UI's positioner): ui-sdk registers that property as non-inheriting for the whole page.
-   */
   .listHeight {
     --list-height: min(var(--available-height), 18rem);
-  }
-
-  .positioner {
-    z-index: 50;
   }
 
   /*
@@ -147,7 +138,9 @@
     user-select: none;
     outline: none;
     transition-property: opacity, translate, background-color;
-    transition-duration: var(--transition-duration-resize), var(--transition-duration-resize), var(--transition-duration-highlight);
+    transition-duration:
+      var(--transition-duration-resize), var(--transition-duration-resize),
+      var(--transition-duration-highlight);
     transition-timing-function: var(--ease-out);
 
     @starting-style {
@@ -178,11 +171,6 @@
     @media (prefers-reduced-motion: reduce) {
       animation-name: fade-out;
     }
-  }
-
-  /* Base UI's popup is not positioned itself; the leaving rows are placed inside it. */
-  .positioned {
-    position: relative;
   }
 
   .indicator {

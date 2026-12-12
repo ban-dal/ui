@@ -29,3 +29,7 @@ storybook-static
 # Vitest
 .vitest-attachments
 coverage
+
+dist-docs
+src/api.generated.json
+*.tgz
