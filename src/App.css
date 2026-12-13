@@ -289,7 +289,7 @@ body {
 }
 .snippet {
   position: relative;
-  background: var(--tint);
+  background: light-dark(#fff, #1e1e1e);
   border-radius: 14px;
   border: 1px solid var(--line);
   margin: 12px 0 24px;
@@ -330,11 +330,20 @@ body {
   overflow-wrap: anywhere;
   vertical-align: top;
 }
+.api caption {
+  text-align: left;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 12px 8px;
+}
+.api table + table {
+  margin-top: 20px;
+}
 .api th {
   background: var(--tint);
 }
 .api :is(th, td):last-child {
-  width: 43%;
+  width: 64%;
   color: var(--mut);
 }
 .docs footer {
@@ -384,6 +393,9 @@ body {
   }
   .preview {
     padding: 28px 12px;
+  }
+  .api :is(th, td):last-child {
+    width: 56%;
   }
   .api :is(th, td) {
     padding: 10px 4px;

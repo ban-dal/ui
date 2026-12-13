@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, useEffect, useRef, type ComponentType } from "react"
+import { Fragment, lazy, Suspense, useState, useEffect, useRef, type ComponentType } from "react"
 import {
   Layers,
   Search,
@@ -22,8 +22,9 @@ const demos = Object.fromEntries(
     ([key, load]) => [key, lazy(load)],
   ),
 )
-const sources = import.meta.glob<string>("./examples/*.tsx", {
-  query: "?raw",
+type Snippet = [text: string, light: string, dark: string][][]
+const sources = import.meta.glob<Snippet>(["./examples/*.tsx", "../docs/snippets/*"], {
+  query: "?snippet",
   import: "default",
   eager: true,
 })
@@ -34,7 +35,7 @@ const groups = [
   ["피드백과 표시", 26, 29],
   ["날짜와 편집", 29, catalog.length],
 ] as const
-function Code({ text }: { text: string }) {
+function Code({ lines }: { lines: Snippet }) {
   const [done, setDone] = useState(false)
   const ref = useRef<HTMLPreElement>(null)
   return (
@@ -43,7 +44,7 @@ function Code({ text }: { text: string }) {
         aria-label={done ? "복사 완료" : "코드 복사"}
         onClick={async () => {
           try {
-            await navigator.clipboard.writeText(text)
+            await navigator.clipboard.writeText(ref.current!.textContent)
             setDone(true)
             setTimeout(() => setDone(false), 1400)
           } catch {
@@ -54,11 +55,56 @@ function Code({ text }: { text: string }) {
         {done ? <Check /> : <Copy />}
       </button>
       <pre ref={ref} tabIndex={0}>
-        <code>{text}</code>
+        <code>
+          {lines.map((line, i) => (
+            <Fragment key={i}>
+              {i > 0 && "\n"}
+              {line.map(([text, light, dark], j) => (
+                <span key={j} style={{ color: "light-dark(" + light + ", " + dark + ")" }}>
+                  {text}
+                </span>
+              ))}
+            </Fragment>
+          ))}
+        </code>
       </pre>
     </div>
   )
 }
+function ApiTables({ rows }: { rows: string[][] }) {
+  const parts = new Map<string, string[][]>()
+  for (const row of rows) {
+    const part = row[0]
+    if (!parts.has(part)) parts.set(part, [])
+    parts.get(part)!.push(row)
+  }
+  return (
+    <div className="api">
+      {[...parts].map(([part, props]) => (
+        <table key={part}>
+          {parts.size > 1 && <caption>{part}</caption>}
+          <thead>
+            <tr>
+              <th scope="col">속성</th>
+              <th scope="col">타입</th>
+            </tr>
+          </thead>
+          <tbody>
+            {props.map(([, prop, type], i) => (
+              <tr key={i}>
+                <td>
+                  <code>{prop}</code>
+                </td>
+                <td>{type}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ))}
+    </div>
+  )
+}
+
 function Setup() {
   return (
     <>
@@ -67,16 +113,12 @@ function Setup() {
       <p className="lead">React 19 이상에서 사용하는 ui-sdk 기반 컴포넌트 라이브러리입니다.</p>
       <h2>패키지 설치</h2>
       <p>저장소에서 빌드하고 로컬 패키지를 만듭니다.</p>
-      <Code text={"npm ci\nnpm run build\nnpm pack"} />
+      <Code lines={sources["../docs/snippets/build.sh"]} />
       <p>생성한 파일을 앱으로 복사한 뒤 설치합니다.</p>
-      <Code text="npm install ./ban-dal-ui-0.1.0.tgz" />
+      <Code lines={sources["../docs/snippets/install.sh"]} />
       <h2>첫 번째 버튼</h2>
       <p>앱 진입점에서 스타일을 한 번 불러오세요. 글꼴은 앱에서 상속합니다.</p>
-      <Code
-        text={
-          'import "@ban-dal/ui/styles.css"\nimport { Button } from "@ban-dal/ui"\n\nexport function Save() {\n  return <Button>저장</Button>\n}'
-        }
-      />
+      <Code lines={sources["../docs/snippets/save.tsx"]} />
       <h2>테마와 접근성</h2>
       <p>
         기본값은 시스템 색상 모드입니다. 문서 루트의 color-scheme을 light 또는 dark로 설정해 변경할
@@ -248,31 +290,10 @@ export default function App() {
                 <span>{keyboard}</span>
               </div>
               <h2>사용법</h2>
-              <Code text={sources[key].replace("../index", "@ban-dal/ui").trim()} />
+              <Code lines={sources[key]} />
               <h2>API</h2>
               <p>물음표가 있는 속성은 선택 사항입니다.</p>
-              <div className="api">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>컴포넌트</th>
-                      <th>속성</th>
-                      <th>타입</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {api[id].map(([part, prop, type], i) => (
-                      <tr key={i}>
-                        <td>{part}</td>
-                        <td>
-                          <code>{prop}</code>
-                        </td>
-                        <td>{type}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <ApiTables rows={api[id]} />
               <footer>
                 {index > 0 && (
                   <a href={"#" + catalog[index - 1][1]}>

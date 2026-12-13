@@ -5,7 +5,36 @@ import { playwright } from "@vitest/browser-playwright"
 import { defineConfig } from "vite"
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      name: "docs-snippets",
+      enforce: "pre",
+      async transform(source, id) {
+        if (!id.endsWith("?snippet")) return
+        const { codeToTokens } = await import("shiki")
+        const { tokens } = await codeToTokens(source.replace("../index", "@ban-dal/ui").trim(), {
+          lang: id.endsWith(".sh?snippet") ? "shellscript" : "tsx",
+          themes: { light: "light-plus", dark: "dark-plus" },
+          // Keep punctuation above 4.5:1 on the two editor backgrounds.
+          colorReplacements: {
+            "light-plus": { "#D16969": "#B74D4D" },
+            "dark-plus": { "#808080": "#929292" },
+          },
+          defaultColor: false,
+        })
+        const lines = tokens.map((line) =>
+          line.map(({ content, htmlStyle }) => [
+            content,
+            htmlStyle?.["--shiki-light"],
+            htmlStyle?.["--shiki-dark"],
+          ]),
+        )
+        return { code: "export default " + JSON.stringify(lines), map: null }
+      },
+    },
+  ],
   optimizeDeps: {
     entries: ["index.html", "src/test/graphite.test.tsx", "src/examples/*.tsx"],
     include: ["@ui-sdk/react/agent", "@tiptap/react", "@tiptap/starter-kit", "lucide-react"],
