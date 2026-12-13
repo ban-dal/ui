@@ -131,6 +131,10 @@
       color: var(--text-color-placeholder);
     }
 
+    &[type="search"]:has(+ .clear)::-webkit-search-cancel-button {
+      display: none;
+    }
+
     &:disabled {
       cursor: not-allowed;
     }
