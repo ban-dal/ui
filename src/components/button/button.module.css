@@ -47,20 +47,56 @@
 
   .secondary {
     --hover-fill: var(--background-color-secondary-hover);
+    --active-fill: var(--background-color-secondary-active);
+    border-color: transparent;
     background-color: var(--background-color-secondary);
     color: var(--text-color-on-secondary);
   }
 
-  .outline {
-    --hover-fill: var(--background-color-muted);
-    border: 1px solid var(--border-color-input);
-    background-color: var(--background-color-canvas);
+  .outline,
+  .ghost {
+    --hover-fill: color-mix(in srgb, currentColor 6%, transparent);
+    --active-fill: color-mix(in srgb, currentColor 12%, transparent);
+    background-color: transparent;
     color: var(--text-color-default);
   }
 
+  .outline {
+    border: 1px solid var(--border-color-input);
+  }
+
   .ghost {
-    --hover-fill: var(--background-color-muted);
-    color: var(--text-color-default);
+    border-color: transparent;
+  }
+
+  th:is([aria-sort], [data-sortable]) > .button.ghost {
+    font: inherit;
+    color: inherit;
+    padding: 0 0.4375rem;
+    margin-inline: -0.4375rem;
+    border: 0;
+    border-radius: calc(var(--radius-control) - 3px);
+    vertical-align: middle;
+
+    @media (pointer: fine) {
+      min-height: 2rem;
+    }
+
+    & .label {
+      gap: 0.3125rem;
+    }
+
+    @media (hover: hover) {
+      &:hover:not([data-disabled], [data-pending]) {
+        color: var(--text-color-default);
+      }
+    }
+
+    &:active:not([data-disabled], [data-pending]) {
+      color: var(--text-color-default);
+      translate: none;
+      scale: none;
+    }
   }
 
   [data-slot="group"] > .button.ghost[data-slot="button"] {
@@ -69,10 +105,6 @@
     padding-inline: 12px;
     border: 0;
     box-shadow: none;
-    background-color: transparent;
-    &:hover:not([data-disabled], [data-pending]) {
-      background-color: color-mix(in srgb, currentColor 8%, transparent);
-    }
   }
 
   .destructive {
@@ -88,6 +120,10 @@
       ) {
       background-color: var(--hover-fill);
     }
+  }
+
+  :is(.secondary, .outline, .ghost):active:not([data-disabled], [data-pending]) {
+    background-color: var(--active-fill);
   }
 
   .sm {

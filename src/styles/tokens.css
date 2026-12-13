@@ -26,6 +26,7 @@
 
   --background-color-secondary: var(--color-neutral-100);
   --background-color-secondary-hover: var(--color-neutral-200);
+  --background-color-secondary-active: var(--color-neutral-300);
   --text-color-on-secondary: var(--color-neutral-900);
 
   --background-color-destructive: var(--color-red-700);
@@ -77,8 +78,9 @@
     --background-color-field-focus: light-dark(#fff, #484848);
     --background-color-error-subtle: light-dark(#fff3f2, #402729);
     --background-color-primary: light-dark(#202126, #f6f7fa);
-    --background-color-secondary: var(--background-color-muted);
-    --background-color-secondary-hover: light-dark(#dedede, #414141);
+    --background-color-secondary: light-dark(#eaeaea, #35363b);
+    --background-color-secondary-hover: light-dark(#dedede, #414247);
+    --background-color-secondary-active: light-dark(#d3d3d3, #4a4b52);
     --text-color-default: light-dark(#202126, #f6f7fa);
     --text-color-muted: light-dark(#565b66, #c2c6d0);
     --text-color-field: light-dark(#202020, #fafafa);
