@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-문서에는 검색, 테마 전환, 키보드 사용법, 실행 예제, 복사 가능한 코드와 속성 표가 있습니다. Ctrl+K 또는 ⌘K로 검색합니다. 예제의 저장 동작은 로컬 시뮬레이션입니다.
+문서에는 검색, 테마 전환, 키보드 사용법, 실행 예제, 복사 가능한 코드와 속성 표가 있습니다. Ctrl+K 또는 ⌘K로 검색합니다. 예제의 저장 동작은 로컬 시뮬레이션입니다. 예제와 API에는 각각 `#select/example-form`, `#select/prop-Select-value`처럼 직접 연결할 수 있습니다. 개발 서버에서는 `/?layout=minimal#select`와 `/?layout=interactive#select`로 기본 편집형 화면과 두 가지 대안을 비교할 수 있습니다.
 
 ## 앱에서 사용
 
@@ -54,7 +54,7 @@ UI를 작성하거나 수정할 때 먼저 `node_modules/@ban-dal/ui/dist/docs/R
 
 - `src/index.ts`는 패키지 공개 진입점입니다. Button, Input, Combobox, EmailInput, DateField, RichTextEditor는 프로젝트 전용 API입니다. 나머지 조합형 부품은 ui-sdk의 공개 API를 그대로 내보내며 공통 테마를 사용합니다.
 - `src/styles`에 테마와 공통 상태가 있고 전용 컴포넌트는 CSS Module을 사용합니다. Input의 기본 경계는 낮은 대비를 사용하므로 라벨과 편집 단서를 제공합니다.
-- `src/examples`의 TSX 예제는 미리보기와 사용 코드에 함께 쓰입니다. `src/catalog.ts`에 탐색과 사용 설명을 등록합니다. `scripts/api.mjs`가 개발 서버 시작과 빌드 전에 속성 표를 생성합니다.
+- `src/examples`의 기본 예제와 `src/docs/examples`의 추가 예제는 미리보기와 사용 코드에 함께 쓰입니다. `src/catalog.ts`에 기본 설명을, `src/docs/content.ts`에 분류, 키보드 조작과 예제를 등록합니다. `src/docs/guides.ts`에서 가이드와 패턴을 관리합니다. `scripts/api.mjs`가 개발 서버 시작과 빌드 전에 속성 표를 생성합니다.
 - DateField는 ISO 날짜 하나를 입력받습니다. 범위는 DatePicker 조합으로 구현합니다. RichTextEditor는 Tiptap 기반이며 초기값과 변경 결과에 JSON을 사용합니다. 저장과 서버 검증은 앱에서 담당합니다.
 - `dist`에 ESM, 타입 선언, 스타일이 생성됩니다. `dist-docs`는 독립적으로 배포 가능한 정적 사이트입니다.
 

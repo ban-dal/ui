@@ -1,318 +1,352 @@
-import { Fragment, lazy, Suspense, useState, useEffect, useRef, type ComponentType } from "react"
+import { useState, useEffect, useLayoutEffect } from "react"
 import {
-  Layers,
-  Search,
-  Moon,
-  Sun,
-  Menu,
-  X,
+  ArrowLeft,
+  ArrowRight,
+  ChevronRight,
+  CodeXml,
+  Link2,
+  Keyboard,
+  ArrowUpRight,
   Check,
   Copy,
-  ArrowRight,
-  ArrowLeft,
-  Box,
-  BookOpen,
-  Keyboard,
 } from "lucide-react"
 import { catalog } from "./catalog"
-import api from "./api.generated.json"
+import { byId, categories, categoryOf, content, examplesFor } from "./docs/content"
+import { pages, patterns } from "./docs/guides"
+import { Api } from "./docs/Api"
+import { Preview, Code } from "./docs/Preview"
+import { nameOf, repo, pathFor, api } from "./docs/links"
+import { Navigation } from "./docs/Navigation"
 import "./App.css"
-const demos = Object.fromEntries(
-  Object.entries(import.meta.glob<{ default: ComponentType }>("./examples/*.tsx")).map(
-    ([key, load]) => [key, lazy(load)],
-  ),
-)
-type Snippet = [text: string, light: string, dark: string][][]
-const sources = import.meta.glob<Snippet>(["./examples/*.tsx", "../docs/snippets/*"], {
-  query: "?snippet",
-  import: "default",
-  eager: true,
-})
-const groups = [
-  ["입력과 선택", 0, 17],
-  ["탐색과 구조", 17, 21],
-  ["오버레이", 21, 26],
-  ["피드백과 표시", 26, 29],
-  ["날짜와 편집", 29, catalog.length],
-] as const
-function Code({ lines }: { lines: Snippet }) {
-  const [done, setDone] = useState(false)
-  const ref = useRef<HTMLPreElement>(null)
+
+function Related({ ids }: { ids: string[] }) {
   return (
-    <div className="snippet">
-      <button
-        aria-label={done ? "복사 완료" : "코드 복사"}
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(ref.current!.textContent)
-            setDone(true)
-            setTimeout(() => setDone(false), 1400)
-          } catch {
-            if (ref.current) window.getSelection()?.selectAllChildren(ref.current)
-          }
-        }}
-      >
-        {done ? <Check /> : <Copy />}
-      </button>
-      <pre ref={ref} tabIndex={0}>
-        <code>
-          {lines.map((line, i) => (
-            <Fragment key={i}>
-              {i > 0 && "\n"}
-              {line.map(([text, light, dark], j) => (
-                <span key={j} style={{ color: "light-dark(" + light + ", " + dark + ")" }}>
-                  {text}
-                </span>
-              ))}
-            </Fragment>
-          ))}
-        </code>
-      </pre>
-    </div>
-  )
-}
-function ApiTables({ rows }: { rows: string[][] }) {
-  const parts = new Map<string, string[][]>()
-  for (const row of rows) {
-    const part = row[0]
-    if (!parts.has(part)) parts.set(part, [])
-    parts.get(part)!.push(row)
-  }
-  return (
-    <div className="api">
-      {[...parts].map(([part, props]) => (
-        <table key={part}>
-          {parts.size > 1 && <caption>{part}</caption>}
-          <thead>
-            <tr>
-              <th scope="col">속성</th>
-              <th scope="col">타입</th>
-            </tr>
-          </thead>
-          <tbody>
-            {props.map(([, prop, type], i) => (
-              <tr key={i}>
-                <td>
-                  <code>{prop}</code>
-                </td>
-                <td>{type}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <div className="cards">
+      {ids.map((id) => (
+        <a href={"#" + id} key={id}>
+          <strong>
+            {nameOf(id)}
+            <ArrowUpRight />
+          </strong>
+          <span>{byId[id]?.[2] ?? pages[id]?.summary ?? "모든 컴포넌트를 한눈에 살펴봅니다."}</span>
+        </a>
       ))}
     </div>
   )
 }
-
-function Setup() {
+type Sections = [string, string][]
+function Outline({ id, sections }: { id: string; sections: Sections }) {
+  const [current, setCurrent] = useState("")
+  useEffect(() => {
+    const update = () => {
+      const active = sections
+        .filter(
+          ([key]) => (document.getElementById(key)?.getBoundingClientRect().top ?? Infinity) < 145,
+        )
+        .at(-1)
+      setCurrent(active?.[0] ?? sections[0]?.[0])
+    }
+    update()
+    window.addEventListener("scroll", update, { passive: true })
+    return () => window.removeEventListener("scroll", update)
+  }, [sections])
   return (
-    <>
-      <div className="crumb">시작하기</div>
-      <h1>Graphite</h1>
-      <p className="lead">React 19 이상에서 사용하는 ui-sdk 기반 컴포넌트 라이브러리입니다.</p>
-      <h2>패키지 설치</h2>
-      <p>저장소에서 빌드하고 로컬 패키지를 만듭니다.</p>
-      <Code lines={sources["../docs/snippets/build.sh"]} />
-      <p>생성한 파일을 앱으로 복사한 뒤 설치합니다.</p>
-      <Code lines={sources["../docs/snippets/install.sh"]} />
-      <h2>첫 번째 버튼</h2>
-      <p>앱 진입점에서 스타일을 한 번 불러오세요. 글꼴은 앱에서 상속합니다.</p>
-      <Code lines={sources["../docs/snippets/save.tsx"]} />
-      <h2>테마와 접근성</h2>
-      <p>
-        기본값은 시스템 색상 모드입니다. 문서 루트의 color-scheme을 light 또는 dark로 설정해 변경할
-        수 있습니다. 키보드 포커스는 항상 표시하고 동작 줄이기 설정을 존중합니다.
-      </p>
-      <a href="#button">Button 살펴보기 →</a>
-    </>
+    <nav className="toc" aria-label="이 페이지에서">
+      <strong>이 페이지에서</strong>
+      {sections.map(([key, name]) => (
+        <a
+          href={"#" + id + "/" + key}
+          key={key}
+          aria-current={key === current ? "location" : undefined}
+        >
+          {name}
+        </a>
+      ))}
+      <a href={"#" + id} className="back">
+        맨 위로 ↑
+      </a>
+    </nav>
+  )
+}
+function Heading({ id, section }: { id: string; section: [string, string] }) {
+  return (
+    <h2 id={section[0]} tabIndex={-1}>
+      <a href={"#" + id + "/" + section[0]}>
+        {section[1]}
+        <Link2 />
+      </a>
+    </h2>
+  )
+}
+function goToSection(target: string) {
+  const key = target.startsWith("example-") ? "preview" : target
+  const el = key && document.getElementById(key)
+  if (el) {
+    el.scrollIntoView()
+    const focusTarget = el.querySelector("summary") ?? el
+    focusTarget.focus({ preventScroll: true })
+  } else {
+    window.scrollTo(0, 0)
+    document.querySelector("main")?.focus({ preventScroll: true })
+  }
+}
+function PageActions({ path }: { path?: string }) {
+  const [status, setStatus] = useState("")
+  return (
+    <div className="actions">
+      <button
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(location.href)
+            setStatus("복사 완료")
+          } catch {
+            setStatus("주소창에서 복사하세요")
+          }
+          setTimeout(() => setStatus(""), 2000)
+        }}
+      >
+        {status ? <Check /> : <Copy />}
+        {status || "링크 복사"}
+      </button>
+      {path && (
+        <a href={repo + "/blob/main" + pathFor(path)}>
+          <CodeXml />
+          예제 소스
+        </a>
+      )}
+    </div>
   )
 }
 export default function App() {
-  const [route, setRoute] = useState(location.hash.slice(1) || "button")
-  const [night, setNight] = useState(() =>
-    localStorage.getItem("graphite.theme")
-      ? localStorage.getItem("graphite.theme") === "dark"
-      : matchMedia("(prefers-color-scheme:dark)").matches,
+  const [hash, setHash] = useState(location.hash)
+  const [night, setNight] = useState(
+    () =>
+      (localStorage.getItem("graphite.theme") ??
+        (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light")) === "dark",
   )
-  const [search, setSearch] = useState("")
-  const [open, setOpen] = useState(false)
-  const searchRef = useRef<HTMLInputElement>(null)
-  const toggleRef = useRef<HTMLButtonElement>(null)
-  const main = useRef<HTMLElement>(null)
+  const [route, target = ""] = hash.slice(1).split("/")
+  const id = route || "start"
+  const row = Object.hasOwn(byId, id) ? byId[id] : undefined
+  const guide = Object.hasOwn(pages, id) ? pages[id] : undefined
+  const overview = id === "components"
+  const title = row?.[0] ?? guide?.title ?? (overview ? "컴포넌트" : "문서를 찾을 수 없습니다")
+  const [usage, refs, keys] = row ? content[id] : ["", "", ""]
+  const examples = row ? examplesFor(id) : []
+  const selected = examples.find((x) => target === "example-" + x.key)
+  const sections: Sections = []
+  if (row) {
+    sections.push(["preview", "미리보기"], ["usage", "기본 사용법"])
+    if (api[id].tree) sections.push(["anatomy", "구성 요소"])
+    sections.push(
+      ["examples", "예제"],
+      ["access", "접근성"],
+      ["api", "API"],
+      ["related", "관련 컴포넌트"],
+    )
+  } else if (overview)
+    Object.keys(categories).forEach((name, i) => sections.push(["group-" + i, name]))
+  else if (guide) {
+    guide.sections.forEach(([name], i) => sections.push(["guide-" + i, name]))
+    if (guide.example) sections.push(["preview", "실행 예제"])
+    sections.push(["related", "관련 문서"])
+  }
+  const heading = (key: string) => <Heading id={id} section={sections.find(([s]) => s === key)!} />
   useEffect(() => {
-    const change = () => {
-      setRoute(location.hash.slice(1) || "button")
-      setOpen(false)
-      setSearch("")
-      window.scrollTo(0, 0)
-      main.current?.focus({ preventScroll: true })
-    }
-    const key = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
-        e.preventDefault()
-        setOpen(true)
-        requestAnimationFrame(() => searchRef.current?.focus())
-      }
-      if (e.key === "Escape" && open) {
-        setOpen(false)
-        toggleRef.current?.focus()
-      }
-    }
-    window.addEventListener("hashchange", change)
-    window.addEventListener("keydown", key)
-    return () => {
-      window.removeEventListener("hashchange", change)
-      window.removeEventListener("keydown", key)
-    }
-  }, [open])
-  useEffect(() => {
+    const navigate = () => setHash(location.hash)
+    window.addEventListener("hashchange", navigate)
+    return () => window.removeEventListener("hashchange", navigate)
+  }, [])
+  useLayoutEffect(() => {
     document.documentElement.style.colorScheme = night ? "dark" : "light"
   }, [night])
-  const index = Math.max(
-    0,
-    catalog.findIndex((x) => x[1] === route),
-  )
-  const [title, id, description, keyboard] = catalog[index]
-  const key = "./examples/" + id + ".tsx"
-  const Example = demos[key]
-  const start = route === "start"
-  const matches = catalog.filter(([n, s, d]) =>
-    (n + " " + s + " " + d).toLowerCase().includes(search.trim().toLowerCase()),
-  )
-  useEffect(() => {
-    document.title = (start ? "시작하기" : title) + " · Graphite"
-  }, [title, start])
+  const pageTitle = id === "start" ? "시작하기" : title
+  useLayoutEffect(() => {
+    document.querySelector("title")?.replaceChildren(pageTitle + " · Graphite")
+    goToSection(target)
+  }, [hash, pageTitle, target])
+  const index = catalog.findIndex((x) => x[1] === id)
   return (
-    <div className="docs">
-      <a
-        className="skip"
-        href="#content"
-        onClick={(e) => {
-          e.preventDefault()
-          main.current?.focus()
+    <div
+      className="docs"
+      onClick={(event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.closest("a")?.getAttribute("href") === hash &&
+          hash
+        )
+          goToSection(target)
+      }}
+      data-layout={
+        import.meta.env.DEV ? new URLSearchParams(location.search).get("layout") : undefined
+      }
+    >
+      <Navigation
+        id={id}
+        night={night}
+        toggle={() => {
+          localStorage.setItem("graphite.theme", night ? "light" : "dark")
+          setNight(!night)
         }}
-      >
-        본문으로 이동
-      </a>
-      <header className="top">
-        <button
-          ref={toggleRef}
-          className="mobileMenu"
-          aria-label="문서 메뉴"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? <X /> : <Menu />}
-        </button>
-        <a className="brand" href="#start">
-          <Layers />
-          Graphite
-        </a>
-        <span className="version">v0.1.0</span>
-        <div className="space" />
-        <a href="#start">시작하기</a>
-        <button
-          aria-label={night ? "라이트 모드" : "다크 모드"}
-          onClick={() => {
-            localStorage.setItem("graphite.theme", night ? "light" : "dark")
-            setNight(!night)
-          }}
-        >
-          {night ? <Sun /> : <Moon />}
-        </button>
-      </header>
-      <div className="layout">
-        <nav aria-label="컴포넌트" className={open ? "opened" : ""}>
-          <div className="search">
-            <Search />
-            <input
-              type="search"
-              ref={searchRef}
-              aria-label="컴포넌트 검색"
-              placeholder="검색"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && matches[0]) {
-                  location.hash = matches[0][1]
-                  setOpen(false)
-                  setSearch("")
-                }
-              }}
+      />
+      <main key={id} tabIndex={-1} id="content">
+        <div className="crumb">
+          <a href={row ? "#components" : "#start"}>{row ? "컴포넌트" : "문서"}</a>
+          <ChevronRight />
+          {categoryOf(id) ??
+            (Object.hasOwn(patterns, id) ? "패턴" : overview ? "전체 보기" : "가이드")}
+        </div>
+        <div className="title">
+          <h1>{title}</h1>
+          <PageActions path={row ? (selected?.path ?? id) : guide?.example} />
+        </div>
+        <p className="lead">
+          {row?.[2] ??
+            guide?.summary ??
+            (overview
+              ? catalog.length + "개 컴포넌트의 사용법과 예제를 살펴보세요."
+              : "주소를 확인하거나 검색을 이용하세요.")}
+        </p>
+        <details className="jump">
+          <summary>이 페이지에서</summary>
+          <nav aria-label="페이지 목차">
+            {sections.map(([key, name]) => (
+              <a
+                key={key}
+                href={"#" + id + "/" + key}
+                onClick={(e) => {
+                  e.currentTarget.closest("details")!.open = false
+                }}
+              >
+                {name}
+              </a>
+            ))}
+          </nav>
+        </details>
+        {row ? (
+          <>
+            <div id="preview" tabIndex={-1}>
+              <Preview
+                key={selected?.path ?? id}
+                path={selected?.path ?? id}
+                title={title}
+                night={night}
+              />
+              <nav aria-label="예제 선택" className="choices">
+                {[{ label: id === "select" ? "제어 방식" : "기본", key: "" }, ...examples].map(
+                  (x) => (
+                    <a
+                      key={x.key}
+                      href={"#" + id + "/" + (x.key ? "example-" + x.key : "preview")}
+                      aria-current={(selected?.key ?? "") === x.key ? "true" : undefined}
+                    >
+                      {x.label}
+                    </a>
+                  ),
+                )}
+              </nav>
+            </div>
+            {heading("usage")}
+            <p>{usage}</p>
+            <Code
+              path={
+                id === "button"
+                  ? "save.tsx"
+                  : pathFor(id === "select" ? "docs/examples/select-basic" : id)
+              }
             />
-            <kbd>Ctrl K</kbd>
-          </div>
-          <a href="#start" aria-current={start ? "page" : undefined} onClick={() => setOpen(false)}>
-            <BookOpen />
-            시작하기
-          </a>
-          {groups.map(([name, a, b]) => {
-            const rows = catalog.slice(a, b).filter((row) => matches.includes(row))
-            return rows.length ? (
-              <div key={name}>
-                <strong>{name}</strong>
-                {rows.map(([n, s]) => (
-                  <a
-                    href={"#" + s}
-                    key={s}
-                    aria-current={!start && s === id ? "page" : undefined}
-                    onClick={() => setOpen(false)}
-                  >
-                    {n}
-                  </a>
-                ))}
-              </div>
-            ) : null
-          })}
-          {!matches.length && <p>검색 결과가 없습니다.</p>}
-        </nav>
-        <main id="content" ref={main} tabIndex={-1} key={route}>
-          {start ? (
-            <Setup />
-          ) : (
-            <>
-              <div className="crumb">
-                <Box />
-                Components <span>/</span> {groups.find(([, a, b]) => index >= a && index < b)?.[0]}
-              </div>
-              <h1>{title}</h1>
-              <p className="lead">{description}</p>
-              <section className="preview" aria-label={title + " 예제"}>
-                <div className="demo">
-                  <Suspense fallback={<span aria-busy="true">불러오는 중…</span>}>
-                    <Example />
-                  </Suspense>
-                </div>
+            {api[id].tree && (
+              <>
+                {heading("anatomy")}
+                <pre className="tree" tabIndex={0}>
+                  {api[id].tree}
+                </pre>
+              </>
+            )}
+            {heading("examples")}
+            <div className="scenario">
+              {examples.map((x) => (
+                <a key={x.key} href={"#" + id + "/example-" + x.key}>
+                  {x.label}
+                  <ArrowUpRight />
+                </a>
+              ))}
+            </div>
+            {heading("access")}
+            <p className="hint">
+              <Keyboard />
+              {row[3]}
+            </p>
+            {keys && (
+              <dl className="keys">
+                {keys.split(";").map((k) => {
+                  const [key, action] = k.split("|")
+                  return (
+                    <div key={key}>
+                      <dt>
+                        <kbd>{key}</kbd>
+                      </dt>
+                      <dd>{action}</dd>
+                    </div>
+                  )
+                })}
+              </dl>
+            )}
+            {heading("api")}
+            <p>속성을 펼쳐 설명을 확인하세요. 기본값이 명시되지 않은 경우 —로 표시합니다.</p>
+            <Api key={target.startsWith("prop-") ? target : id} id={id} target={target} />
+            {heading("related")}
+            <Related ids={refs.split(" ")} />
+            <footer>
+              {index > 0 && (
+                <a href={"#" + catalog[index - 1][1]}>
+                  <ArrowLeft />
+                  {catalog[index - 1][0]}
+                </a>
+              )}
+              <span className="space" />
+              {index < catalog.length - 1 && (
+                <a href={"#" + catalog[index + 1][1]}>
+                  {catalog[index + 1][0]}
+                  <ArrowRight />
+                </a>
+              )}
+            </footer>
+          </>
+        ) : overview ? (
+          Object.values(categories).map((items, i) => (
+            <section key={i}>
+              {heading("group-" + i)}
+              <Related ids={items} />
+            </section>
+          ))
+        ) : guide ? (
+          <>
+            {id === "start" && (
+              <a className="mainlink" href="#components">
+                컴포넌트 둘러보기 <ArrowRight />
+              </a>
+            )}
+            {guide.sections.map(([, body, file], i) => (
+              <section key={i}>
+                {heading("guide-" + i)}
+                <p>{body}</p>
+                {file && <Code path={file} />}
               </section>
-              <div className="hint">
-                <Keyboard />
-                <span>{keyboard}</span>
-              </div>
-              <h2>사용법</h2>
-              <Code lines={sources[key]} />
-              <h2>API</h2>
-              <p>물음표가 있는 속성은 선택 사항입니다.</p>
-              <ApiTables rows={api[id]} />
-              <footer>
-                {index > 0 && (
-                  <a href={"#" + catalog[index - 1][1]}>
-                    <ArrowLeft />
-                    {catalog[index - 1][0]}
-                  </a>
-                )}
-                <div className="space" />
-                {index < catalog.length - 1 && (
-                  <a href={"#" + catalog[index + 1][1]}>
-                    {catalog[index + 1][0]}
-                    <ArrowRight />
-                  </a>
-                )}
-              </footer>
-            </>
-          )}
-        </main>
-      </div>
+            ))}
+            {guide.example && (
+              <>
+                {heading("preview")}
+                <Preview title={title} path={guide.example} night={night} />
+              </>
+            )}
+            {heading("related")}
+            <Related ids={guide.links} />
+          </>
+        ) : (
+          <a href="#start">시작하기</a>
+        )}
+      </main>
+      <Outline id={id} sections={sections} />
     </div>
   )
 }

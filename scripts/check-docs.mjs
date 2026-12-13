@@ -242,6 +242,31 @@ try {
       }
     }
   }
+  await page.keyboard.press("Control+k")
+  await page.getByRole("searchbox", { name: "검색어" }).fill("loadingText")
+  await page.keyboard.press("Enter")
+  await page.waitForSelector("#prop-Button-loadingText[open] summary:focus")
+  if (
+    (await page.locator("main").count()) !== 1 ||
+    (await page.locator("details[open]").count()) !== 1
+  )
+    failures.push("Search did not replace the previous document")
+  await page.goto(server.resolvedUrls.local[0] + "#select/example-form")
+  const submit = page.locator(".demo").getByRole("button", { name: "확인" })
+  await submit.click()
+  await page.locator(".demo output").getByText("dev").waitFor()
+  await page.getByRole("button", { name: "코드", exact: true }).click()
+  await page.locator(".preview pre").filter({ hasText: "new FormData" }).waitFor()
+  await page.getByRole("button", { name: "예제 초기화" }).click()
+  await submit.waitFor()
+  if (await page.locator(".demo output").textContent())
+    failures.push("Example reset did not clear the submitted value")
+  await page.goto(server.resolvedUrls.local[0] + "#button")
+  await page.locator(".controls").getByLabel("disabled").check()
+  if (!(await page.locator(".demo button").first().isDisabled()))
+    failures.push("Preview ignored disabled")
+  await page.getByRole("button", { name: "코드", exact: true }).click()
+  await page.locator(".preview pre").filter({ hasText: "disabled={true}" }).waitFor()
   const touch = await browser.newPage({
     viewport: { width: 375, height: 750 },
     hasTouch: true,

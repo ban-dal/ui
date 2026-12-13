@@ -1,7 +1,10 @@
+import type { ComponentProps } from "react"
 import { useState, useId } from "react"
 import { Pencil } from "lucide-react"
 import { Input, Button } from "../index"
-export default function Example() {
+export default function Example(
+  options: Pick<ComponentProps<typeof Input>, "size" | "clearable" | "readOnly">,
+) {
   const [name, setName] = useState("Design Review")
   const [tried, setTried] = useState(false)
   const id = useId()
@@ -17,6 +20,7 @@ export default function Example() {
       >
         <label htmlFor={id}>일정 이름</label>
         <Input
+          {...options}
           id={id}
           value={name}
           endAddon={<Pencil aria-hidden size={16} />}

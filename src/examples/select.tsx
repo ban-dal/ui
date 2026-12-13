@@ -10,11 +10,16 @@ import {
   SelectItemIndicator,
 } from "../index"
 
-export default function Example() {
+export default function Example(options: { disabled?: boolean; required?: boolean }) {
   const [duration, setDuration] = useState("30")
   return (
     <div data-slot="stack">
-      <Select name="duration" value={duration} onValueChange={(v) => setDuration(v ?? "30")}>
+      <Select
+        {...options}
+        name="duration"
+        value={duration}
+        onValueChange={(v) => setDuration(v ?? "30")}
+      >
         <SelectLabel>진행 시간</SelectLabel>
         <SelectTrigger>
           <SelectValue />

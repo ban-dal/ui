@@ -15,3 +15,13 @@ for (const file of examples) {
   assert(!page.includes("../index"), `Internal import in ${path}`)
 }
 console.log(`Verified npm package guide and ${examples.length} component documents`)
+
+for (const path of files) {
+  if (!path.startsWith("dist/docs/") || !path.endsWith(".md")) continue
+  const page = readFileSync(path, "utf8")
+  for (const [, href] of page.matchAll(/\]\((\.\.?\/[^)]+\.md)\)/g)) {
+    const resolved = new URL(href, "https://local/" + path).pathname.slice(1)
+    assert(files.has(resolved), "Missing packaged document " + resolved + " linked from " + path)
+  }
+  assert(!page.includes('../index"'), "Internal import in " + path)
+}

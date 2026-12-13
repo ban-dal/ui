@@ -17,7 +17,11 @@ export default defineConfig(({ mode }) => ({
         if (!id.endsWith("?snippet")) return
         const { codeToTokens } = await import("shiki")
         const { tokens } = await codeToTokens(publicSnippet(source), {
-          lang: id.endsWith(".sh?snippet") ? "shellscript" : "tsx",
+          lang: id.endsWith(".sh?snippet")
+            ? "shellscript"
+            : id.endsWith(".md?snippet")
+              ? "markdown"
+              : "tsx",
           themes: { light: "light-plus", dark: "dark-plus" },
           // Keep punctuation above 4.5:1 on the two editor backgrounds.
           colorReplacements: {

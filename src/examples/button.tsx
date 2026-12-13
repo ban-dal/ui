@@ -1,13 +1,17 @@
+import type { ComponentProps } from "react"
 import { useState } from "react"
 
 import { Button } from "../index"
-export default function Example() {
+export default function Example(
+  options: Pick<ComponentProps<typeof Button>, "variant" | "size" | "disabled">,
+) {
   const [count, setCount] = useState(0)
   const [saved, setSaved] = useState(false)
   return (
     <>
       <div data-slot="row">
         <Button
+          {...options}
           loadingText="저장 중"
           onClick={async () => {
             setSaved(false)
