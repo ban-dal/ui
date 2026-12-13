@@ -37,6 +37,19 @@ export function Schedule() {
 
 앱 진입점에서 스타일을 한 번 불러옵니다. 별도 Tailwind 설치가 필요 없고 글꼴은 앱에서 상속합니다. 제공 CSS에는 ui-sdk 기본 스타일이 포함되며 일부 기본 HTML 요소와 data-slot도 대상으로 합니다. 라이트와 다크를 자동 선택하며 루트의 color-scheme으로 고정할 수 있습니다. light-dark()가 지원되는 최신 브라우저를 대상으로 합니다.
 
+## 설치한 앱에서 AI 개발 가이드 사용
+
+앱의 `AGENTS.md`에 다음 내용을 추가하세요.
+
+```md
+UI를 작성하거나 수정할 때 먼저 `node_modules/@ban-dal/ui/dist/docs/README.md`를 읽는다.
+목록에서 작업에 필요한 컴포넌트 문서를 찾아 사용 예제, 키보드 동작, API를 확인한다.
+기존 컴포넌트를 우선 사용하고, 타입이 모호하면 설치된 패키지의 `dist/index.d.ts`에서 확인한다.
+```
+
+예를 들어 Select 문서는 `node_modules/@ban-dal/ui/dist/docs/components/select.md`에 있습니다.
+빌드할 때 웹 문서와 같은 카탈로그, 예제, API 데이터로 Markdown을 생성합니다.
+
 ## 구성
 
 - `src/index.ts`는 패키지 공개 진입점입니다. Button, Input, Combobox, EmailInput, DateField, RichTextEditor는 프로젝트 전용 API입니다. 나머지 조합형 부품은 ui-sdk의 공개 API를 그대로 내보내며 공통 테마를 사용합니다.

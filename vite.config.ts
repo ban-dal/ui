@@ -3,18 +3,20 @@ import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { playwright } from "@vitest/browser-playwright"
 import { defineConfig } from "vite"
+import { packageDocs, publicSnippet } from "./scripts/package-docs.ts"
 
 export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     tailwindcss(),
+    mode === "library" && packageDocs(),
     {
       name: "docs-snippets",
       enforce: "pre",
       async transform(source, id) {
         if (!id.endsWith("?snippet")) return
         const { codeToTokens } = await import("shiki")
-        const { tokens } = await codeToTokens(source.replace("../index", "@ban-dal/ui").trim(), {
+        const { tokens } = await codeToTokens(publicSnippet(source), {
           lang: id.endsWith(".sh?snippet") ? "shellscript" : "tsx",
           themes: { light: "light-plus", dark: "dark-plus" },
           // Keep punctuation above 4.5:1 on the two editor backgrounds.

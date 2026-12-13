@@ -10,7 +10,8 @@
     "lint": "oxlint src",
     "test": "vitest run",
     "test:components": "vitest run",
-    "test:docs": "node scripts/check-docs.mjs",
+    "test:docs": "npm run test:package-docs && node scripts/check-docs.mjs",
+    "test:package-docs": "npm pack --dry-run --json | node scripts/check-package-docs.mjs",
     "prebuild": "node scripts/api.mjs",
     "predev": "node scripts/api.mjs"
   },
