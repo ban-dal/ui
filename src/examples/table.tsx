@@ -26,6 +26,7 @@ export default function Example(props: Pick<TableProps, "variant" | "size" | "st
         <tr>
           <th scope="col" className="w-10">
             <Checkbox
+              className="flex"
               aria-label="전체 주문 선택"
               checked={selected.length && !all ? "indeterminate" : all}
               onCheckedChange={(checked) => setSelected(checked ? orders.map((o) => o.id) : [])}
@@ -50,6 +51,7 @@ export default function Example(props: Pick<TableProps, "variant" | "size" | "st
           <tr key={id} data-selected={selected.includes(id)}>
             <td>
               <Checkbox
+                className="flex"
                 aria-label={id + " 주문 선택"}
                 checked={selected.includes(id)}
                 onCheckedChange={(checked) =>
