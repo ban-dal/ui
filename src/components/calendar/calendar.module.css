@@ -1,0 +1,52 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .header[data-slot="row"] {
+    gap: 6px;
+    min-width: 0;
+    min-height: 36px;
+    & select {
+      min-width: 0;
+      flex: 1 1 0;
+      width: 0;
+      height: 36px;
+      border-radius: var(--radius-control);
+      background-color: var(--background-color-field);
+      color: var(--text-color-field);
+      border: 1px solid var(--border-color-field);
+      font: inherit;
+      padding-inline: 6px;
+      cursor: pointer;
+    }
+    & :is(select, button):focus-visible {
+      outline: 2px solid var(--border-color-focus);
+      outline-offset: 1px;
+    }
+  }
+  .hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .trigger,
+  .done {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 36px;
+    padding-inline: 8px;
+    border-radius: var(--radius-control);
+    cursor: pointer;
+    &:hover:not(:disabled) {
+      background: var(--background-color-muted);
+    }
+  }
+  .done {
+    width: 36px;
+    background: var(--background-color-field);
+  }
+}
