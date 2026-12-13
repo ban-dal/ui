@@ -331,7 +331,6 @@ kbd {
       .choices a,
       .snippet button,
       .scenario a,
-      .props summary,
       .actions > *,
       .drawer button,
       .palette button,
@@ -435,7 +434,6 @@ kbd {
 }
 .preview,
 .snippet,
-.props,
 .scenario,
 .tree,
 .cards a {
@@ -529,8 +527,7 @@ kbd {
   font-size: 14px;
 }
 .scenario a + a,
-.keys > div + .keys > div,
-.props details {
+.keys > div + .keys > div {
   border-top: 1px solid var(--line);
 }
 .scenario a:first-child {
@@ -578,21 +575,32 @@ kbd {
   color: var(--mut);
 }
 .props {
-  overflow: clip;
+  table-layout: fixed;
+}
+.props thead th:first-child {
+  width: 34%;
+}
+.props thead th:last-child {
+  width: 21%;
 }
 .propRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 0.65fr);
-  gap: 12px;
-  align-items: center;
-  padding: 14px;
-  font-size: 13px;
+  position: relative;
 }
-.propRow > span {
+.propRow summary {
   display: flex;
   align-items: center;
   gap: 5px;
-  min-width: 0;
+}
+.propRow summary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.propRow:not(:has(details[open])) + tr {
+  display: none;
+}
+.props .propRow + tr > td {
+  border-top: none;
 }
 .propRow code {
   font:
@@ -601,17 +609,13 @@ kbd {
   overflow-wrap: anywhere;
   min-width: 0;
 }
-.propRow > code,
+.propRow td,
 .explain {
   color: var(--mut);
 }
 .propRow small {
   font-size: 11px;
   flex: none;
-}
-.propHead {
-  font-weight: 600;
-  background: var(--tint);
 }
 summary::-webkit-details-marker {
   display: none;
@@ -621,7 +625,7 @@ summary::-webkit-details-marker {
 }
 .explain {
   align-items: flex-start;
-  padding: 0 16px 16px 36px;
+  padding: 0 0 10px 21px;
   font-size: 14px;
   justify-content: space-between;
 }
@@ -831,31 +835,48 @@ html:has(.docs dialog[open]) {
   .tools button:nth-child(-n + 2) {
     padding: 0 7px;
   }
-  .propHead {
-    display: none;
+  .props thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
-  .propRow {
-    grid-template-columns: 1fr auto;
+  .props tbody {
+    display: block;
+  }
+  .props .propRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 4px;
     padding: 12px;
   }
-  .propRow > code:nth-child(2) {
-    grid-column: 1/-1;
-    grid-row: 2;
-    padding-left: 21px;
+  .propRow:not(:first-child) {
+    border-top: 1px solid var(--line);
   }
-  .propRow > code:last-child {
+  .propRow > :is(th, td) {
+    height: auto;
+    padding: 0;
+    border: none;
+  }
+  .propRow > td:nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding-inline-start: 21px;
+  }
+  .propRow > td:last-child {
     max-width: 115px;
   }
-  .propRow > code:last-child:before {
+  .propRow > td:last-child::before {
     content: "기본 ";
-    font-family: inherit;
+    font-size: 13px;
   }
-  .props details:first-of-type {
-    border: 0;
+  .props .propRow + tr {
+    display: block;
+    overflow-wrap: anywhere;
   }
   .explain {
-    padding-left: 14px;
+    padding-left: 0;
     flex-wrap: wrap;
   }
   .find input {
@@ -875,7 +896,7 @@ html:has(.docs dialog[open]) {
   outline: 2px solid var(--outline-color-focus);
   outline-offset: -2px;
 }
-.props summary > span code {
+.props summary code {
   font-weight: 600;
 }
 .docs .brand svg {
