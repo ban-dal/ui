@@ -1,7 +1,7 @@
 import { Input as UiSdkInput, InputClear, InputGroup } from "@ui-sdk/react/input"
-import { ClearIcon } from "../clear-icon"
-import { inputAddonClassName, inputClassName, inputClearClassName, inputGroupClassName } from "../styles"
-import type { InputProps } from "../types"
+import { ClearIcon } from "./clear-icon"
+import { inputAddonClassName, inputClassName, inputClearClassName, inputGroupClassName } from "./styles"
+import type { InputProps } from "./types"
 
 export function Input({
   size,

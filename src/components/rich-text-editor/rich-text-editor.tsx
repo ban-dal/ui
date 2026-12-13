@@ -13,8 +13,8 @@ import {
   Redo2,
 } from "lucide-react"
 import { useEffect } from "react"
-import type { RichTextEditorProps } from "../types"
-import { editorStyles as css } from "../styles"
+import type { RichTextEditorProps } from "./types"
+import { editorStyles as css } from "./styles"
 const tools = [
   ["bold", "굵게", Bold, "toggleBold"],
   ["italic", "기울임", Italic, "toggleItalic"],

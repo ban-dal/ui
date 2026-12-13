@@ -6,8 +6,8 @@ import {
   DatePickerHint,
   DatePickerTrigger,
 } from "@ui-sdk/react/date-picker"
-import { CalendarPanel } from "../../calendar/ui-sdk/calendar"
-import type { DateFieldProps } from "../types"
+import { CalendarPanel } from "../calendar/calendar"
+import type { DateFieldProps } from "./types"
 export function DateField({ label, ...options }: DateFieldProps) {
   return (
     <DatePicker fixedWeeks {...options} mode="single">

@@ -7,9 +7,9 @@ import {
   AutocompleteList,
 } from "@ui-sdk/react/autocomplete"
 import { useRef, useState } from "react"
-import { MatchedLabel } from "../../combobox/parts"
-import { ClearIcon } from "../../input/clear-icon"
-import { revealCompletion, useEmailSuggestions } from "../behavior"
+import { MatchedLabel } from "../combobox/parts"
+import { ClearIcon } from "../input/clear-icon"
+import { revealCompletion, useEmailSuggestions } from "./behavior"
 import {
   emailInputControlClassName,
   emailInputIconButtonClassName,
@@ -18,8 +18,8 @@ import {
   emailInputListClassName,
   emailInputListHeightClassName,
   emailInputPopupClassName,
-} from "../styles"
-import type { EmailInputProps } from "../types"
+} from "./styles"
+import type { EmailInputProps } from "./types"
 
 // Autocomplete, not Combobox: the value is the text, so an address on a domain outside the list is kept as
 // typed. The suggestions are filtered here (`filter={false}`) and complete only the domain.

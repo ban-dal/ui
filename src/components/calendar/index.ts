@@ -1,2 +1,2 @@
-export { Calendar } from "./ui-sdk/calendar"
+export { Calendar } from "./calendar"
 export type { CalendarProps } from "./types"

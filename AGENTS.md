@@ -8,7 +8,7 @@ Before using ui-sdk, follow the ui-sdk skill if installed and read `node_modules
 
 Use ui-sdk as the single headless implementation. Read DESIGN.md before changing interaction or visual behavior. Use Modern Web Guidance for browser behavior, accessibility and motion. Use Lucide for icons.
 
-- Put custom component props in src/components/<name>/types.ts, the implementation in ui-sdk/<name>.tsx, and public exports in index.ts. Register exports in src/index.ts.
+- Keep types.ts, <name>.tsx, and index.ts together in src/components/<name>/ for custom component props, implementation, and public exports. Register exports in src/index.ts.
 - Keep component states, transitions and keyframes in <name>.module.css and map classes in styles.ts. Start modules with `@layer theme, base, components, utilities;` and `@reference "../../styles/globals.css";`. Put rules in the components layer. Use data attributes, native nesting, @starting-style and reduced motion where appropriate.
 - Use src/styles/tokens.css for tokens and src/styles/satin.css for common SDK part styling. Tailwind utilities are for layout and overrides. Respect the host app's font and page typography.
 - Add a working example to src/examples and an entry in src/catalog.ts. The docs site renders the same source it shows. Regenerate API metadata via node scripts/api.mjs when needed.

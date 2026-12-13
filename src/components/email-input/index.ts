@@ -1,4 +1,4 @@
-import { EmailInput } from "./ui-sdk/email-input"
+import { EmailInput } from "./email-input"
 export { EmailInput }
 export const emailInputImplementations = { "ui-sdk": EmailInput }
 export * from "./types"

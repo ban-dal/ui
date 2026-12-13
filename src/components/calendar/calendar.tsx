@@ -13,8 +13,8 @@ import {
   CalendarWeeks,
   CalendarDay,
 } from "@ui-sdk/react/calendar"
-import type { CalendarProps } from "../types"
-import { calendarStyles as css } from "../styles"
+import type { CalendarProps } from "./types"
+import { calendarStyles as css } from "./styles"
 
 export function Calendar({ children, ...props }: CalendarProps) {
   return (

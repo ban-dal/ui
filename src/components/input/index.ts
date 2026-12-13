@@ -1,4 +1,4 @@
-import { Input } from "./ui-sdk/input"
+import { Input } from "./input"
 export { Input }
 export const inputImplementations = { "ui-sdk": Input }
 export * from "./types"

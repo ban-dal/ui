@@ -10,9 +10,9 @@ import {
   ComboboxTrigger,
 } from "@ui-sdk/react/combobox"
 import { useMemo, useRef, useState, type FormEvent } from "react"
-import { ClearIcon } from "../../input/clear-icon"
-import { animateCommittedText, useComboboxSearch } from "../behavior"
-import { CheckIcon, ChevronIcon, MatchedLabel } from "../parts"
+import { ClearIcon } from "../input/clear-icon"
+import { animateCommittedText, useComboboxSearch } from "./behavior"
+import { CheckIcon, ChevronIcon, MatchedLabel } from "./parts"
 import {
   comboboxChevronClassName,
   comboboxControlClassName,
@@ -24,8 +24,8 @@ import {
   comboboxListClassName,
   comboboxListHeightClassName,
   comboboxPopupClassName,
-} from "../styles"
-import type { ComboboxProps } from "../types"
+} from "./styles"
+import type { ComboboxProps } from "./types"
 
 // ui-sdk (0.1.0-beta.3) breaks a Hangul syllable on the first keystroke: setQuery marks the store dirty
 // before it stores the new query, and the input's store subscriber writes the old query back into the input,

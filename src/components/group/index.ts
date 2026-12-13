@@ -1,2 +1,2 @@
-export { Group } from "./ui-sdk/group"
+export { Group } from "./group"
 export type { GroupProps } from "./types"
