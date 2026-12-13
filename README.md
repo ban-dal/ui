@@ -1,6 +1,6 @@
 # Graphite · Satin
 
-[컴포넌트 문서 보기](https://ban-dal.github.io/ui/)
+[컴포넌트 문서 보기](https://ui.bandal.dev/)
 
 React 19 이상을 위한 ui-sdk 기반 컴포넌트 패키지와 한국어 문서 사이트입니다. [DESIGN.md](./DESIGN.md)에서 색상과 모션 기준을 확인할 수 있습니다.
 
