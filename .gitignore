@@ -7,10 +7,27 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Dependencies and generated output
+node_modules/
+/dist/
+/dist-docs/
+/dist-ssr/
+/src/api.generated.json
+*.tgz
+*.tsbuildinfo
+
+# Local settings and secrets
 *.local
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Local agent configuration and skill links (shared skills live in .agents)
+/.claude/
+/.codex/
+/.kiro/
+/.mcp.json
 
 # Editor directories and files
 .vscode/*
@@ -23,13 +40,6 @@ dist-ssr
 *.sln
 *.sw?
 
-*storybook.log
-storybook-static
-
 # Vitest
-.vitest-attachments
-coverage
-
-dist-docs
-src/api.generated.json
-*.tgz
+.vitest-attachments/
+coverage/
