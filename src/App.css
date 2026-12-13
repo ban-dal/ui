@@ -71,6 +71,7 @@ body {
 .demo > :is([data-slot="tabs"], [data-slot="accordion"], [data-slot="collapsible"]) {
   width: 100%;
 }
+.demo:has([data-slot="table-container"]),
 .demo:has(.tiptap) {
   width: 100%;
 }

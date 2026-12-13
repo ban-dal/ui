@@ -1,3 +1,4 @@
+import { tableSizes, tableVariants } from "../components/table/types"
 import { inputSizes } from "../components/input/types"
 import { buttonSizes, buttonVariants } from "../components/button/types"
 import { pathFor } from "./links"
@@ -6,6 +7,7 @@ import { Check, Copy, RotateCcw, Sun, Moon, Monitor, Smartphone, CodeXml, Eye } 
 type Options = Record<string, string | boolean>
 const sizes = (values: readonly string[]) => ["md", ...values.filter((s) => s !== "md")]
 const controls: Record<string, Record<string, string[] | boolean>> = {
+  table: { variant: [...tableVariants], size: [...tableSizes], striped: false },
   button: { variant: [...buttonVariants], size: sizes(buttonSizes), disabled: false },
   select: { disabled: false, required: false },
   input: { size: sizes(inputSizes), clearable: false, readOnly: false },

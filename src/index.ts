@@ -1,3 +1,4 @@
+export * from "./components/table"
 export { Button, type ButtonProps, type ButtonVariant, type ButtonSize } from "./components/button"
 export { Input, type InputProps, type InputSize, type InputType } from "./components/input"
 export { Combobox, type ComboboxProps, type ComboboxOption } from "./components/combobox"

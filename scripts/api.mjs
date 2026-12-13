@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs"
 const read = (p) => readFileSync(p, "utf8")
 const types = {}
-for (const name of ["button", "input"]) {
+for (const name of ["button", "input", "table"]) {
   const source = read("src/components/" + name + "/types.ts")
   for (const [, key, values] of source.matchAll(/export const (\w+)s = \[(.*?)\] as const/g))
     types[key[0].toUpperCase() + key.slice(1)] = values.split(", ").join(" | ")
@@ -43,6 +43,7 @@ const descriptions = {
   endAddon: "입력값 뒤에 표시할 아이콘이나 단위입니다.",
 }
 const defaults = {
+  Table: { variant: "default", size: "regular", striped: false },
   Button: { variant: "default", size: "md", type: "button", loadingText: "처리 중" },
   Input: { size: "md", type: "text", clearable: false, clearLabel: "Clear" },
   Combobox: {
@@ -63,6 +64,13 @@ for (const file of readdirSync("src/examples")) {
   let tree = ""
   function add(part, name, type, description) {
     const key = name.replace(/[?"]/g, "")
+    if (part === "Table") {
+      description = {
+        variant: "default는 외곽선과 헤더 배경을 표시하고 plain은 가로선만 남깁니다. grid는 세로선도 표시합니다.",
+        size: "셀의 좌우 여백과 행의 최소 높이를 정합니다.",
+        striped: "본문의 짝수 행에 옅은 배경을 표시합니다.",
+      }[key]
+    }
     if (part === "Select" && key === "onValueChange") {
       type = "(value: T | T[] | null, details: ChangeDetails<SelectValueChangeReason>) => void"
       description =
@@ -87,7 +95,7 @@ for (const file of readdirSync("src/examples")) {
       JSON.stringify(defaults[part]?.[key]) ?? "",
     ])
   }
-  if (["button", "group", "input", "email-input", "combobox", "rich-text-editor"].includes(id)) {
+  if (["button", "group", "input", "email-input", "combobox", "rich-text-editor", "table"].includes(id)) {
     const source = read("src/components/" + id + "/types.ts")
     for (const [, part, body] of source.matchAll(
       /export interface (\w+)Props(?: extends [^{]+)?\s*\{([^}]+)\}/g,

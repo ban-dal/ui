@@ -7,7 +7,7 @@ export const categories: Record<string, string[]> = {
     ),
   "탐색과 구조": ["tabs", "accordion", "collapsible", "menu"],
   오버레이: ["popover", "tooltip", "dialog", "alert-dialog", "drawer"],
-  "피드백과 표시": ["progress", "avatar", "toast"],
+  "피드백과 표시": ["table", "progress", "avatar", "toast"],
   "날짜와 편집": ["time-input", "date-input", "calendar", "date-picker", "rich-text-editor"],
 }
 export const byId = Object.fromEntries(catalog.map((row) => [row[1], row]))
@@ -16,6 +16,12 @@ export const categoryOf = (id: string) =>
 
 type Entry = [usage: string, related: string, keys: string, examples: Record<string, string>]
 export const content: Record<string, Entry> = {
+  table: [
+    "표에 caption이나 aria-label로 이름을 붙이고 th의 scope로 열과 행을 구분하세요. 표준 table 속성과 ref는 표에 전달됩니다. 정렬과 선택 상태는 앱에서 관리하고 선택한 tr에 data-selected=\"true\"를 지정하세요.",
+    "checkbox button",
+    "← / →|넘치는 표 가로 스크롤;Tab|표 안의 컨트롤로 이동;Space|주문 선택 또는 해제",
+    {},
+  ],
   button: [
     "페이지를 이동할 때는 링크를 사용하세요. 저장 함수에서 Promise를 반환하면 대기 상태가 유지됩니다. 완료 결과는 output으로 알려 주세요.",
     "toggle toast",
