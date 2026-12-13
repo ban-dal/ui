@@ -2,7 +2,6 @@ import { useState, useEffect, useLayoutEffect } from "react"
 import {
   ArrowLeft,
   ArrowRight,
-  ChevronRight,
   CodeXml,
   Link2,
   Keyboard,
@@ -11,8 +10,8 @@ import {
   Copy,
 } from "lucide-react"
 import { catalog } from "./catalog"
-import { byId, categories, categoryOf, content, examplesFor } from "./docs/content"
-import { pages, patterns } from "./docs/guides"
+import { byId, categories, content, examplesFor } from "./docs/content"
+import { pages } from "./docs/guides"
 import { Api } from "./docs/Api"
 import { Preview, Code } from "./docs/Preview"
 import { nameOf, repo, pathFor, api } from "./docs/links"
@@ -52,7 +51,7 @@ function Outline({ id, sections }: { id: string; sections: Sections }) {
   }, [sections])
   return (
     <nav className="toc" aria-label="이 페이지에서">
-      <strong>이 페이지에서</strong>
+      <a href={"#" + id}>(맨 위로)</a>
       {sections.map(([key, name]) => (
         <a
           href={"#" + id + "/" + key}
@@ -62,9 +61,6 @@ function Outline({ id, sections }: { id: string; sections: Sections }) {
           {name}
         </a>
       ))}
-      <a href={"#" + id} className="back">
-        맨 위로 ↑
-      </a>
     </nav>
   )
 }
@@ -189,16 +185,7 @@ export default function App() {
         }}
       />
       <main key={id} tabIndex={-1} id="content">
-        <div className="crumb">
-          <a href={row ? "#components" : "#start"}>{row ? "컴포넌트" : "문서"}</a>
-          <ChevronRight />
-          {categoryOf(id) ??
-            (Object.hasOwn(patterns, id) ? "패턴" : overview ? "전체 보기" : "가이드")}
-        </div>
-        <div className="title">
-          <h1>{title}</h1>
-          <PageActions path={row ? (selected?.path ?? id) : guide?.example} />
-        </div>
+        <h1>{title}</h1>
         <p className="lead">
           {row?.[2] ??
             guide?.summary ??
@@ -206,6 +193,7 @@ export default function App() {
               ? catalog.length + "개 컴포넌트의 사용법과 예제를 살펴보세요."
               : "주소를 확인하거나 검색을 이용하세요.")}
         </p>
+        <PageActions path={row ? (selected?.path ?? id) : guide?.example} />
         <details className="jump">
           <summary>이 페이지에서</summary>
           <nav aria-label="페이지 목차">

@@ -216,6 +216,10 @@ try {
         }
         const issues = await page.evaluate(async () => {
           await document.fonts.ready
+          // 패널이 나타나는 동안에는 투명도가 변하므로 전환이 끝난 뒤 글자 대비를 측정합니다.
+          const panel = document.querySelector('.demo [data-slot="tabs-panel"]:not([hidden])')
+          if (panel)
+            await Promise.allSettled(panel.getAnimations().map((motion) => motion.finished))
           const report = await window.axe.run(document, {
             runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] },
           })

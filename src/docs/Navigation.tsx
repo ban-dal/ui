@@ -71,6 +71,9 @@ function Side({ id, close }: { id: string; close?: () => void }) {
           ))}
         </div>
       ))}
+      <a href={repo}>
+        GitHub <ArrowUpRight />
+      </a>
     </nav>
   )
 }
@@ -110,12 +113,6 @@ export function Navigation({
     window.addEventListener("keydown", key)
     return () => window.removeEventListener("keydown", key)
   }, [])
-  const active =
-    Object.hasOwn(byId, id) || id === "components"
-      ? "components"
-      : Object.hasOwn(patterns, id)
-        ? "patterns"
-        : "docs"
   return (
     <>
       <a
@@ -129,44 +126,28 @@ export function Navigation({
         본문으로 이동
       </a>
       <header className="top">
-        <div>
-          <button
-            className="mobile"
-            aria-label="문서 메뉴"
-            onClick={() => menu.current?.showModal()}
-          >
-            <Menu />
-          </button>
+        <button className="mobile" aria-label="문서 메뉴" onClick={() => menu.current?.showModal()}>
+          <Menu />
+        </button>
+        <div className="identity">
           <a className="brand" href="#start">
             <Layers />
             Graphite
           </a>
           <span className="version">v{version}</span>
-          <nav aria-label="주요 메뉴">
-            <a href="#start" data-on={active === "docs"}>
-              문서
-            </a>
-            <a href="#components" data-on={active === "components"}>
-              컴포넌트
-            </a>
-            <a href="#login" data-on={active === "patterns"}>
-              패턴
-            </a>
-          </nav>
-          <span className="space" />
+        </div>
+
+        <div className="utilities">
           <button
             className="search"
             aria-label="문서 검색"
             onClick={() => dialog.current?.showModal()}
           >
             <Search />
-            <span>문서 검색</span>
-            <kbd>Ctrl K</kbd>
+            <span>검색</span>
+            <kbd>(Ctrl+K)</kbd>
           </button>
-          <a className="git" href={repo}>
-            GitHub
-            <ArrowUpRight />
-          </a>
+
           <button aria-label={night ? "라이트 모드" : "다크 모드"} onClick={toggle}>
             {night ? <Sun /> : <Moon />}
           </button>

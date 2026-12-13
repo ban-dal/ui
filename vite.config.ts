@@ -23,9 +23,18 @@ export default defineConfig(({ mode }) => ({
               ? "markdown"
               : "tsx",
           themes: { light: "light-plus", dark: "dark-plus" },
-          // Keep punctuation above 4.5:1 on the two editor backgrounds.
+          // Shiki looks up token colors by lowercase hex value.
           colorReplacements: {
-            "light-plus": { "#D16969": "#B74D4D" },
+            "light-plus": {
+              "#d16969": "#B74D4D",
+              "#267f99": "#2449D8",
+              "#e50000": "#7124BA",
+              "#a31515": "#16365C",
+              "#800000": "#303030",
+              "#af00db": "#672DB5",
+              "#0000ff": "#2449D8",
+              "#000000": "#303030",
+            },
             "dark-plus": { "#808080": "#929292" },
           },
           defaultColor: false,

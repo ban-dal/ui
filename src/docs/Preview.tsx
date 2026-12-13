@@ -61,7 +61,7 @@ function Highlighted({
   const ref = useRef<HTMLPreElement>(null)
   return (
     <div className="snippet">
-      <span className="language">{path.split(".").at(-1)}</span>
+      <span className="language">{path.split("/").at(-1)}</span>
       <button
         aria-label={done ? "복사 완료" : "코드 복사"}
         onClick={async () => {
