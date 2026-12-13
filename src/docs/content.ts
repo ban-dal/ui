@@ -7,7 +7,7 @@ export const categories: Record<string, string[]> = {
     ),
   "탐색과 구조": ["tabs", "accordion", "collapsible", "menu"],
   오버레이: ["popover", "tooltip", "dialog", "alert-dialog", "drawer"],
-  "피드백과 표시": ["table", "progress", "avatar", "toast"],
+  "피드백과 표시": ["table", "data-table", "progress", "avatar", "toast"],
   "날짜와 편집": ["time-input", "date-input", "calendar", "date-picker", "rich-text-editor"],
 }
 export const byId = Object.fromEntries(catalog.map((row) => [row[1], row]))
@@ -18,8 +18,14 @@ type Entry = [usage: string, related: string, keys: string, examples: Record<str
 export const content: Record<string, Entry> = {
   table: [
     "표에 caption이나 aria-label로 이름을 붙이고 th의 scope로 열과 행을 구분하세요. 표준 table 속성과 ref는 표에 전달됩니다. 정렬과 선택 상태는 앱에서 관리하고 선택한 tr에 data-selected=\"true\"를 지정하세요.",
-    "checkbox button",
+    "data-table checkbox button",
     "← / →|넘치는 표 가로 스크롤;Tab|표 안의 컨트롤로 이동;Space|주문 선택 또는 해제",
+    {},
+  ],
+  "data-table": [
+    "전체 데이터를 전달하면 브라우저에서 검색, 정렬, 페이지 나누기를 처리합니다. data와 columns는 내용이 바뀔 때만 새로 만들고 getRowId에는 고유한 문자열 키를 반환하세요. selection에 value와 onChange를 함께 전달하면 페이지를 이동해도 선택이 유지됩니다.",
+    "table input checkbox",
+    "Tab|검색창과 표, 페이지 버튼 사이 이동;Enter|열 정렬 또는 페이지 이동;Space|행 선택과 해제;← / →|표 가로 스크롤",
     {},
   ],
   button: [

@@ -67,7 +67,7 @@ export default defineConfig(({ mode }) => ({
           },
           rolldownOptions: {
             external: (id) =>
-              /^(react(-dom)?|@ui-sdk|@tiptap|lucide-react|es-hangul)(\/|$)/.test(id) &&
+              /^(react(-dom)?|@ui-sdk|@tiptap|@tanstack|lucide-react|es-hangul)(\/|$)/.test(id) &&
               !id.endsWith(".css"),
           },
         }

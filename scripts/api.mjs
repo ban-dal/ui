@@ -44,6 +44,7 @@ const descriptions = {
 }
 const defaults = {
   Table: { variant: "default", size: "regular", striped: false },
+  DataTable: { variant: "default", size: "regular", striped: false, initialPageSize: 10, searchable: true, emptyMessage: "표시할 데이터가 없습니다." },
   Button: { variant: "default", size: "md", type: "button", loadingText: "처리 중" },
   Input: { size: "md", type: "text", clearable: false, clearLabel: "Clear" },
   Combobox: {
@@ -64,8 +65,15 @@ for (const file of readdirSync("src/examples")) {
   let tree = ""
   function add(part, name, type, description) {
     const key = name.replace(/[?"]/g, "")
-    if (part === "Table") {
+    if (part === "Table" || part === "DataTable") {
       description = {
+        data: "검색과 정렬에 사용할 전체 행 배열입니다.",
+        columns: "TanStack 열 정의입니다. enableSorting과 enableGlobalFilter로 열별 동작을 제어하고 meta.align으로 정렬 위치를 지정합니다.",
+        getRowId: "정렬이나 검색 후에도 유지되는 고유한 행 ID를 반환합니다.",
+        selection: "선택한 ID를 키로 갖는 value와 상태 갱신 함수 onChange를 전달합니다. 생략하면 체크박스를 숨깁니다.",
+        initialPageSize: "한 페이지에 처음 표시할 행 수입니다.",
+        searchable: "전체 검색 입력창을 표시합니다.",
+        emptyMessage: "원본 데이터가 비어 있을 때 표시할 문구입니다.",
         variant: "default는 외곽선과 헤더 배경을 표시하고 plain은 가로선만 남깁니다. grid는 세로선도 표시합니다.",
         size: "셀의 좌우 여백과 행의 최소 높이를 정합니다.",
         striped: "본문의 짝수 행에 옅은 배경을 표시합니다.",
@@ -95,10 +103,10 @@ for (const file of readdirSync("src/examples")) {
       JSON.stringify(defaults[part]?.[key]) ?? "",
     ])
   }
-  if (["button", "group", "input", "email-input", "combobox", "rich-text-editor", "table"].includes(id)) {
+  if (["button", "group", "input", "email-input", "combobox", "rich-text-editor", "table", "data-table"].includes(id)) {
     const source = read("src/components/" + id + "/types.ts")
     for (const [, part, body] of source.matchAll(
-      /export interface (\w+)Props(?: extends [^{]+)?\s*\{([^}]+)\}/g,
+      /export interface (\w+)Props(?:<[^>]+>)?(?: extends [^{]+)?\s*\{([^}]+)\}/g,
     ))
       for (const [, prop, type] of body.matchAll(/^\s*([\w?"-]+):\s*(.+)$/gm))
         add(part, prop, type.trim().replace(/;$/, ""))
