@@ -9,7 +9,7 @@
   }
   .description {
     margin: 0;
-    color: var(--ui-muted-foreground);
+    color: var(--text-color-muted);
     font-size: 0.8125rem;
   }
   /* 트리거 쪽 모서리에서 살짝 튕기며 커진다. */

@@ -3,8 +3,8 @@
 
 @layer components {
   .root:is([data-checked], [data-indeterminate]) {
-    border-color: var(--ui-primary);
-    background: var(--ui-primary);
+    border-color: var(--background-color-primary);
+    background: var(--background-color-primary);
   }
   .indicator {
     display: flex;

@@ -19,18 +19,18 @@
   }
   .legend {
     padding: 0;
-    color: var(--ui-foreground);
+    color: var(--text-color-default);
     font-size: var(--ui-font-size);
     font-weight: 600;
   }
   .description,
   .error {
     margin: 0;
-    color: var(--ui-muted-foreground);
+    color: var(--text-color-muted);
     font-size: 0.8125rem;
     line-height: var(--ui-line-height);
   }
   .error {
-    color: var(--ui-destructive);
+    color: var(--text-color-error);
   }
 }

@@ -3,8 +3,8 @@
 
 @layer components {
   .root[data-pressed] {
-    border-color: var(--ui-foreground);
-    background-color: var(--ui-muted);
+    border-color: var(--text-color-default);
+    background-color: var(--background-color-muted);
     & .icon[data-variant="fill"] svg {
       fill: currentColor;
     }
@@ -24,12 +24,12 @@
         margin-inline-start: -1px;
       }
       &:first-child {
-        border-start-start-radius: var(--ui-radius);
-        border-end-start-radius: var(--ui-radius);
+        border-start-start-radius: var(--radius-control);
+        border-end-start-radius: var(--radius-control);
       }
       &:last-child {
-        border-start-end-radius: var(--ui-radius);
-        border-end-end-radius: var(--ui-radius);
+        border-start-end-radius: var(--radius-control);
+        border-end-end-radius: var(--radius-control);
       }
       &:is([data-pressed], :focus-visible) {
         z-index: 1;

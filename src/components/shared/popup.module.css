@@ -14,11 +14,11 @@
     padding: 4px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border: 1px solid var(--ui-border);
+    border: 1px solid var(--border-color-default);
     border-radius: var(--radius-surface);
-    background: var(--ui-background);
-    box-shadow: var(--ui-shadow);
-    color: var(--ui-foreground);
+    background: var(--background-color-surface);
+    box-shadow: var(--shadow-popup);
+    color: var(--text-color-default);
     font-size: var(--ui-font-size);
   }
   /* 입력창 아래에 같은 너비로 펼치는 목록 */
@@ -65,7 +65,7 @@
     cursor: default;
     user-select: none;
     &:is([data-highlighted], [data-popup-open]) {
-      background: var(--ui-muted);
+      background: var(--background-color-muted);
     }
     &[data-disabled] {
       opacity: 0.5;
@@ -80,24 +80,24 @@
   }
   .shortcut {
     margin-inline-start: auto;
-    color: var(--ui-muted-foreground);
+    color: var(--text-color-muted);
     font: inherit;
     font-size: 0.75rem;
   }
   .groupLabel {
     padding: 6px 8px 4px;
-    color: var(--ui-muted-foreground);
+    color: var(--text-color-muted);
     font-size: 0.75rem;
   }
   .separator {
     height: 1px;
     margin: 4px -4px;
-    background: var(--ui-border);
+    background: var(--border-color-default);
   }
   /* Base UI는 결과가 있어도 알림 영역을 남겨 두므로 내용이 있을 때만 여백을 준다. */
   .empty:not(:empty) {
     padding: 10px 8px;
-    color: var(--ui-muted-foreground);
+    color: var(--text-color-muted);
     font-size: 0.8125rem;
   }
 
@@ -108,7 +108,7 @@
     height: 40px;
     padding-inline: 10px;
     border: 0;
-    border-bottom: 1px solid var(--ui-border);
+    border-bottom: 1px solid var(--border-color-default);
     border-radius: 0;
     background: transparent;
     color: inherit;

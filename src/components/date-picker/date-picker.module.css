@@ -32,7 +32,7 @@
   }
   .hint {
     margin: 0;
-    color: var(--ui-muted-foreground);
+    color: var(--text-color-muted);
     font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
   }

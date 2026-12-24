@@ -6,7 +6,7 @@
     position: fixed;
     inset: 0;
     z-index: 50;
-    background: var(--ui-overlay);
+    background: var(--background-color-overlay);
     @media (prefers-reduced-motion: no-preference) {
       transition: opacity 180ms ease;
       &:is([data-starting-style], [data-ending-style]) {
@@ -31,11 +31,11 @@
     padding: 24px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border: 1px solid var(--ui-border);
+    border: 1px solid var(--border-color-default);
     border-radius: var(--radius-surface);
-    background: var(--ui-background);
-    box-shadow: var(--ui-shadow);
-    color: var(--ui-foreground);
+    background: var(--background-color-surface);
+    box-shadow: var(--shadow-popup);
+    color: var(--text-color-default);
     font-size: var(--ui-font-size);
     line-height: var(--ui-line-height);
     @media (prefers-reduced-motion: no-preference) {
@@ -58,6 +58,6 @@
   }
   .description {
     margin: -8px 0 0;
-    color: var(--ui-muted-foreground);
+    color: var(--text-color-muted);
   }
 }

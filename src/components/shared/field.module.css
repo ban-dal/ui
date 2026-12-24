@@ -5,12 +5,12 @@
 @layer components.base {
   .label {
     display: block;
-    color: var(--ui-foreground);
+    color: var(--text-color-default);
     font-size: 0.8125rem;
     font-weight: 500;
   }
   .value {
-    color: var(--ui-muted-foreground);
+    color: var(--text-color-muted);
     font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
   }

@@ -5,7 +5,7 @@
 @layer components {
   .segment {
     &[data-type="literal"] {
-      color: var(--ui-muted-foreground);
+      color: var(--text-color-muted);
       white-space: pre;
     }
     &:not([data-type="literal"]) {
@@ -29,8 +29,8 @@
       }
       &:focus {
         outline: none;
-        background: var(--ui-primary);
-        color: var(--ui-primary-foreground);
+        background: var(--background-color-primary);
+        color: var(--text-color-on-primary);
         &::placeholder {
           color: inherit;
         }

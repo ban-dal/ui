@@ -23,7 +23,7 @@
       background: transparent;
       @media (hover: hover) {
         &:hover:not([data-disabled]) {
-          background: var(--ui-muted);
+          background: var(--background-color-muted);
         }
       }
       &:focus-visible {

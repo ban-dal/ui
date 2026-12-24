@@ -5,9 +5,9 @@
   .content {
     max-width: min(20rem, var(--available-width));
     padding: 4px 8px;
-    border-radius: var(--ui-radius);
-    background: var(--ui-foreground);
-    color: var(--ui-background);
+    border-radius: var(--radius-control);
+    background: var(--text-color-default);
+    color: var(--background-color-surface);
     font-size: 0.75rem;
     line-height: var(--ui-line-height);
     @media (prefers-reduced-motion: no-preference) {

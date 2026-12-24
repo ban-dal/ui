@@ -26,7 +26,7 @@
     width: 100%;
     height: 0.25rem;
     border-radius: 99px;
-    background: var(--ui-muted);
+    background: var(--background-color-muted);
     &[data-orientation="vertical"] {
       width: 0.25rem;
       height: 100%;
@@ -34,16 +34,16 @@
   }
   .indicator {
     border-radius: inherit;
-    background: var(--ui-primary);
+    background: var(--background-color-primary);
   }
   .thumb {
     width: 1rem;
     height: 1rem;
-    border: 1px solid var(--ui-primary);
+    border: 1px solid var(--background-color-primary);
     border-radius: 50%;
-    background: var(--ui-background);
+    background: var(--background-color-surface);
     &:has(:focus-visible) {
-      outline: 2px solid var(--ui-ring);
+      outline: 2px solid var(--outline-color-focus);
       outline-offset: 2px;
     }
     &[data-disabled] {

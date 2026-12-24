@@ -46,15 +46,15 @@
     height: 36px;
     padding-inline: 10px;
     border: 0;
-    border-radius: var(--ui-radius);
+    border-radius: var(--radius-control);
     background: transparent;
-    color: var(--ui-muted-foreground);
+    color: var(--text-color-muted);
     font: inherit;
     font-size: var(--ui-font-size);
     cursor: pointer;
     @media (hover: hover) {
       &:hover:not(:disabled) {
-        background: var(--ui-muted);
+        background: var(--background-color-muted);
       }
     }
   }

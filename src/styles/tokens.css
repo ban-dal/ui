@@ -1,131 +1,79 @@
+/* 토큰은 여기에서 한 번만 정의한다. 색은 `light-dark()`로 두 화면 모드의 값을 함께 적는다. */
 @theme static {
-  --background-color-canvas: var(--color-white);
-  --background-color-surface: var(--color-white);
-  --background-color-muted: var(--color-neutral-100);
-  --background-color-overlay: --alpha(var(--color-black) / 50%);
+  --background-color-canvas: light-dark(#f1f2f4, #101114);
+  --background-color-surface: light-dark(white, #1c1d21);
+  --background-color-muted: light-dark(#eaeaea, #303030);
+  --background-color-overlay: light-dark(#ffffffb3, #000000b3);
 
-  --text-color-default: var(--color-neutral-950);
-  --text-color-muted: var(--color-neutral-600);
-  --text-color-placeholder: var(--color-neutral-500);
+  --text-color-default: light-dark(#202126, #f6f7fa);
+  --text-color-muted: light-dark(#565b66, #c2c6d0);
+  --text-color-placeholder: light-dark(#767676, #b8b8b8);
 
-  --border-color-default: var(--color-neutral-200);
-  --border-color-input: var(--color-neutral-500);
+  --border-color-default: light-dark(#dadce0, #424449);
+  --border-color-input: light-dark(#858585, #8c8c8c);
 
-  --outline-color-focus: var(--color-blue-600);
-  --border-color-focus: var(--color-blue-600);
-  --ring-color-focus: --alpha(var(--color-blue-500) / 25%);
-  --ring-color-error: --alpha(var(--color-red-500) / 25%);
+  --outline-color-focus: light-dark(#2855bf, #a8c5ff);
+  --border-color-focus: light-dark(#303030, #eee);
+  --ring-color-focus: light-dark(#0001, #fff2);
+  --ring-color-error: light-dark(#b4231824, #ff958e29);
 
-  --background-color-field: var(--color-white);
-  --border-color-field: var(--color-neutral-200);
-  --border-color-field-hover: var(--color-neutral-300);
+  --background-color-field: light-dark(#fff, #363636);
+  --background-color-field-focus: light-dark(#fff, #484848);
+  --text-color-field: light-dark(#202020, #fafafa);
+  --border-color-field: light-dark(#cacaca, #555);
+  --border-color-field-hover: var(--border-color-input);
 
-  --background-color-primary: var(--color-neutral-900);
-  --background-color-primary-hover: var(--color-neutral-700);
-  --text-color-on-primary: var(--color-white);
+  --background-color-primary: light-dark(#202126, #f6f7fa);
+  --text-color-on-primary: light-dark(white, #19191c);
 
-  --background-color-accent: var(--color-blue-700);
-  --background-color-accent-hover: var(--color-blue-800);
+  --background-color-accent: light-dark(#2563eb, #3b6fe0);
+  --background-color-accent-hover: light-dark(#1d55d3, #3464cf);
   --text-color-on-accent: var(--color-white);
 
-  --background-color-secondary: var(--color-neutral-100);
-  --background-color-secondary-hover: var(--color-neutral-200);
-  --text-color-on-secondary: var(--color-neutral-900);
+  --background-color-secondary: light-dark(#eaeaea, #35363b);
+  --background-color-secondary-hover: light-dark(#dedede, #414247);
+  --text-color-on-secondary: var(--text-color-default);
 
   --background-color-destructive: var(--color-red-700);
   --background-color-destructive-hover: var(--color-red-800);
   --text-color-on-destructive: var(--color-white);
 
-  --background-color-error-subtle: var(--color-red-50);
-  --text-color-error: var(--color-red-700);
-  --border-color-error: var(--color-red-600);
+  --background-color-error-subtle: light-dark(#fff3f2, #402729);
+  --text-color-error: light-dark(#b42318, #ffa69e);
+  --border-color-error: var(--text-color-error);
 
   --background-color-success-subtle: var(--color-green-50);
   --text-color-success: var(--color-green-700);
-  --border-color-success: var(--color-green-600);
 
   --background-color-warning-subtle: var(--color-amber-50);
   --text-color-warning: var(--color-amber-800);
-  --border-color-warning: var(--color-amber-600);
-
-  --background-color-info-subtle: var(--color-blue-50);
-  --text-color-info: var(--color-blue-700);
-  --border-color-info: var(--color-blue-600);
 
   --radius-control: 9px;
   --radius-surface: 14px;
 
-  --ease-in: initial;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   --transition-duration-press: 100ms;
   --transition-duration-tooltip: 150ms;
   --transition-duration-popover: 200ms;
   --transition-duration-resize: 220ms;
-  --transition-duration-highlight: 120ms;
-  --transition-duration-modal: 250ms;
   --transition-duration-drawer: 400ms;
 
   --default-transition-duration: var(--transition-duration-press);
   --default-transition-timing-function: var(--ease-out);
 }
 
+/* Tailwind 클래스로 쓰지 않는 값 */
 @layer components {
   :root {
     color-scheme: light dark;
-    --background-color-canvas: light-dark(#f1f2f4, #101114);
-    --background-color-surface: light-dark(white, #1c1d21);
-    --background-color-muted: light-dark(#eaeaea, #303030);
-    --background-color-field: light-dark(#fff, #363636);
-    --background-color-field-focus: light-dark(#fff, #484848);
-    --background-color-error-subtle: light-dark(#fff3f2, #402729);
-    --background-color-primary: light-dark(#202126, #f6f7fa);
-    --background-color-accent: light-dark(#2563eb, #3b6fe0);
-    --background-color-accent-hover: light-dark(#1d55d3, #3464cf);
-    --background-color-secondary: light-dark(#eaeaea, #35363b);
-    --background-color-secondary-hover: light-dark(#dedede, #414247);
-    --text-color-default: light-dark(#202126, #f6f7fa);
-    --text-color-muted: light-dark(#565b66, #c2c6d0);
-    --text-color-field: light-dark(#202020, #fafafa);
-    --text-color-placeholder: light-dark(#767676, #b8b8b8);
-    --text-color-error: light-dark(#b42318, #ffa69e);
-    --text-color-on-primary: light-dark(white, #19191c);
-    --text-color-on-secondary: var(--text-color-default);
-    --border-color-default: light-dark(#dadce0, #424449);
-    --border-color-input: light-dark(#858585, #8c8c8c);
-    --border-color-field: light-dark(#cacaca, #555);
-    --border-color-field-hover: var(--border-color-input);
-    --border-color-error: var(--text-color-error);
-    --border-color-focus: light-dark(#303030, #eee);
-    --outline-color-focus: light-dark(#2855bf, #a8c5ff);
-    --ring-color-focus: light-dark(#0001, #fff2);
-    --ring-color-error: light-dark(#b4231824, #ff958e29);
-    --shade: light-dark(#0002, #0007);
-    --shallow: light-dark(#0001, #0004);
-    --shadow-popup: 0 2px 5px var(--shade), 0 12px 28px var(--shallow);
+    --shadow-popup: 0 2px 5px light-dark(#0002, #0007), 0 12px 28px light-dark(#0001, #0004);
+    --ui-font-size: 0.875rem;
+    --ui-line-height: 1.5;
     --ui-icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     --ui-icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
     --ui-icon-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
-    --ui-radius: 9px;
-    --ui-font-size: 0.875rem;
-    --ui-font-sans: inherit;
-    --ui-background: var(--background-color-surface);
-    --ui-foreground: var(--text-color-default);
-    --ui-muted: var(--background-color-muted);
-    --ui-muted-foreground: var(--text-color-muted);
-    --ui-border: var(--border-color-default);
-    --ui-input: var(--border-color-input);
-    --ui-destructive: var(--text-color-error);
-    --ui-overlay: light-dark(#ffffffb3, #000000b3);
-    --ui-spacing: 0.25rem;
-    --ui-line-height: 1.5;
-    --ui-ring: var(--outline-color-focus);
-    --ui-ring-border: var(--border-color-focus);
-    --ui-shadow: var(--shadow-popup);
-    --ui-primary: var(--background-color-primary);
-    --ui-primary-foreground: var(--text-color-on-primary);
     @media (prefers-contrast: more) {
       --border-color-field: var(--border-color-input);
     }

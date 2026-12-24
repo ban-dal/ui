@@ -20,7 +20,7 @@
     background: light-dark(#747780, #767984);
     cursor: pointer;
     &[data-checked] {
-      background: var(--ui-primary);
+      background: var(--background-color-primary);
     }
     &[data-disabled] {
       opacity: 0.5;
@@ -41,7 +41,7 @@
     }
     &[data-checked] {
       --graphite-progress: 1;
-      background: var(--ui-primary-foreground);
+      background: var(--text-color-on-primary);
     }
     /* 옮겨 가는 중간에 가장 길게 늘어난다. */
     @media (prefers-reduced-motion: no-preference) {

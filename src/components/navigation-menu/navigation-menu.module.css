@@ -19,9 +19,9 @@
     min-height: 32px;
     padding-inline: 12px;
     border: 0;
-    border-radius: var(--ui-radius);
+    border-radius: var(--radius-control);
     background: transparent;
-    color: var(--ui-foreground);
+    color: var(--text-color-default);
     font: inherit;
     font-size: var(--ui-font-size);
     font-weight: 500;
@@ -29,11 +29,11 @@
     white-space: nowrap;
     cursor: pointer;
     &:is([data-popup-open], [data-active]) {
-      background: var(--ui-muted);
+      background: var(--background-color-muted);
     }
     @media (hover: hover) {
       &:hover {
-        background: var(--ui-muted);
+        background: var(--background-color-muted);
       }
     }
     &[data-popup-open]::after {

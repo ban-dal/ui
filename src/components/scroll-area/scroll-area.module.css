@@ -5,8 +5,8 @@
   .root {
     position: relative;
     overflow: hidden;
-    border: 1px solid var(--ui-border);
-    border-radius: var(--ui-radius);
+    border: 1px solid var(--border-color-default);
+    border-radius: var(--radius-control);
     font-size: var(--ui-font-size);
   }
   .viewport {
@@ -43,6 +43,6 @@
   .thumb {
     flex: 1;
     border-radius: 99px;
-    background: var(--ui-input);
+    background: var(--border-color-input);
   }
 }

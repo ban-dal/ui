@@ -9,9 +9,9 @@
     width: 16rem;
     max-width: 100%;
     padding: 4px;
-    border: 1px solid var(--ui-input);
+    border: 1px solid var(--border-color-input);
     border-radius: var(--radius-surface);
-    background: var(--ui-background);
+    background: var(--background-color-surface);
     font-size: var(--ui-font-size);
   }
   .item[data-selected] {

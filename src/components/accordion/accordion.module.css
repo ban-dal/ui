@@ -5,10 +5,10 @@
   .root {
     width: 100%;
     max-width: 28rem;
-    border-top: 1px solid var(--ui-border);
+    border-top: 1px solid var(--border-color-default);
   }
   .item {
-    border-bottom: 1px solid var(--ui-border);
+    border-bottom: 1px solid var(--border-color-default);
   }
   .header {
     margin: 0;

@@ -5,14 +5,14 @@
   .root {
     border-radius: 50%;
     &[data-checked] {
-      border-color: var(--ui-primary);
+      border-color: var(--background-color-primary);
     }
   }
   .indicator {
     width: 0.5rem;
     height: 0.5rem;
     border-radius: 50%;
-    background: var(--ui-primary);
+    background: var(--background-color-primary);
     @media (prefers-reduced-motion: no-preference) {
       scale: 1;
       transition:

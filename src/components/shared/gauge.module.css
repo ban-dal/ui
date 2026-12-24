@@ -15,11 +15,11 @@
     height: 0.5rem;
     overflow: hidden;
     border-radius: 99px;
-    background: var(--ui-muted);
+    background: var(--background-color-muted);
   }
   .indicator {
     display: block;
-    background: var(--ui-primary);
+    background: var(--background-color-primary);
     transition: width 240ms var(--ease-out);
   }
 }

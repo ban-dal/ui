@@ -10,9 +10,9 @@
     width: 32px;
     height: 32px;
     overflow: hidden;
-    border-radius: var(--ui-radius);
-    background: var(--ui-muted);
-    color: var(--ui-muted-foreground);
+    border-radius: var(--radius-control);
+    background: var(--background-color-muted);
+    color: var(--text-color-muted);
     font-size: 0.75rem;
     font-weight: 500;
     user-select: none;

@@ -13,7 +13,7 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--ui-foreground);
+    color: var(--text-color-default);
     font: inherit;
     font-size: var(--ui-font-size);
     font-weight: 500;
@@ -35,7 +35,7 @@
     }
   }
   .panel {
-    color: var(--ui-muted-foreground);
+    color: var(--text-color-muted);
     font-size: var(--ui-font-size);
     line-height: var(--ui-line-height);
     /* 아래 내용이 갑자기 밀려나지 않도록 높이를 함께 옮긴다. */

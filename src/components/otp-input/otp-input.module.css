@@ -30,12 +30,12 @@
       margin-inline-start: -1px;
     }
     &:first-child {
-      border-start-start-radius: var(--ui-radius);
-      border-end-start-radius: var(--ui-radius);
+      border-start-start-radius: var(--radius-control);
+      border-end-start-radius: var(--radius-control);
     }
     &:last-child {
-      border-start-end-radius: var(--ui-radius);
-      border-end-end-radius: var(--ui-radius);
+      border-start-end-radius: var(--radius-control);
+      border-end-end-radius: var(--radius-control);
     }
     &:focus {
       z-index: 1;
@@ -44,6 +44,6 @@
   .separator {
     width: 8px;
     height: 1px;
-    background: var(--ui-input);
+    background: var(--border-color-input);
   }
 }

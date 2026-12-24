@@ -12,10 +12,10 @@
     gap: 6px;
     height: 32px;
     padding-inline: 12px;
-    border: 1px solid var(--ui-input);
-    border-radius: var(--ui-radius);
-    background: var(--ui-background);
-    color: var(--ui-foreground);
+    border: 1px solid var(--border-color-input);
+    border-radius: var(--radius-control);
+    background: var(--background-color-surface);
+    color: var(--text-color-default);
     font: inherit;
     font-size: var(--ui-font-size);
     font-weight: 500;
@@ -25,7 +25,7 @@
     user-select: none;
     @media (hover: hover) {
       &:hover:not(:disabled, [data-disabled]) {
-        background: var(--ui-muted);
+        background: var(--background-color-muted);
       }
     }
     /* Button처럼 누르는 동안 투명한 레이어를 덮는다. */
@@ -54,12 +54,12 @@
     border: 0;
     border-radius: 7px;
     background: transparent;
-    color: var(--ui-muted-foreground);
+    color: var(--text-color-muted);
     cursor: pointer;
     @media (hover: hover) {
       &:hover:not(:disabled, [data-disabled]) {
-        background: var(--ui-muted);
-        color: var(--ui-foreground);
+        background: var(--background-color-muted);
+        color: var(--text-color-default);
       }
     }
     &[data-disabled] {
@@ -86,10 +86,10 @@
     width: 1rem;
     height: 1rem;
     padding: 0;
-    border: 1px solid var(--ui-input);
-    border-radius: calc(var(--ui-radius) / 2);
-    background: var(--ui-background);
-    color: var(--ui-primary-foreground);
+    border: 1px solid var(--border-color-input);
+    border-radius: calc(var(--radius-control) / 2);
+    background: var(--background-color-surface);
+    color: var(--text-color-on-primary);
     cursor: pointer;
     &[data-disabled] {
       opacity: 0.5;

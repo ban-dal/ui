@@ -42,9 +42,9 @@
 | Input 기본 경계 | `--border-color-field` | #CACACA | #555555 |
 | Select 경계 및 고대비 Input | `--border-color-input` | #858585 | #8C8C8C |
 | 읽기 전용, 비활성 입력 면 | `--background-color-muted` | #EAEAEA | #303030 |
-| Input 오류 경계와 링 | `--border-color-field-error` | #B42318 | #FFA69E |
-| Input 오류 면 | `--background-color-field-error` | #FFF3F2 | #402729 |
-| 입력 포커스 링과 커서 | `--outline-color-field-focus` | #303030 | #EEEEEE |
+| Input 오류 경계와 링 | `--border-color-error` | #B42318 | #FFA69E |
+| Input 오류 면 | `--background-color-error-subtle` | #FFF3F2 | #402729 |
+| 입력 포커스 링과 커서 | `--border-color-focus` | #303030 | #EEEEEE |
 | 그 외 키보드 포커스 | `--outline-color-focus` | #2855BF | #A8C5FF |
 
 입력 포커스가 들어오면 경계와 커서가 입력 포커스 링 색을 따른다. 포커스가 빠지면 기본 입력 면과 경계로 돌아간다. 글자 선택 시에는 입력 포커스 색을 배경으로, 활성 입력 면 색을 글자로 쓴다.

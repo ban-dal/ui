@@ -34,11 +34,11 @@
     inset-inline: 0;
     bottom: 0;
     z-index: calc(100 - var(--toast-index));
-    border: 1px solid var(--ui-border);
+    border: 1px solid var(--border-color-default);
     border-radius: var(--radius-surface);
-    background: var(--ui-background);
+    background: var(--background-color-surface);
     box-shadow: var(--shadow-popup);
-    color: var(--ui-foreground);
+    color: var(--text-color-default);
     font-size: var(--ui-font-size);
     line-height: var(--ui-line-height);
     transform: translate(
@@ -103,7 +103,7 @@
   }
   .description {
     margin: 0;
-    color: var(--ui-muted-foreground);
+    color: var(--text-color-muted);
     font-size: 0.8125rem;
   }
   .action {

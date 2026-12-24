@@ -6,7 +6,7 @@
     align-self: center;
     width: 100%;
     height: 1px;
-    background: var(--ui-border);
+    background: var(--border-color-default);
     &[data-orientation="vertical"] {
       flex-shrink: 0;
       align-self: stretch;

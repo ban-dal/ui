@@ -9,9 +9,9 @@
     gap: 2px;
     max-width: 100%;
     padding: 2px;
-    border: 1px solid var(--ui-border);
-    border-radius: var(--ui-radius);
-    background: var(--ui-background);
+    border: 1px solid var(--border-color-default);
+    border-radius: var(--radius-control);
+    background: var(--background-color-surface);
     &[data-orientation="vertical"] {
       flex-direction: column;
     }
@@ -23,7 +23,7 @@
       border-color: transparent;
       border-radius: 6px;
       &[data-pressed] {
-        border-color: var(--ui-foreground);
+        border-color: var(--text-color-default);
       }
       &[aria-label]:has(> svg:only-child, > [data-slot$="-icon"]:only-child) {
         width: 28px;
@@ -62,7 +62,7 @@
     align-self: stretch;
     width: 1px;
     margin: 4px;
-    background: var(--ui-border);
+    background: var(--border-color-default);
     &[data-orientation="horizontal"] {
       width: auto;
       height: 1px;

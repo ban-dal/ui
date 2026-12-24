@@ -15,7 +15,7 @@
   .chevron {
     --ui-icon: var(--ui-icon-chevron);
     &::after {
-      color: var(--ui-muted-foreground);
+      color: var(--text-color-muted);
     }
   }
 }

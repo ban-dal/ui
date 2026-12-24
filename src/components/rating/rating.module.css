@@ -17,16 +17,16 @@
     width: 24px;
     height: 24px;
     border-radius: 5px;
-    color: var(--ui-input);
+    color: var(--border-color-input);
     cursor: pointer;
     & > svg {
       width: 20px;
       height: 20px;
-      fill: var(--ui-input);
+      fill: var(--border-color-input);
       stroke: none;
     }
     &[data-filled] > svg {
-      fill: var(--ui-primary);
+      fill: var(--background-color-primary);
     }
     &:is([data-disabled], [data-readonly]) {
       cursor: default;
