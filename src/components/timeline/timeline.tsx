@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef } from "react"
 import { mergeClassName } from "../shared/class-name"
-import { timelineStyles as css } from "./styles"
+import css from "./timeline.module.css"
 import type { TimelineItemProps } from "./types"
 
 /** 순서가 있는 기록. 시간순이나 진행 단계를 표시한다. */

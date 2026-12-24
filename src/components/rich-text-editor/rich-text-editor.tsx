@@ -14,7 +14,7 @@ import {
 import { useEffect } from "react"
 import { Toolbar, ToolbarButton } from "../toolbar"
 import type { RichTextEditorProps } from "./types"
-import { editorStyles as css } from "./styles"
+import css from "./rich-text-editor.module.css"
 const tools = [
   ["bold", "굵게", Bold, "toggleBold"],
   ["italic", "기울임", Italic, "toggleItalic"],

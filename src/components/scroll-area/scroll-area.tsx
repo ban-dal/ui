@@ -1,6 +1,6 @@
 import { ScrollArea as Base } from "@base-ui/react/scroll-area"
 import { part } from "../shared/part"
-import { scrollAreaStyles as css } from "./styles"
+import css from "./scroll-area.module.css"
 
 export const ScrollArea = part(Base.Root, "scroll-area", css.root)
 export const ScrollAreaViewport = part(Base.Viewport, "scroll-area-viewport", css.viewport)

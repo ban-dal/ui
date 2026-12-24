@@ -4,7 +4,7 @@ import { mergeClassName } from "../shared/class-name"
 import { handle } from "../shared/handler"
 import { useControlled } from "../shared/use-controlled"
 import { findByText, visibleRows } from "./navigation"
-import { treeStyles as css } from "./styles"
+import css from "./tree.module.css"
 import type { TreeItem, TreeProps } from "./types"
 
 export function Tree({

@@ -16,7 +16,7 @@ import { mergeClassName } from "../shared/class-name"
 import { handle } from "../shared/handler"
 import { useControlled } from "../shared/use-controlled"
 import { handleRange, initialSizes, resizeAt } from "./sizes"
-import { resizableStyles as css } from "./styles"
+import css from "./resizable.module.css"
 import type { ResizablePanelProps, ResizableProps } from "./types"
 
 interface State {

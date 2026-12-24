@@ -14,7 +14,7 @@ import { Checkbox, CheckboxIndicator } from "../checkbox"
 import { Input } from "../input"
 import { Table } from "../table"
 import { features } from "./features"
-import { dataTableStyles as styles } from "./styles"
+import styles from "./data-table.module.css"
 import type { DataTableProps } from "./types"
 
 export function DataTable<T extends RowData>({

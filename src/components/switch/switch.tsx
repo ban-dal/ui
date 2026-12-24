@@ -1,7 +1,7 @@
 import { Switch as Base } from "@base-ui/react/switch"
 import { part } from "../shared/part"
 import { resettable } from "../shared/resettable"
-import { switchStyles as css } from "./styles"
+import css from "./switch.module.css"
 
 export const Switch = part(
   resettable(Base.Root, { prop: "checked", empty: () => false }),

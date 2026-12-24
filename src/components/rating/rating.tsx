@@ -6,7 +6,7 @@ import { mergeClassName } from "../shared/class-name"
 import { handle } from "../shared/handler"
 import { useControlled } from "../shared/use-controlled"
 import { useFormReset } from "../shared/use-form-reset"
-import { ratingStyles as css } from "./styles"
+import css from "./rating.module.css"
 import type { RatingProps } from "./types"
 
 const ItemContext = createContext<{ value: number; label: string; filled: boolean } | null>(null)

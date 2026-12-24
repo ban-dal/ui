@@ -1,4 +1,4 @@
-import { tableClassName, tableContainerClassName } from "./styles"
+import css from "./table.module.css"
 import type { TableProps } from "./types"
 
 export function Table({
@@ -13,7 +13,7 @@ export function Table({
     <div
       data-slot="table-container"
       data-variant={variant}
-      className={tableContainerClassName}
+      className={css.container}
       role={named ? "region" : undefined}
       aria-label={props["aria-label"]}
       aria-labelledby={props["aria-labelledby"]}
@@ -23,7 +23,7 @@ export function Table({
         {...props}
         data-size={size}
         data-striped={striped || undefined}
-        className={[tableClassName, className].filter(Boolean).join(" ")}
+        className={[css.root, className].filter(Boolean).join(" ")}
       />
     </div>
   )
