@@ -8,92 +8,76 @@
     align-items: center;
     gap: 12px;
     width: 100%;
-
-    & > :global([data-slot="carousel-viewport"]) {
-      grid-column: 1 / -1;
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      scroll-snap-type: x mandatory;
-      scrollbar-width: none;
-      border-radius: var(--radius-surface);
+  }
+  .viewport {
+    grid-column: 1 / -1;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    border-radius: var(--radius-surface);
+  }
+  .content {
+    display: flex;
+    gap: 12px;
+  }
+  .item {
+    flex: 0 0 100%;
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .step {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    transition: background-color 120ms ease;
+    &[data-disabled] {
+      opacity: 0.45;
     }
-    & :global([data-slot="carousel-content"]) {
-      display: flex;
-      gap: 12px;
-    }
-    & :global([data-slot="carousel-item"]) {
-      flex: 0 0 100%;
-      min-width: 0;
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-    }
-    & > :is(:global([data-slot="carousel-previous"]), :global([data-slot="carousel-next"])) {
-      display: grid;
-      place-items: center;
-      width: 36px;
-      height: 36px;
-      padding: 0;
-      border: 1px solid var(--border-color-input);
-      border-radius: var(--radius-control);
-      background: var(--background-color-surface);
-      color: var(--text-color-default);
-      cursor: pointer;
-      transition: background-color 120ms ease;
-      @media (hover: hover) {
-        &:hover:not([data-disabled]) {
-          background: var(--background-color-muted);
-        }
-      }
-      &[data-disabled] {
-        opacity: 0.45;
-        cursor: not-allowed;
-      }
-      &:dir(rtl) > svg {
-        scale: -1 1;
-      }
-    }
-    & > :global([data-slot="carousel-next"]) {
-      grid-column: 3;
-    }
-    & > :global([data-slot="carousel-indicator-group"]) {
-      grid-row: 2;
-      grid-column: 2;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    & :global([data-slot="carousel-indicator"]) {
-      display: grid;
-      place-items: center;
-      width: 24px;
-      height: 24px;
-      padding: 0;
-      border: 0;
-      border-radius: 50%;
-      background: transparent;
-      cursor: pointer;
-      &::after {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(--border-color-input);
-        content: "";
-        transition: background-color 160ms ease;
-      }
-      &[aria-current]::after {
-        background: var(--background-color-primary);
-        outline: 1.5px solid var(--background-color-primary);
-        outline-offset: 2px;
-      }
+    &:dir(rtl) > svg {
+      scale: -1 1;
     }
     @media (pointer: coarse) {
-      & > :is(:global([data-slot="carousel-previous"]), :global([data-slot="carousel-next"])) {
-        width: 44px;
-        height: 44px;
-      }
-      & :global([data-slot="carousel-indicator"]) {
-        height: 44px;
-      }
+      width: 44px;
+      height: 44px;
+    }
+  }
+  .next {
+    grid-column: 3;
+  }
+  .indicatorGroup {
+    grid-row: 2;
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .indicator {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    &::after {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border-color-input);
+      content: "";
+      transition: background-color 160ms ease;
+    }
+    &[aria-current]::after {
+      background: var(--background-color-primary);
+      outline: 1.5px solid var(--background-color-primary);
+      outline-offset: 2px;
+    }
+    @media (pointer: coarse) {
+      height: 44px;
     }
   }
 }

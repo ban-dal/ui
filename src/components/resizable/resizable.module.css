@@ -19,84 +19,84 @@
       border: 0;
       border-radius: 0;
     }
-    & > :global([data-slot="resizable-panel"]) {
-      min-width: 0;
-      min-height: 0;
-      overflow: auto;
-      &[data-collapsed] {
-        /* 사용자가 준 여백과 테두리가 남으면 끝까지 접히지 않는다. */
-        padding: 0 !important;
-        border-width: 0 !important;
-        overflow: hidden;
+  }
+  .panel {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    &[data-collapsed] {
+      /* 사용자가 준 여백과 테두리가 남으면 끝까지 접히지 않는다. */
+      padding: 0 !important;
+      border-width: 0 !important;
+      overflow: hidden;
+    }
+  }
+  .handle {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 1px;
+    background: var(--border-color-default);
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+    transition: background-color 120ms ease;
+
+    /* 선은 1px이지만 잡는 영역은 넓게 둔다. */
+    &::before {
+      position: absolute;
+      inset: 0 -8px;
+      content: "";
+    }
+    /* 끌 수 있다는 표시 */
+    &::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 5px;
+      height: 28px;
+      border: 1px solid var(--border-color-input);
+      border-radius: 99px;
+      background: var(--background-color-surface);
+      content: "";
+      translate: -50% -50%;
+    }
+    &[aria-orientation="horizontal"] {
+      cursor: row-resize;
+      &::before {
+        inset: -8px 0;
+      }
+      &::after {
+        width: 28px;
+        height: 5px;
       }
     }
-    & > :global([data-slot="resizable-handle"]) {
-      position: relative;
-      z-index: 1;
-      flex: 0 0 1px;
-      background: var(--border-color-default);
-      cursor: col-resize;
-      touch-action: none;
-      user-select: none;
-      transition: background-color 120ms ease;
-
-      /* 선은 1px이지만 잡는 영역은 넓게 둔다. */
-      &::before {
-        position: absolute;
-        inset: 0 -8px;
-        content: "";
-      }
-      /* 끌 수 있다는 표시 */
+    &:is([data-dragging], :focus-visible) {
+      background: var(--border-color-focus);
       &::after {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 5px;
-        height: 28px;
-        border: 1px solid var(--border-color-input);
-        border-radius: 99px;
-        background: var(--background-color-surface);
-        content: "";
-        translate: -50% -50%;
+        border-color: var(--border-color-focus);
       }
-      &[aria-orientation="horizontal"] {
-        cursor: row-resize;
-        &::before {
-          inset: -8px 0;
-        }
-        &::after {
-          width: 28px;
-          height: 5px;
-        }
-      }
-      &:is([data-dragging], :focus-visible) {
+    }
+    @media (hover: hover) {
+      &:hover {
         background: var(--border-color-focus);
         &::after {
           border-color: var(--border-color-focus);
         }
       }
-      @media (hover: hover) {
-        &:hover {
-          background: var(--border-color-focus);
-          &::after {
-            border-color: var(--border-color-focus);
-          }
-        }
+    }
+    &:focus-visible {
+      outline: none;
+      &::after {
+        outline: 2px solid var(--outline-color-focus);
+        outline-offset: 2px;
       }
-      &:focus-visible {
-        outline: none;
-        &::after {
-          outline: 2px solid var(--outline-color-focus);
-          outline-offset: 2px;
-        }
+    }
+    @media (pointer: coarse) {
+      &::before {
+        inset: 0 -22px;
       }
-      @media (pointer: coarse) {
-        &::before {
-          inset: 0 -22px;
-        }
-        &[aria-orientation="horizontal"]::before {
-          inset: -22px 0;
-        }
+      &[aria-orientation="horizontal"]::before {
+        inset: -22px 0;
       }
     }
   }

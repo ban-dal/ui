@@ -17,7 +17,7 @@ import { mergeClassName } from "../shared/class-name"
 import { handle } from "../shared/handler"
 import { useFormReset } from "../shared/use-form-reset"
 import { parseHex, toHex, type HSVA } from "./color"
-import { colorPickerClassName, colorPickerInputClassName } from "./styles"
+import { colorPickerStyles as css } from "./styles"
 import type { ColorPickerProps, ColorPickerSliderProps, ColorPickerSwatchItemProps } from "./types"
 
 interface State {
@@ -72,7 +72,7 @@ export function ColorPicker({
         data-slot="color-picker"
         data-disabled={disabled ? "" : undefined}
         {...props}
-        className={colorPickerClassName(className)}
+        className={mergeClassName(css.root, className)}
         style={
           {
             "--color-picker-color": hex,
@@ -122,6 +122,7 @@ export function ColorPickerArea(props: ComponentPropsWithRef<"div">) {
     <div
       data-slot="color-picker-area"
       {...props}
+      className={mergeClassName(css.area, props.className)}
       onPointerDown={(event) =>
         handle(event, props.onPointerDown, (event) => {
           if (disabled || event.button !== 0) return
@@ -140,6 +141,7 @@ export function ColorPickerArea(props: ComponentPropsWithRef<"div">) {
     >
       <span
         data-slot="color-picker-area-thumb"
+        className={css.areaThumb}
         style={{ left: percent(color.s) + "%", top: 100 - percent(color.v) + "%" }}
       >
         {/* 한 번에 두 값을 조절하는 역할은 없으므로 채도와 명도를 각각 슬라이더로 알린다. */}
@@ -178,10 +180,11 @@ export function ColorPickerSlider({ channel = "hue", ...props }: ColorPickerSlid
       onValueChange={(value) => set(hue ? { h: value as number } : { a: (value as number) / 100 })}
       {...(props as Omit<ComponentProps<typeof Slider.Root>, "value" | "onValueChange">)}
     >
-      <Slider.Control data-slot="color-picker-slider-control">
-        <Slider.Track data-slot="color-picker-slider-track">
+      <Slider.Control data-slot="color-picker-slider-control" className={css.sliderControl}>
+        <Slider.Track data-slot="color-picker-slider-track" className={css.sliderTrack}>
           <Slider.Thumb
             data-slot="color-picker-slider-thumb"
+            className={css.sliderThumb}
             aria-label={hue ? "색상" : "투명도"}
             getAriaValueText={(_, value) => value + (hue ? "도" : "%")}
           />
@@ -210,7 +213,7 @@ export function ColorPickerInput(
       autoComplete="off"
       disabled={disabled}
       {...props}
-      className={mergeClassName(colorPickerInputClassName, props.className)}
+      className={mergeClassName(css.input, props.className)}
       value={draft ?? hex}
       onValueChange={(text) => {
         setDraft(text)
@@ -233,12 +236,26 @@ export function ColorPickerInput(
 export function ColorPickerSwatch(props: ComponentPropsWithRef<"span">) {
   const { hex } = useColorPicker()
   return (
-    <span data-slot="color-picker-swatch" role="img" aria-label={"현재 색 " + hex} {...props} />
+    <span
+      data-slot="color-picker-swatch"
+      role="img"
+      aria-label={"현재 색 " + hex}
+      {...props}
+      className={mergeClassName(css.swatch, props.className)}
+    />
   )
 }
 
 export function ColorPickerSwatches(props: ComponentPropsWithRef<"div">) {
-  return <div data-slot="color-picker-swatches" role="group" aria-label="추천 색" {...props} />
+  return (
+    <div
+      data-slot="color-picker-swatches"
+      role="group"
+      aria-label="추천 색"
+      {...props}
+      className={mergeClassName(css.swatches, props.className)}
+    />
+  )
 }
 
 export function ColorPickerSwatchItem({ value, style, ...props }: ColorPickerSwatchItemProps) {
@@ -252,6 +269,7 @@ export function ColorPickerSwatchItem({ value, style, ...props }: ColorPickerSwa
       aria-pressed={color !== null && toHex(color) === hex}
       disabled={disabled}
       {...props}
+      className={mergeClassName(css.swatchItem, props.className)}
       style={{ "--color-picker-color": value, ...style } as CSSProperties}
       onClick={(event) => handle(event, props.onClick, () => color && set(color))}
     />
@@ -286,6 +304,7 @@ export function ColorPickerEyeDropper({ children, ...props }: ComponentPropsWith
       aria-label="화면에서 색 고르기"
       disabled={disabled}
       {...props}
+      className={mergeClassName(css.eyeDropper, props.className)}
       onClick={(event) => handle(event, props.onClick, () => void pick())}
     >
       {children ?? <Pipette aria-hidden />}

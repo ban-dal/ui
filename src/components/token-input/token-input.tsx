@@ -1,11 +1,12 @@
 import { Input } from "@base-ui/react/input"
 import { X } from "lucide-react"
 import { useRef, useState, type KeyboardEvent } from "react"
+import { mergeClassName } from "../shared/class-name"
 import { announce } from "../shared/announce"
 import { handle } from "../shared/handler"
 import { useControlled } from "../shared/use-controlled"
 import { useFormReset } from "../shared/use-form-reset"
-import { tokenInputClassName, tokenInputEditorClassName } from "./styles"
+import { tokenInputStyles as css } from "./styles"
 import { addTokens } from "./tokens"
 import type { TokenInputProps } from "./types"
 
@@ -86,7 +87,7 @@ export function TokenInput({
       ref={root}
       data-slot="token-input"
       data-disabled={disabled ? "" : undefined}
-      className={tokenInputClassName(className)}
+      className={mergeClassName(css.root, className)}
       onMouseDown={(event) => {
         if ((event.target as Element).closest("input, button")) return
         event.preventDefault()
@@ -94,12 +95,15 @@ export function TokenInput({
       }}
     >
       {tokens.map((token, index) => (
-        <span key={token} data-slot="token-input-token">
-          <span data-slot="token-input-token-label">{token}</span>
+        <span key={token} data-slot="token-input-token" className={css.token}>
+          <span data-slot="token-input-token-label" className={css.label}>
+            {token}
+          </span>
           {!readOnly && (
             <button
               type="button"
               data-slot="token-input-token-remove"
+              className={css.remove}
               aria-label={getRemoveLabel(token)}
               disabled={disabled}
               tabIndex={-1}
@@ -127,7 +131,7 @@ export function TokenInput({
         {...props}
         ref={input}
         data-slot="token-input-editor"
-        className={tokenInputEditorClassName}
+        className={css.editor}
         aria-invalid={invalid || props["aria-invalid"] || undefined}
         form={form}
         // 입력창은 항목을 추가할 때마다 비워지므로 항목이 없을 때만 필수로 검사한다.

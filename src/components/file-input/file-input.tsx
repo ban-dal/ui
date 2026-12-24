@@ -8,12 +8,13 @@ import {
   type ComponentPropsWithRef,
   type RefObject,
 } from "react"
+import { mergeClassName } from "../shared/class-name"
 import { announce } from "../shared/announce"
 import { handle } from "../shared/handler"
 import { useControlled } from "../shared/use-controlled"
 import { useFormReset } from "../shared/use-form-reset"
 import { addFiles, formatFileSize } from "./files"
-import { fileInputClassName } from "./styles"
+import { fileInputStyles as css } from "./styles"
 import type { FileInputListProps, FileInputProps } from "./types"
 
 interface State {
@@ -95,7 +96,7 @@ export function FileInput({
         data-slot="file-input"
         data-disabled={disabled ? "" : undefined}
         {...props}
-        className={fileInputClassName(className)}
+        className={mergeClassName(css.root, className)}
       >
         <input
           ref={input}
@@ -109,6 +110,7 @@ export function FileInput({
           tabIndex={-1}
           aria-hidden
           data-slot="file-input-control"
+          className={css.control}
           onChange={(event) => add(Array.from(event.target.files ?? []))}
         />
         {children}
@@ -125,6 +127,7 @@ export function FileInputTrigger(props: ComponentPropsWithRef<"button">) {
       data-slot="file-input-trigger"
       disabled={disabled}
       {...props}
+      className={mergeClassName(css.trigger, props.className)}
       onClick={(event) => handle(event, props.onClick, () => input.current?.click())}
     />
   )
@@ -139,6 +142,7 @@ export function FileInputDropzone(props: ComponentPropsWithRef<"div">) {
       data-slot="file-input-dropzone"
       data-dragging={dragging ? "" : undefined}
       {...props}
+      className={mergeClassName(css.dropzone, props.className)}
       // 파일을 받으려면 넘긴 핸들러도 preventDefault를 호출하므로, 호출했더라도 기본 동작을 이어 간다.
       onDragOver={(event) => {
         props.onDragOver?.(event)
@@ -165,8 +169,12 @@ export function FileInputDropzone(props: ComponentPropsWithRef<"div">) {
 export function FileInputList({
   children = (file) => (
     <FileInputItem>
-      <span data-slot="file-input-item-name">{file.name}</span>
-      <span data-slot="file-input-item-size">{formatFileSize(file.size)}</span>
+      <span data-slot="file-input-item-name" className={css.name}>
+        {file.name}
+      </span>
+      <span data-slot="file-input-item-size" className={css.size}>
+        {formatFileSize(file.size)}
+      </span>
       <FileInputItemRemove />
     </FileInputItem>
   ),
@@ -175,7 +183,12 @@ export function FileInputList({
   const { files } = useFileInput()
   if (!files.length) return null
   return (
-    <ul data-slot="file-input-list" aria-label="선택한 파일" {...props}>
+    <ul
+      data-slot="file-input-list"
+      aria-label="선택한 파일"
+      {...props}
+      className={mergeClassName(css.list, props.className)}
+    >
       {files.map((file) => (
         <FileContext key={file.name + file.size + file.lastModified} value={file}>
           {children(file)}
@@ -186,7 +199,13 @@ export function FileInputList({
 }
 
 export function FileInputItem(props: ComponentPropsWithRef<"li">) {
-  return <li data-slot="file-input-item" {...props} />
+  return (
+    <li
+      data-slot="file-input-item"
+      {...props}
+      className={mergeClassName(css.item, props.className)}
+    />
+  )
 }
 
 export function FileInputItemRemove({ children, ...props }: ComponentPropsWithRef<"button">) {
@@ -200,6 +219,7 @@ export function FileInputItemRemove({ children, ...props }: ComponentPropsWithRe
       aria-label={file.name + " 삭제"}
       disabled={disabled}
       {...props}
+      className={mergeClassName(css.remove, props.className)}
       onClick={(event) =>
         handle(event, props.onClick, (event) => {
           // 지운 항목과 함께 포커스가 사라지지 않도록 옆 항목이나 선택 버튼으로 옮긴다.

@@ -1,4 +1,7 @@
 import css from "./resizable.module.css"
 
-export const resizableClassName = (className?: string) =>
-  [css.root, className].filter(Boolean).join(" ")
+export const resizableStyles = {
+  root: css.root,
+  panel: css.panel,
+  handle: css.handle,
+}

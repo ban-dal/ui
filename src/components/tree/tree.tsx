@@ -1,9 +1,10 @@
 import { ChevronRight } from "lucide-react"
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react"
+import { mergeClassName } from "../shared/class-name"
 import { handle } from "../shared/handler"
 import { useControlled } from "../shared/use-controlled"
 import { findByText, visibleRows } from "./navigation"
-import { treeClassName } from "./styles"
+import { treeStyles as css } from "./styles"
 import type { TreeItem, TreeProps } from "./types"
 
 export function Tree({
@@ -115,6 +116,7 @@ export function Tree({
           }}
           role="treeitem"
           data-slot="tree-item"
+          className={css.item}
           aria-label={item.label}
           aria-level={level}
           aria-setsize={list.length}
@@ -131,22 +133,29 @@ export function Tree({
         >
           <div
             data-slot="tree-label"
+            className={css.label}
             data-selected={isSelected ? "" : undefined}
             data-disabled={item.disabled ? "" : undefined}
             style={{ "--tree-level": level } as CSSProperties}
           >
-            <span data-slot="tree-indicator" data-expanded={isExpanded ? "" : undefined}>
+            <span
+              data-slot="tree-indicator"
+              className={css.indicator}
+              data-expanded={isExpanded ? "" : undefined}
+            >
               {item.children && <ChevronRight aria-hidden />}
             </span>
             {renderItem?.(item, { expanded: isExpanded, selected: isSelected, level }) ?? (
               <>
                 {item.icon}
-                <span data-slot="tree-text">{item.label}</span>
+                <span data-slot="tree-text" className={css.text}>
+                  {item.label}
+                </span>
               </>
             )}
           </div>
           {item.children && isExpanded && (
-            <ul role="group" data-slot="tree-group">
+            <ul role="group" data-slot="tree-group" className={css.group}>
               {renderRows(item.children, level + 1)}
             </ul>
           )}
@@ -160,7 +169,7 @@ export function Tree({
       data-slot="tree"
       aria-multiselectable={multiple || undefined}
       {...props}
-      className={treeClassName(className)}
+      className={mergeClassName(css.root, className)}
       onKeyDown={(event) => handle(event, props.onKeyDown, onKeyDown)}
     >
       {renderRows(items, 1)}

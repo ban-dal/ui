@@ -6,9 +6,10 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react"
+import { mergeClassName } from "../shared/class-name"
 import { useControlled } from "../shared/use-controlled"
 import { paginationRange } from "./range"
-import { paginationClassName } from "./styles"
+import { paginationStyles as css } from "./styles"
 import type { PaginationLinkProps, PaginationProps, PaginationStepProps } from "./types"
 
 interface State extends Pick<PaginationProps, "getHref" | "disabled" | "siblings" | "boundaries"> {
@@ -33,7 +34,6 @@ export function Pagination({
   boundaries = 1,
   getHref,
   disabled,
-  className,
   children,
   ...props
 }: PaginationProps) {
@@ -47,12 +47,7 @@ export function Pagination({
   }
   return (
     <PaginationContext value={{ page, pageCount, go, getHref, disabled, siblings, boundaries }}>
-      <nav
-        data-slot="pagination"
-        aria-label="쪽 이동"
-        {...props}
-        className={paginationClassName(className)}
-      >
+      <nav data-slot="pagination" aria-label="쪽 이동" {...props}>
         {children ?? (
           <PaginationList>
             <PaginationItem>
@@ -70,7 +65,13 @@ export function Pagination({
 }
 
 export function PaginationList(props: ComponentPropsWithRef<"ul">) {
-  return <ul data-slot="pagination-list" {...props} />
+  return (
+    <ul
+      data-slot="pagination-list"
+      {...props}
+      className={mergeClassName(css.list, props.className)}
+    />
+  )
 }
 
 export function PaginationItem(props: ComponentPropsWithRef<"li">) {
@@ -89,7 +90,12 @@ export function PaginationPages() {
 
 export function PaginationEllipsis(props: ComponentPropsWithRef<"span">) {
   return (
-    <span data-slot="pagination-ellipsis" aria-hidden {...props}>
+    <span
+      data-slot="pagination-ellipsis"
+      aria-hidden
+      {...props}
+      className={mergeClassName(css.ellipsis, props.className)}
+    >
       {props.children ?? "…"}
     </span>
   )
@@ -115,6 +121,7 @@ function PageControl({
     "aria-disabled": disabled || undefined,
     "data-disabled": disabled ? "" : undefined,
     "aria-current": props["aria-current"],
+    className: mergeClassName(css.control, props.className),
     onClick: press,
   }
   // 끝에 도달해도 포커스를 잃지 않도록 disabled 대신 aria-disabled를 쓰고, 링크는 href만 뺀다.

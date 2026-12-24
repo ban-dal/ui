@@ -11,8 +11,9 @@ import {
   type ComponentPropsWithRef,
   type RefObject,
 } from "react"
+import { mergeClassName } from "../shared/class-name"
 import { useControlled } from "../shared/use-controlled"
-import { carouselClassName } from "./styles"
+import { carouselStyles as css } from "./styles"
 import type { CarouselIndicatorGroupProps, CarouselProps } from "./types"
 
 interface State {
@@ -95,7 +96,7 @@ export function Carousel({
         data-slot="carousel"
         aria-roledescription="캐러셀"
         {...props}
-        className={carouselClassName(className)}
+        className={mergeClassName(css.root, className)}
       />
     </CarouselContext>
   )
@@ -116,6 +117,7 @@ export function CarouselViewport(props: Omit<ComponentPropsWithRef<"div">, "ref"
       aria-label="슬라이드"
       tabIndex={0}
       {...props}
+      className={mergeClassName(css.viewport, props.className)}
       ref={viewport}
       onScroll={(event) => {
         props.onScroll?.(event)
@@ -131,7 +133,11 @@ export function CarouselContent({ children, ...props }: ComponentPropsWithRef<"d
   const count = slides.length
   useLayoutEffect(() => setCount(count), [count, setCount])
   return (
-    <div data-slot="carousel-content" {...props}>
+    <div
+      data-slot="carousel-content"
+      {...props}
+      className={mergeClassName(css.content, props.className)}
+    >
       {slides.map((slide, index) => (
         <SlideContext
           // 앞 슬라이드를 없애도 남은 슬라이드가 다시 마운트되지 않도록 자식의 key를 그대로 쓴다.
@@ -154,6 +160,7 @@ export function CarouselItem(props: ComponentPropsWithRef<"div">) {
       aria-roledescription="슬라이드"
       aria-label={count + "개 중 " + (index + 1) + "번째"}
       {...props}
+      className={mergeClassName(css.item, props.className)}
     />
   )
 }
@@ -179,7 +186,13 @@ function StepButton({ step, ...props }: ComponentPropsWithRef<"button"> & { step
 
 export function CarouselPrevious({ children, ...props }: ComponentPropsWithRef<"button">) {
   return (
-    <StepButton step={-1} data-slot="carousel-previous" aria-label="이전 슬라이드" {...props}>
+    <StepButton
+      step={-1}
+      data-slot="carousel-previous"
+      aria-label="이전 슬라이드"
+      {...props}
+      className={mergeClassName(css.previous, props.className)}
+    >
       {children ?? <ChevronLeft aria-hidden />}
     </StepButton>
   )
@@ -187,7 +200,13 @@ export function CarouselPrevious({ children, ...props }: ComponentPropsWithRef<"
 
 export function CarouselNext({ children, ...props }: ComponentPropsWithRef<"button">) {
   return (
-    <StepButton step={1} data-slot="carousel-next" aria-label="다음 슬라이드" {...props}>
+    <StepButton
+      step={1}
+      data-slot="carousel-next"
+      aria-label="다음 슬라이드"
+      {...props}
+      className={mergeClassName(css.next, props.className)}
+    >
       {children ?? <ChevronRight aria-hidden />}
     </StepButton>
   )
@@ -200,12 +219,19 @@ export function CarouselIndicatorGroup({
 }: CarouselIndicatorGroupProps) {
   const { index: current, count, go } = useCarousel()
   return (
-    <div data-slot="carousel-indicator-group" role="group" aria-label="슬라이드 선택" {...props}>
+    <div
+      data-slot="carousel-indicator-group"
+      role="group"
+      aria-label="슬라이드 선택"
+      {...props}
+      className={mergeClassName(css.indicatorGroup, props.className)}
+    >
       {Array.from({ length: count }, (_, index) => (
         <button
           key={index}
           type="button"
           data-slot="carousel-indicator"
+          className={css.indicator}
           aria-label={getLabel(index)}
           aria-current={index === current ? "true" : undefined}
           onClick={() => go(index)}

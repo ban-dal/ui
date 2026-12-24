@@ -11,74 +11,57 @@
     min-height: 44px;
     padding: 6px;
     cursor: text;
-
-    &[data-disabled] > :global([data-slot="token-input-token"]) {
+  }
+  .token {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-height: 30px;
+    padding-inline: 10px 2px;
+    border: 1px solid var(--border-color-field);
+    border-radius: 6px;
+    background: var(--background-color-surface);
+    color: var(--text-color-default);
+    font-size: var(--ui-font-size);
+    &:not(:has(button)) {
+      padding-inline-end: 10px;
+    }
+    [data-disabled] > & {
       background: transparent;
       color: inherit;
     }
-    & > :global([data-slot="token-input-token"]) {
-      display: inline-flex;
-      align-items: center;
-      max-width: 100%;
-      min-height: 30px;
-      padding-inline: 10px 2px;
-      border: 1px solid var(--border-color-field);
-      border-radius: 6px;
-      background: var(--background-color-surface);
+    @media (pointer: coarse) {
+      min-height: 40px;
+    }
+  }
+  .label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .remove {
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    & > svg {
+      width: 14px;
+      height: 14px;
+    }
+    &:focus-visible {
+      background: var(--background-color-muted);
       color: var(--text-color-default);
-      font-size: var(--ui-font-size);
-      &:not(:has(button)) {
-        padding-inline-end: 10px;
-      }
-    }
-    & :global([data-slot="token-input-token-label"]) {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    & :global([data-slot="token-input-token-remove"]) {
-      display: grid;
-      flex-shrink: 0;
-      place-items: center;
-      width: 26px;
-      height: 26px;
-      padding: 0;
-      border: 0;
-      border-radius: 5px;
-      background: transparent;
-      color: var(--text-color-muted);
-      cursor: pointer;
-      & > svg {
-        width: 14px;
-        height: 14px;
-      }
-      @media (hover: hover) {
-        &:hover:not(:disabled) {
-          background: var(--background-color-muted);
-          color: var(--text-color-default);
-        }
-      }
-      &:focus-visible {
-        background: var(--background-color-muted);
-        color: var(--text-color-default);
-        outline-offset: -2px;
-      }
-    }
-    & > :global([data-slot="token-input-editor"]) {
-      flex-basis: 6rem;
-      height: 30px;
-      padding-inline: 6px;
-      font-size: 1rem;
+      outline-offset: -2px;
     }
     @media (pointer: coarse) {
-      & > :global([data-slot="token-input-token"]) {
-        min-height: 40px;
-      }
-      & :global([data-slot="token-input-token-remove"]) {
-        width: 40px;
-        height: 38px;
-      }
+      width: 40px;
+      height: 38px;
     }
+  }
+  .editor {
+    flex-basis: 6rem;
+    height: 30px;
+    padding-inline: 6px;
+    font-size: 1rem;
   }
 }

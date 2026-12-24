@@ -12,10 +12,11 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react"
+import { mergeClassName } from "../shared/class-name"
 import { handle } from "../shared/handler"
 import { useControlled } from "../shared/use-controlled"
 import { handleRange, initialSizes, resizeAt } from "./sizes"
-import { resizableClassName } from "./styles"
+import { resizableStyles as css } from "./styles"
 import type { ResizablePanelProps, ResizableProps } from "./types"
 
 interface State {
@@ -66,7 +67,7 @@ export function Resizable({
         data-slot="resizable"
         data-orientation={orientation}
         {...props}
-        className={resizableClassName(className)}
+        className={mergeClassName(css.root, className)}
       >
         {nodes.map((node, index) => (
           <IndexContext
@@ -101,6 +102,7 @@ export function ResizablePanel({
       // 접힌 패널의 버튼과 입력창에 포커스가 들어가지 않게 한다.
       inert={collapsed}
       {...props}
+      className={mergeClassName(css.panel, props.className)}
       style={{ ...style, flex: sizes[index] + " 1 0" }}
     />
   )
@@ -168,6 +170,7 @@ export function ResizableHandle(props: Omit<ComponentPropsWithRef<"div">, "ref">
       aria-valuemin={before.collapsible ? 0 : Math.round(min)}
       aria-valuemax={Math.round(after.collapsible ? total : max)}
       {...props}
+      className={mergeClassName(css.handle, props.className)}
       onKeyDown={(event) => handle(event, props.onKeyDown, onKeyDown)}
       onDoubleClick={(event) =>
         handle(

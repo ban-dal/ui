@@ -24,12 +24,12 @@
     cursor: pointer;
     user-select: none;
     @media (hover: hover) {
-      &:hover:not([data-disabled]) {
+      &:hover:not(:disabled, [data-disabled]) {
         background: var(--ui-muted);
       }
     }
     /* Button처럼 누르는 동안 투명한 레이어를 덮는다. */
-    &:active:not([data-disabled]) {
+    &:active:not(:disabled, [data-disabled]) {
       background-image: linear-gradient(color-mix(in srgb, currentColor 12.5%, transparent) 0 0);
     }
     &[data-disabled] {
@@ -57,7 +57,7 @@
     color: var(--ui-muted-foreground);
     cursor: pointer;
     @media (hover: hover) {
-      &:hover:not([data-disabled]) {
+      &:hover:not(:disabled, [data-disabled]) {
         background: var(--ui-muted);
         color: var(--ui-foreground);
       }
