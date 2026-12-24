@@ -13,9 +13,9 @@ import {
   PanelsTopLeft,
   FileText,
 } from "lucide-react"
-import { catalog } from "../catalog"
 import { version } from "../../package.json"
-import { categories, byId, content, examplesFor } from "./content"
+import { components } from "./components"
+import { categories, byId, examplesFor } from "./content"
 import { pages, patterns } from "./guides"
 import { api, propId, nameOf, repo } from "./links"
 const groups: Record<string, string[]> = {
@@ -33,14 +33,18 @@ const documents = [
     p.summary + " " + p.sections.flat().join(" "),
   ]),
   ["components", "컴포넌트 전체 보기", ""],
-  ...catalog.map(([title, id, d, k]) => [id, title, d + " " + k + " " + content[id][0]]),
+  ...components.map(({ id, title, description, access, usage }) => [
+    id,
+    title,
+    description + " " + access + " " + usage,
+  ]),
 ]
 const records = [
   ...documents,
-  ...catalog.flatMap(([title, id]) =>
+  ...components.flatMap(({ id, title }) =>
     examplesFor(id).map((x) => [id + "/example-" + x.key, title + " / " + x.label, x.key]),
   ),
-  ...catalog.flatMap(([title, id]) =>
+  ...components.flatMap(({ id, title }) =>
     api[id].rows.map(([part, name, type]) => [
       id + "/" + propId(part, name),
       part + " / " + name,

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import type { Plugin } from "vite"
-import { catalog } from "../src/catalog.ts"
-import { content, examplesFor, byId, examplePath } from "../src/docs/content.ts"
+import { components } from "../src/docs/components.ts"
+import { examplesFor, byId, examplePath } from "../src/docs/content.ts"
 import { pages } from "../src/docs/guides.ts"
 
 const read = (path: string) => readFileSync(path, "utf8").trim()
@@ -16,7 +16,7 @@ const related = (ids: string[]) =>
   ids
     .map((id) =>
       byId[id]
-        ? "[" + byId[id][0] + "](../components/" + id + ".md)"
+        ? "[" + byId[id].title + "](../components/" + id + ".md)"
         : id === "components"
           ? "[전체 보기](../README.md)"
           : "[" + pages[id].title + "](../guides/" + id + ".md)",
@@ -58,35 +58,32 @@ export function packageDocs(): Plugin {
           fileName: "docs/" + path,
           source: parts.filter(Boolean).join("\n\n") + "\n",
         })
-      const links = catalog.map(([title, id, description, keyboard]) => {
-        const { rows, tree } = api[id]
-        if (!rows.length) this.error("Missing API for " + id)
-        const [usage, refs, keys] = content[id]
-        const path = "components/" + id + ".md"
-        emit(path, [
-          "# " + title,
-          description,
-          "## 사용법",
-          usage,
-          example(id),
-          tree ? "## 구성 요소\n\n" + block("text", tree) : "",
-          "## 예제",
-          ...examplesFor(id).flatMap(({ label, path }) => ["### " + label, example(path)]),
-          "## 키보드와 접근성",
-          keyboard,
-          keys &&
-            keys
-              .split(";")
-              .map((k) => "- " + k.replace("|", " — "))
-              .join("\n"),
-          "## API",
-          "속성명 뒤의 `?`는 선택 사항입니다.",
-          formatApi(rows),
-          "## 관련 문서",
-          related(refs.split(" ")),
-        ])
-        return "- [" + title + "](./" + path + ") — " + description
-      })
+      const links = components.map(
+        ({ id, title, description, usage, access, keys, related: refs }) => {
+          const { rows, tree } = api[id]
+          if (!rows.length) this.error("Missing API for " + id)
+          const path = "components/" + id + ".md"
+          emit(path, [
+            "# " + title,
+            description,
+            "## 사용법",
+            usage,
+            example(id),
+            tree ? "## 구성 요소\n\n" + block("text", tree) : "",
+            "## 예제",
+            ...examplesFor(id).flatMap(({ label, path }) => ["### " + label, example(path)]),
+            "## 키보드와 접근성",
+            access,
+            keys.map(([key, action]) => "- " + key + " — " + action).join("\n"),
+            "## API",
+            "속성명 뒤의 `?`는 선택 사항입니다.",
+            formatApi(rows),
+            "## 관련 문서",
+            related(refs),
+          ])
+          return "- [" + title + "](./" + path + ") — " + description
+        },
+      )
       const guides = Object.entries(pages).map(([id, page]) => {
         emit("guides/" + id + ".md", [
           "# " + page.title,

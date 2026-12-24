@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { components } from "../src/docs/components.ts"
 const read = (p) => readFileSync(p, "utf8")
 const types = {}
 for (const name of ["button", "input", "table"]) {
@@ -68,98 +69,6 @@ const defaults = {
 }
 
 const docs = "node_modules/@base-ui/react/docs/react/components/"
-const content = ["Popup"]
-/** 문서 id마다 읽을 Base UI 문서와, 공개 부품에 대응하는 Base UI 부품을 적는다. */
-const base = {
-  accordion: [
-    "accordion",
-    {
-      Accordion: ["Root"],
-      AccordionItem: ["Item"],
-      AccordionTrigger: ["Trigger"],
-      AccordionPanel: ["Panel"],
-    },
-  ],
-  "alert-dialog": [
-    "alert-dialog",
-    { AlertDialog: ["Root"], AlertDialogTrigger: ["Trigger"], AlertDialogContent: content },
-  ],
-  avatar: ["avatar", { AvatarImage: ["Image"], AvatarFallback: ["Fallback"] }],
-  checkbox: [
-    "checkbox",
-    { Checkbox: ["Root"], CheckboxIndicator: ["Indicator"] },
-    ["checkbox-group", { CheckboxGroup: ["CheckboxGroup"] }],
-  ],
-  collapsible: [
-    "collapsible",
-    { Collapsible: ["Root"], CollapsibleTrigger: ["Trigger"], CollapsiblePanel: ["Panel"] },
-  ],
-  command: ["autocomplete", { CommandInput: ["Input"], CommandItem: ["Item"] }],
-  dialog: ["dialog", { Dialog: ["Root"], DialogTrigger: ["Trigger"], DialogContent: content }],
-  drawer: ["drawer", { Drawer: ["Root"], DrawerTrigger: ["Trigger"], DrawerContent: content }],
-  field: [
-    "field",
-    { Field: ["Root"], FieldLabel: ["Label"], FieldControl: ["Control"], FieldError: ["Error"] },
-  ],
-  listbox: ["listbox", { Listbox: ["Root"], ListboxList: ["List"], ListboxItem: ["Item"] }],
-  menu: [
-    "menu",
-    {
-      Menu: ["Root"],
-      MenuTrigger: ["Trigger"],
-      MenuContent: content,
-      MenuItem: ["Item"],
-      MenuCheckboxItem: ["CheckboxItem"],
-      MenuRadioGroup: ["RadioGroup"],
-      MenuRadioItem: ["RadioItem"],
-      MenuFilterProvider: ["FilterProvider"],
-      MenuInput: ["Input"],
-    },
-  ],
-  "number-field": ["number-field", { NumberField: ["Root"], NumberFieldScrubArea: ["ScrubArea"] }],
-  "otp-input": ["otp-field", { OTPInput: ["Root"] }],
-  "password-input": [
-    "password-field",
-    {
-      PasswordInput: ["Root"],
-      PasswordInputControl: ["Input"],
-      PasswordInputToggle: ["Toggle"],
-      PasswordInputToggleIndicator: ["ToggleIndicator"],
-    },
-  ],
-  popover: ["popover", { Popover: ["Root"], PopoverTrigger: ["Trigger"], PopoverContent: content }],
-  progress: ["progress", { Progress: ["Root"], ProgressValue: ["Value"] }],
-  radio: ["radio-group", { RadioGroup: ["RadioGroup"], Radio: ["Root"] }],
-  "segmented-control": [
-    "radio-group",
-    { SegmentedControl: ["RadioGroup"], SegmentedControlItem: ["Root"] },
-  ],
-  select: [
-    "select",
-    {
-      Select: ["Root"],
-      SelectTrigger: ["Trigger"],
-      SelectValue: ["Value"],
-      SelectContent: content,
-      SelectItem: ["Item"],
-      SelectFilterProvider: ["FilterProvider"],
-      SelectInput: ["Input"],
-    },
-  ],
-  slider: ["slider", { Slider: ["Root"], SliderValue: ["Value"], SliderThumb: ["Thumb"] }],
-  switch: ["switch", { Switch: ["Root"] }],
-  tabs: ["tabs", { Tabs: ["Root"], TabsList: ["List"], TabsTab: ["Tab"], TabsPanel: ["Panel"] }],
-  toggle: ["toggle", { Toggle: ["Toggle"] }, ["toggle-group", { ToggleGroup: ["ToggleGroup"] }]],
-  tooltip: [
-    "tooltip",
-    {
-      TooltipProvider: ["Provider"],
-      Tooltip: ["Root"],
-      TooltipTrigger: ["Trigger"],
-      TooltipContent: content,
-    },
-  ],
-}
 /** 부품마다 되풀이되는 속성. 표에는 넣지 않고 문서에서 한 번만 설명한다. */
 const shared = new Set(["className", "style", "render", "children", "actionsRef", "ref"])
 /** 이름만으로 뜻이 같은 속성은 한국어로 설명한다. */
@@ -284,29 +193,12 @@ const tableText = {
   striped: "본문의 짝수 행에 옅은 배경을 표시합니다.",
 }
 const tableDescriptions = { Table: tableText, DataTable: tableText }
-const composites = [
-  "button",
-  "group",
-  "input",
-  "email-input",
-  "combobox",
-  "rich-text-editor",
-  "table",
-  "data-table",
-]
-const catalog = Object.fromEntries(
-  [...read("src/catalog.ts").matchAll(/\[\s*"(\w+)",\s*"([\w-]+)"/g)].map(([, title, id]) => [
-    id,
-    title,
-  ]),
-)
 const placement = interfaces("src/components/shared/placement.ts").PlacementProps
 const calendarOptions = interfaces("src/components/calendar/types.ts").CalendarOptions
 const inherited = { Calendar: calendarOptions, DatePicker: calendarOptions }
 
 const result = {}
-for (const file of readdirSync("src/examples")) {
-  const id = file.replace(".tsx", "")
+for (const { id, title, base = {}, anatomy: drawn = true } of components) {
   const folder = "src/components/" + id + "/"
   const rows = []
   const add = (part, name, type, description = "", initial = "") => {
@@ -348,22 +240,20 @@ for (const file of readdirSync("src/examples")) {
           )
     }
   }
-  const [doc, parts, extra] = base[id] ?? []
-  for (const [source, map] of doc ? [[doc, parts], ...(extra ? [extra] : [])] : [])
-    for (const [part, names] of Object.entries(map))
-      for (const name of names)
-        for (const prop of baseProps(source, name)) {
-          const key = prop.name.replace("?", "")
-          const initial = overridden[part]?.[key]
-          if (initial === null) continue
-          add(
-            part,
-            prop.name,
-            prop.type,
-            (translated.has(key) && descriptions[key]) || prop.description,
-            initial ?? prop.initial,
-          )
-        }
+  for (const [doc, parts] of Object.entries(base))
+    for (const [part, name] of Object.entries(parts))
+      for (const prop of baseProps(doc, name)) {
+        const key = prop.name.replace("?", "")
+        const initial = overridden[part]?.[key]
+        if (initial === null) continue
+        add(
+          part,
+          prop.name,
+          prop.type,
+          (translated.has(key) && descriptions[key]) || prop.description,
+          initial ?? prop.initial,
+        )
+      }
   if (id === "date-picker") {
     add("DateField", "label", "string", descriptions.label)
     add(
@@ -379,9 +269,9 @@ for (const file of readdirSync("src/examples")) {
   result[id] = {
     // 바깥 부품부터 표시한다.
     rows: Object.values(Object.groupBy(rows, (row) => row[0]))
-      .toSorted((a, b) => (b[0][0] === catalog[id]) - (a[0][0] === catalog[id]))
+      .toSorted((a, b) => (b[0][0] === title) - (a[0][0] === title))
       .flat(),
-    tree: composites.includes(id) ? "" : anatomy(read("src/examples/" + file), catalog[id]),
+    tree: drawn ? anatomy(read("src/examples/" + id + ".tsx"), title) : "",
   }
 }
 writeFileSync("src/api.generated.json", JSON.stringify(result))

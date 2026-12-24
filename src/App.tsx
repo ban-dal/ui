@@ -10,8 +10,8 @@ import {
   Copy,
 } from "lucide-react"
 import { buttonClassName } from "./components/button/styles"
-import { catalog } from "./catalog"
-import { byId, categories, content, examplesFor } from "./docs/content"
+import { components } from "./docs/components"
+import { byId, categories, examplesFor } from "./docs/content"
 import { pages } from "./docs/guides"
 import { Api } from "./docs/Api"
 import { Preview, Code } from "./docs/Preview"
@@ -25,7 +25,9 @@ function Related({ ids }: { ids: string[] }) {
       {ids.map((id) => (
         <a href={"#" + id} key={id}>
           <strong>{nameOf(id)}</strong>
-          <span>{byId[id]?.[2] ?? pages[id]?.summary ?? "모든 컴포넌트를 한눈에 살펴봅니다."}</span>
+          <span>
+            {byId[id]?.description ?? pages[id]?.summary ?? "모든 컴포넌트를 한눈에 살펴봅니다."}
+          </span>
         </a>
       ))}
     </div>
@@ -120,15 +122,14 @@ export default function App() {
   )
   const [route, target = ""] = hash.slice(1).split("/")
   const id = route || "start"
-  const row = Object.hasOwn(byId, id) ? byId[id] : undefined
+  const doc = Object.hasOwn(byId, id) ? byId[id] : undefined
   const guide = Object.hasOwn(pages, id) ? pages[id] : undefined
   const overview = id === "components"
-  const title = row?.[0] ?? guide?.title ?? (overview ? "컴포넌트" : "문서를 찾을 수 없습니다")
-  const [usage, refs, keys] = row ? content[id] : ["", "", ""]
-  const examples = row ? examplesFor(id) : []
+  const title = doc?.title ?? guide?.title ?? (overview ? "컴포넌트" : "문서를 찾을 수 없습니다")
+  const examples = doc ? examplesFor(id) : []
   const selected = examples.find((x) => target === "example-" + x.key)
   const sections: Sections = []
-  if (row) {
+  if (doc) {
     sections.push(["preview", "미리보기"], ["usage", "기본 사용법"])
     if (api[id].tree) sections.push(["anatomy", "구성 요소"])
     sections.push(
@@ -158,7 +159,7 @@ export default function App() {
     document.querySelector("title")?.replaceChildren(pageTitle + " · Graphite")
     goToSection(target)
   }, [hash, pageTitle, target])
-  const index = catalog.findIndex((x) => x[1] === id)
+  const index = components.findIndex((x) => x.id === id)
   return (
     <div
       className="docs"
@@ -185,13 +186,13 @@ export default function App() {
       <main key={id} tabIndex={-1} id="content">
         <h1>{title}</h1>
         <p className="lead">
-          {row?.[2] ??
+          {doc?.description ??
             guide?.summary ??
             (overview
-              ? catalog.length + "개 컴포넌트의 사용법과 예제를 살펴보세요."
+              ? components.length + "개 컴포넌트의 사용법과 예제를 살펴보세요."
               : "주소를 확인하거나 검색을 이용하세요.")}
         </p>
-        <PageActions path={row ? (selected?.path ?? id) : guide?.example} />
+        <PageActions path={doc ? (selected?.path ?? id) : guide?.example} />
         <details className="jump">
           <summary>이 페이지에서</summary>
           <nav aria-label="페이지 목차">
@@ -208,7 +209,7 @@ export default function App() {
             ))}
           </nav>
         </details>
-        {row ? (
+        {doc ? (
           <>
             <div id="preview" tabIndex={-1}>
               <Preview
@@ -232,7 +233,7 @@ export default function App() {
               </nav>
             </div>
             {heading("usage")}
-            <p>{usage}</p>
+            <p>{doc.usage}</p>
             <Code
               path={
                 id === "button"
@@ -260,39 +261,36 @@ export default function App() {
             {heading("access")}
             <p className="hint">
               <Keyboard />
-              {row[3]}
+              {doc.access}
             </p>
-            {keys && (
+            {doc.keys.length > 0 && (
               <dl className="keys">
-                {keys.split(";").map((k) => {
-                  const [key, action] = k.split("|")
-                  return (
-                    <div key={key}>
-                      <dt>
-                        <kbd>{key}</kbd>
-                      </dt>
-                      <dd>{action}</dd>
-                    </div>
-                  )
-                })}
+                {doc.keys.map(([key, action]) => (
+                  <div key={key}>
+                    <dt>
+                      <kbd>{key}</kbd>
+                    </dt>
+                    <dd>{action}</dd>
+                  </div>
+                ))}
               </dl>
             )}
             {heading("api")}
             <p>속성을 펼쳐 설명을 확인하세요. 기본값이 명시되지 않은 경우 —로 표시합니다.</p>
             <Api key={target.startsWith("prop-") ? target : id} id={id} target={target} />
             {heading("related")}
-            <Related ids={refs.split(" ")} />
+            <Related ids={doc.related} />
             <footer>
               {index > 0 && (
-                <a href={"#" + catalog[index - 1][1]}>
+                <a href={"#" + components[index - 1].id}>
                   <ArrowLeft />
-                  {catalog[index - 1][0]}
+                  {components[index - 1].title}
                 </a>
               )}
               <span className="space" />
-              {index < catalog.length - 1 && (
-                <a href={"#" + catalog[index + 1][1]}>
-                  {catalog[index + 1][0]}
+              {index < components.length - 1 && (
+                <a href={"#" + components[index + 1].id}>
+                  {components[index + 1].title}
                   <ArrowRight />
                 </a>
               )}

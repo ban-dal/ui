@@ -56,7 +56,7 @@ UI를 작성하거나 수정할 때 먼저 `node_modules/@ban-dal/ui/dist/docs/R
 
 - `src/index.ts`는 패키지 공개 진입점입니다. Button, Select, Dialog, Toast 같은 기본 부품은 Base UI에 테마와 `data-slot`을 더한 것이며 속성 이름은 Base UI를 따릅니다. Calendar, DatePicker, Tree, TokenInput, FileInput, ColorPicker, Resizable, Carousel, Pagination, Timeline, Rating처럼 Base UI에 없는 부품은 이 저장소에서 구현합니다. HoverCard, Menubar, NavigationMenu, ContextMenu, ScrollArea, Meter, Separator, Toolbar도 내보내며 사용법은 Base UI 문서와 같습니다.
 - `src/styles`에 테마와 공통 상태가 있고 전용 컴포넌트는 CSS Module을 사용합니다. Input의 기본 경계는 낮은 대비를 사용하므로 라벨과 편집 단서를 제공합니다.
-- `src/examples`의 기본 예제와 `src/docs/examples`의 추가 예제는 미리보기와 사용 코드에 함께 쓰입니다. `src/catalog.ts`에 기본 설명을, `src/docs/content.ts`에 분류, 키보드 조작과 예제를 등록합니다. `src/docs/guides.ts`에서 가이드와 패턴을 관리합니다. `scripts/api.mjs`가 개발 서버 시작과 빌드 전에 속성 표를 생성합니다.
+- `src/examples`의 기본 예제와 `src/docs/examples`의 추가 예제는 미리보기와 사용 코드에 함께 쓰입니다. `src/docs/components.ts`에 컴포넌트마다 설명, 분류, 사용법, 키보드 조작, 추가 예제, 속성 표에 넣을 Base UI 부품을 등록합니다. `src/docs/guides.ts`에서 가이드와 패턴을 관리합니다. `scripts/api.mjs`가 개발 서버 시작과 빌드 전에 속성 표를 생성합니다.
 - DateField는 ISO 날짜 하나를 입력받습니다. 범위는 DatePicker 조합으로 구현합니다. RichTextEditor는 Tiptap 기반이며 초기값과 변경 결과에 JSON을 사용합니다. 저장과 서버 검증은 앱에서 담당합니다.
 - `dist`에 ESM, 타입 선언, 스타일이 생성됩니다. `dist-docs`는 독립적으로 배포 가능한 정적 사이트입니다.
 

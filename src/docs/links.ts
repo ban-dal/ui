@@ -7,5 +7,5 @@ export function propId(part: string, name: string) {
   return "prop-" + part.replaceAll(" ", "-") + "-" + name.replace("?", "")
 }
 export const repo = "https://github.com/ban-dal/ui"
-export const nameOf = (id: string) => byId[id]?.[0] ?? pages[id]?.title ?? "전체 보기"
+export const nameOf = (id: string) => byId[id]?.title ?? pages[id]?.title ?? "전체 보기"
 export const pathFor = (path: string) => "/" + examplePath(path)
