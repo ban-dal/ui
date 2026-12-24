@@ -108,9 +108,11 @@
       [data-invalid],
       [aria-invalid="true"],
       :has(input[aria-invalid="true"]),
-      :has(> [data-invalid])
+      :has(> :is([data-invalid], [aria-invalid="true"]))
     ) {
       --field-edge: var(--border-color-error);
+      /* 흰 면이 아니면 기본 안내 문구 색의 대비가 4.5:1보다 낮아진다. */
+      --text-color-placeholder: var(--text-color-muted);
       background: var(--background-color-error-subtle);
       &:is(:focus-visible, [data-popup-open], :has(input:focus-visible)) {
         --field-halo: var(--ring-color-error);
@@ -121,11 +123,20 @@
   /* 컨트롤 하나의 호버, 읽기 전용, 비활성. 여러 컨트롤을 묶는 Group에는 쓰지 않는다. */
   .states {
     @media (hover: hover) {
-      &:where(:hover:not([data-disabled], [data-readonly], :disabled, [readonly])) {
+      &:where(
+        :hover:not(
+          [data-disabled],
+          [data-readonly],
+          :disabled,
+          [readonly],
+          :has(input:is(:disabled, [readonly]))
+        )
+      ) {
         --field-edge: var(--border-color-field-hover);
       }
     }
     &:is([data-readonly], [readonly], :has(input[readonly])) {
+      --text-color-placeholder: var(--text-color-muted);
       background: var(--background-color-muted);
     }
     &:is([data-disabled], :disabled, :has(input:disabled)) {
