@@ -30,7 +30,8 @@ test("Escape cancels keyboard exploration and restores the named trigger", async
   await expect.element(trigger).toHaveTextContent("30분")
 })
 
-test("an unavailable option cannot be chosen from the keyboard and the form submits the controlled value", async () => {
+// 필수 8/10 (빈도 4 + 치명도 4): 실패하면 마감된 시간이 선택되거나 화면과 다른 값이 저장된다.
+test("마감된 항목에서 Enter를 누르면 선택하지 않고 다음 항목을 고르면 그 값을 제출한다", async () => {
   const screen = await render(
     <form aria-label="일정">
       <SelectExample />

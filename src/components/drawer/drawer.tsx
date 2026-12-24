@@ -1,9 +1,9 @@
 import { Drawer as Base } from "@base-ui/react/drawer"
-import { createContext, use, type ComponentProps, type ComponentPropsWithRef } from "react"
+import { createContext, use, type ComponentPropsWithRef } from "react"
 import { mergeClassName } from "../shared/class-name"
 import { part } from "../shared/part"
 import { drawerStyles as css } from "./styles"
-import type { DrawerContentProps, DrawerProps, DrawerSide } from "./types"
+import type { DrawerBackdropProps, DrawerContentProps, DrawerProps, DrawerSide } from "./types"
 
 const directions = { top: "up", bottom: "down", left: "left", right: "right" } as const
 const SideContext = createContext<DrawerSide>("bottom")
@@ -31,9 +31,9 @@ export function DrawerHandle(props: ComponentPropsWithRef<"div">) {
   )
 }
 
-export function DrawerBackdrop(props: ComponentProps<typeof Base.Backdrop>) {
+export function DrawerBackdrop({ container, ...props }: DrawerBackdropProps) {
   return (
-    <Base.Portal>
+    <Base.Portal container={container}>
       <Base.Backdrop
         data-slot="drawer-backdrop"
         {...props}

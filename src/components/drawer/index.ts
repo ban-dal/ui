@@ -1,2 +1,2 @@
 export * from "./drawer"
-export type { DrawerProps, DrawerContentProps, DrawerSide } from "./types"
+export type { DrawerProps, DrawerBackdropProps, DrawerContentProps, DrawerSide } from "./types"

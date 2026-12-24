@@ -36,7 +36,9 @@ test("Popover opens and closes from the keyboard", async () => {
   await userEvent.keyboard("{Escape}")
   await expect.element(trigger).toHaveFocus()
 })
-test("Switch exposes its name and changes on Space", async () => {
+
+// 필수 7/10 (빈도 4 + 치명도 3): 실패하면 키보드와 스크린 리더로 설정을 찾거나 켤 수 없다.
+test("이름을 준 Switch에서 Space를 누르면 켜진다", async () => {
   const screen = await render(
     <Switch aria-label="알림">
       <SwitchThumb />

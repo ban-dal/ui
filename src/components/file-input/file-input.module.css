@@ -57,8 +57,10 @@
       font-weight: 500;
       cursor: pointer;
       transition: background-color 120ms ease;
-      &:hover:not(:disabled) {
-        background: var(--background-color-muted);
+      @media (hover: hover) {
+        &:hover:not(:disabled) {
+          background: var(--background-color-muted);
+        }
       }
       :global([data-slot="file-input-dropzone"]) > & {
         justify-self: center;
@@ -105,9 +107,11 @@
       background: transparent;
       color: var(--text-color-muted);
       cursor: pointer;
-      &:hover:not(:disabled) {
-        background: var(--background-color-muted);
-        color: var(--text-color-default);
+      @media (hover: hover) {
+        &:hover:not(:disabled) {
+          background: var(--background-color-muted);
+          color: var(--text-color-default);
+        }
       }
     }
     &[data-disabled] {

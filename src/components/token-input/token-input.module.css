@@ -53,11 +53,15 @@
         width: 14px;
         height: 14px;
       }
-      &:is(:hover, :focus-visible):not(:disabled) {
-        background: var(--background-color-muted);
-        color: var(--text-color-default);
+      @media (hover: hover) {
+        &:hover:not(:disabled) {
+          background: var(--background-color-muted);
+          color: var(--text-color-default);
+        }
       }
       &:focus-visible {
+        background: var(--background-color-muted);
+        color: var(--text-color-default);
         outline-offset: -2px;
       }
     }

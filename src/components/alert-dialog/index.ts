@@ -1,2 +1,2 @@
 export * from "./alert-dialog"
-export type { AlertDialogContentProps } from "./types"
+export type { AlertDialogBackdropProps, AlertDialogContentProps } from "./types"

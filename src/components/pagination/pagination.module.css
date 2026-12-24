@@ -35,8 +35,10 @@
     & :is(button, a) {
       cursor: pointer;
       transition: background-color 120ms ease;
-      &:hover:not([data-disabled]) {
-        background: var(--background-color-muted);
+      @media (hover: hover) {
+        &:hover:not([data-disabled]) {
+          background: var(--background-color-muted);
+        }
       }
       &[aria-current] {
         border-color: var(--border-color-input);

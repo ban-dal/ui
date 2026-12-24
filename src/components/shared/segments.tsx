@@ -139,7 +139,7 @@ export function SegmentedInput({
         set(
           segment,
           current == null
-            ? (initial(segment.type) ?? segment.min)
+            ? (initial(segment) ?? segment.min)
             : segment.min + ((current - segment.min + by + span) % span),
         ),
       )
@@ -245,12 +245,16 @@ export function SegmentedInput({
   )
 }
 
-/** 빈 구간에서 화살표를 누르면 현재 시각에서 시작한다. */
-function initial(type: string): number | undefined {
+/** 빈 구간에서 화살표를 누르면 현재 날짜와 시각에서 시작한다. */
+function initial({ type, max }: Segment): number | undefined {
   const now = new Date()
+  const hour = now.getHours()
   return {
     year: now.getFullYear(),
     month: now.getMonth() + 1,
     day: now.getDate(),
+    dayPeriod: hour < 12 ? 0 : 1,
+    hour: max === 12 ? hour % 12 || 12 : hour,
+    minute: now.getMinutes(),
   }[type]
 }

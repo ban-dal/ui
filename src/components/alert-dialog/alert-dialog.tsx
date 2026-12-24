@@ -1,9 +1,8 @@
 import { AlertDialog as Base } from "@base-ui/react/alert-dialog"
-import type { ComponentProps } from "react"
 import { dialogStyles as css } from "../dialog/styles"
 import { mergeClassName } from "../shared/class-name"
 import { part } from "../shared/part"
-import type { AlertDialogContentProps } from "./types"
+import type { AlertDialogBackdropProps, AlertDialogContentProps } from "./types"
 
 export const AlertDialog = Base.Root
 export const AlertDialogTrigger = part(Base.Trigger, "alert-dialog-trigger", css.trigger)
@@ -15,9 +14,9 @@ export const AlertDialogDescription = part(
 )
 export const AlertDialogClose = part(Base.Close, "alert-dialog-close", css.close)
 
-export function AlertDialogBackdrop(props: ComponentProps<typeof Base.Backdrop>) {
+export function AlertDialogBackdrop({ container, ...props }: AlertDialogBackdropProps) {
   return (
-    <Base.Portal>
+    <Base.Portal container={container}>
       <Base.Backdrop
         data-slot="alert-dialog-backdrop"
         {...props}

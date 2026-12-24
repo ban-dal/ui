@@ -132,8 +132,10 @@
       background: var(--background-color-surface);
       color: var(--text-color-default);
       cursor: pointer;
-      &:hover:not(:disabled) {
-        background: var(--background-color-muted);
+      @media (hover: hover) {
+        &:hover:not(:disabled) {
+          background: var(--background-color-muted);
+        }
       }
     }
     &[data-disabled] {

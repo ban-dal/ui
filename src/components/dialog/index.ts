@@ -1,2 +1,2 @@
 export * from "./dialog"
-export type { DialogContentProps } from "./types"
+export type { DialogBackdropProps, DialogContentProps } from "./types"

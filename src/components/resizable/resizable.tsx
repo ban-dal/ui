@@ -163,7 +163,7 @@ export function ResizableHandle(props: Omit<ComponentPropsWithRef<"div">, "ref">
       data-dragging={dragging ? "" : undefined}
       aria-label="크기 조절"
       aria-orientation={horizontal ? "vertical" : "horizontal"}
-      aria-controls={id + "-panel-" + index}
+      aria-controls={before.id ?? id + "-panel-" + index}
       aria-valuenow={Math.round(size)}
       aria-valuemin={before.collapsible ? 0 : Math.round(min)}
       aria-valuemax={Math.round(after.collapsible ? total : max)}

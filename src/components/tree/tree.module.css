@@ -36,8 +36,10 @@
         flex-shrink: 0;
         color: var(--text-color-muted);
       }
-      &:hover:not([data-disabled]) {
-        background: var(--background-color-canvas);
+      @media (hover: hover) {
+        &:hover:not([data-disabled]) {
+          background: var(--background-color-canvas);
+        }
       }
       &[data-selected] {
         background: var(--background-color-muted);

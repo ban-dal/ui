@@ -69,10 +69,18 @@
           height: 5px;
         }
       }
-      &:is(:hover, [data-dragging], :focus-visible) {
+      &:is([data-dragging], :focus-visible) {
         background: var(--border-color-focus);
         &::after {
           border-color: var(--border-color-focus);
+        }
+      }
+      @media (hover: hover) {
+        &:hover {
+          background: var(--border-color-focus);
+          &::after {
+            border-color: var(--border-color-focus);
+          }
         }
       }
       &:focus-visible {
