@@ -3,12 +3,15 @@ import { RadioGroup } from "@base-ui/react/radio-group"
 import { useLayoutEffect, useRef, type ComponentProps, type ComponentPropsWithRef } from "react"
 import { mergeClassName } from "../shared/class-name"
 import { part } from "../shared/part"
+import { resettable } from "../shared/resettable"
 import { segmentedControlStyles as css } from "./styles"
 import type { SegmentedControlProps } from "./types"
 
+const Group = resettable(RadioGroup, { empty: () => null })
+
 export function SegmentedControl<Value = string>(props: SegmentedControlProps<Value>) {
   return (
-    <RadioGroup
+    <Group
       data-slot="segmented-control"
       {...(props as ComponentProps<typeof RadioGroup>)}
       className={mergeClassName(css.root, props.className)}

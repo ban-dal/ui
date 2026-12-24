@@ -216,3 +216,31 @@ describe("Combobox", () => {
     await expect.element(screen.getByRole("button", { name: "After" })).toHaveFocus()
   })
 })
+
+// 필수 7/10 (빈도 3 + 치명도 4): 실패하면 화면에 보이는 이름과 다른 값이 저장된다.
+test("앱에서 value를 바꾸거나 비우면 입력창도 그 이름으로 바꾼다", async () => {
+  const options = [
+    { value: "seoul", label: "서울" },
+    { value: "busan", label: "부산" },
+  ]
+  const screen = await render(<Combobox aria-label="도시" options={options} value="seoul" />)
+  const input = screen.getByRole("combobox")
+  await expect.element(input).toHaveValue("서울")
+  await screen.rerender(<Combobox aria-label="도시" options={options} value="busan" />)
+  await expect.element(input).toHaveValue("부산")
+  await screen.rerender(<Combobox aria-label="도시" options={options} value={null} />)
+  await expect.element(input).toHaveValue("")
+})
+
+// 필수 6/10 (빈도 3 + 치명도 3): 실패하면 이미 저장된 값이 있는데도 빈칸으로 보여 다시 고르게 된다.
+test("옵션을 나중에 불러오면 defaultValue의 이름을 입력창에 표시한다", async () => {
+  const screen = await render(<Combobox aria-label="도시" options={[]} defaultValue="seoul" />)
+  await screen.rerender(
+    <Combobox
+      aria-label="도시"
+      options={[{ value: "seoul", label: "서울" }]}
+      defaultValue="seoul"
+    />,
+  )
+  await expect.element(screen.getByRole("combobox")).toHaveValue("서울")
+})

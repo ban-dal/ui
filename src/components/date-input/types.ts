@@ -14,6 +14,8 @@ export interface DateInputProps extends Omit<
   min?: string
   /** 선택할 수 있는 가장 늦은 날짜입니다. 벗어난 값은 오류로 표시합니다. */
   max?: string
+  /** 휴무일처럼 고를 수 없는 날짜이면 true를 반환합니다. 입력한 값은 오류로 표시합니다. */
+  isDateUnavailable?: (date: string) => boolean
   /** 날짜의 표시 순서와 구분 기호를 정합니다. 기본값은 ko-KR입니다. */
   locale?: string
   /** 폼에 값을 제출할 때 쓰는 키입니다. */

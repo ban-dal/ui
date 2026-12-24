@@ -86,6 +86,7 @@ export function TimeInput({
       toValues={toValues}
       toValue={toValue}
       outOfRange={Boolean(value && ((min && value < min) || (max && value > max)))}
+      onFormReset={() => setValue(defaultValue ?? null)}
       onValueChange={(next) => {
         setValue(next || null)
         onValueChange?.(next || null)

@@ -1,11 +1,12 @@
 import { Autocomplete as Base } from "@base-ui/react/autocomplete"
 import { mergeClassName } from "../shared/class-name"
 import { part } from "../shared/part"
+import { resettable } from "../shared/resettable"
 import { splitPlacement } from "../shared/placement"
 import { autocompleteStyles as css } from "./styles"
 import type { AutocompleteContentProps } from "./types"
 
-export const Autocomplete = Base.Root
+export const Autocomplete = resettable(Base.Root, { empty: () => "", refProp: "inputRef" })
 export const AutocompleteInput = part(Base.Input, "autocomplete-input")
 export const AutocompleteTrigger = part(Base.Trigger, "autocomplete-trigger")
 export const AutocompleteClear = part(Base.Clear, "autocomplete-clear")

@@ -9,7 +9,9 @@ import {
 } from "react"
 import { cx, mergeClassName } from "./class-name"
 import field from "./field.module.css"
+import { handle } from "./handler"
 import { HiddenControl, labelIds } from "./hidden-control"
+import { setRefs } from "./set-refs"
 import css from "./segments.module.css"
 
 export interface Segment {
@@ -38,6 +40,7 @@ interface SegmentedInputProps extends Omit<
   /** 구간이 모두 찼을 때 저장할 값으로 바꾼다. 일부가 비었으면 빈 문자열을 반환한다. */
   toValue: (values: SegmentValues) => string
   onValueChange: (value: string) => void
+  onFormReset: () => void
   outOfRange?: boolean
   name?: string
   form?: string
@@ -55,6 +58,7 @@ export function SegmentedInput({
   toValues,
   toValue,
   onValueChange,
+  onFormReset,
   outOfRange,
   name,
   form,
@@ -98,6 +102,8 @@ export function SegmentedInput({
       set(segment, option.value)
       return move(1)
     }
+    // "1:30"처럼 구분 기호를 함께 입력하면 지금까지 입력한 숫자로 구간을 마친다.
+    if (typed.current && /[^\p{L}\d]/u.test(text)) return move(1)
     if (segment.options || !/^\d$/.test(text)) return
     let buffer = typed.current + text
     if (Number(buffer) > segment.max) buffer = text
@@ -143,7 +149,7 @@ export function SegmentedInput({
     actions[event.key]()
   }
 
-  const onPaste = (event: ClipboardEvent) => {
+  const onPaste = (event: ClipboardEvent<HTMLDivElement>) => {
     event.preventDefault()
     if (readOnly) return
     const next = toValues(event.clipboardData.getData("text").trim())
@@ -155,8 +161,13 @@ export function SegmentedInput({
       value={value}
       {...{ id, name, form, required, disabled: ownDisabled }}
       onFocus={() => inputs()[0]?.focus()}
+      onFormReset={() => {
+        onFormReset()
+        // 일부만 입력해 아직 값이 되지 않은 구간도 비운다.
+        setDraft({ value, values: toValues(value) })
+      }}
     >
-      {({ input, disabled, invalid, describedBy }) => (
+      {({ input, disabled, invalid, describedBy, onBlur }) => (
         <div
           role="group"
           data-slot={slot}
@@ -167,12 +178,12 @@ export function SegmentedInput({
           aria-describedby={describedBy}
           {...props}
           className={mergeClassName(cx(field.surface, field.states, field.frame), props.className)}
-          ref={(node) => {
-            root.current = node
-            if (typeof ref === "function") return ref(node)
-            if (ref) ref.current = node
+          ref={(node) => setRefs(node, root, ref)}
+          onPaste={(event) => handle(event, props.onPaste, onPaste)}
+          onBlur={(event) => {
+            props.onBlur?.(event)
+            if (!event.currentTarget.contains(event.relatedTarget)) onBlur(event)
           }}
-          onPaste={onPaste}
         >
           {input}
           {layout.map((item, index) => {

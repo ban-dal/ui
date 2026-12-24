@@ -10,6 +10,8 @@ import type {
   CalendarWeeksProps,
 } from "./types"
 import { mergeClassName } from "../shared/class-name"
+import { handle } from "../shared/handler"
+import { setRefs } from "../shared/set-refs"
 import { calendarStyles as css } from "./styles"
 
 function PageButton({ step, ...props }: ComponentPropsWithRef<"button"> & { step: 1 | -1 }) {
@@ -20,8 +22,8 @@ function PageButton({ step, ...props }: ComponentPropsWithRef<"button"> & { step
       type="button"
       aria-disabled={blocked || undefined}
       data-disabled={blocked ? "" : undefined}
-      onClick={() => !blocked && calendar.page(step)}
       {...props}
+      onClick={(event) => handle(event, props.onClick, () => !blocked && calendar.page(step))}
     />
   )
 }
@@ -79,8 +81,12 @@ export function CalendarYearSelect(props: ComponentPropsWithRef<"select">) {
       aria-label="연도"
       disabled={disabled}
       value={current.year}
-      onChange={(event) => show(toISO(Number(event.target.value), current.month, 1))}
       {...props}
+      onChange={(event) =>
+        handle(event, props.onChange, (event) =>
+          show(toISO(Number(event.target.value), current.month, 1)),
+        )
+      }
       className={mergeClassName(css.select, props.className)}
     >
       {Array.from({ length: last - first + 1 }, (_, index) => (
@@ -100,8 +106,12 @@ export function CalendarMonthSelect(props: ComponentPropsWithRef<"select">) {
       aria-label="월"
       disabled={disabled}
       value={current.month}
-      onChange={(event) => show(toISO(current.year, Number(event.target.value), 1))}
       {...props}
+      onChange={(event) =>
+        handle(event, props.onChange, (event) =>
+          show(toISO(current.year, Number(event.target.value), 1)),
+        )
+      }
       className={mergeClassName(css.select, props.className)}
     >
       {Array.from({ length: 12 }, (_, index) => {
@@ -121,7 +131,7 @@ export function CalendarMonthSelect(props: ComponentPropsWithRef<"select">) {
   )
 }
 
-export function CalendarGrid({ children, onKeyDown, ...props }: ComponentPropsWithRef<"table">) {
+export function CalendarGrid({ children, ...props }: ComponentPropsWithRef<"table">) {
   const calendar = useCalendarContext()
   return (
     <table
@@ -131,26 +141,27 @@ export function CalendarGrid({ children, onKeyDown, ...props }: ComponentPropsWi
       aria-multiselectable={calendar.range || undefined}
       aria-disabled={calendar.disabled || undefined}
       aria-readonly={calendar.readOnly || undefined}
-      onMouseLeave={() => calendar.setHovered(null)}
-      onKeyDown={(event) => {
-        onKeyDown?.(event)
-        if (event.defaultPrevented || calendar.disabled) return
-        if (event.key === "Escape" && calendar.pending) {
-          // 고르던 기간만 취소하고 달력은 열어 둔다.
-          event.preventDefault()
-          event.stopPropagation()
-          return calendar.cancel()
-        }
-        const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
-        const key =
-          rtl && event.key === "ArrowLeft"
-            ? "ArrowRight"
-            : rtl && event.key === "ArrowRight"
-              ? "ArrowLeft"
-              : event.key
-        if (calendar.move(key, event.shiftKey)) event.preventDefault()
-      }}
       {...props}
+      onMouseLeave={(event) => handle(event, props.onMouseLeave, () => calendar.setHovered(null))}
+      onKeyDown={(event) =>
+        handle(event, props.onKeyDown, (event) => {
+          if (calendar.disabled) return
+          if (event.key === "Escape" && calendar.pending) {
+            // 고르던 기간만 취소하고 달력은 열어 둔다.
+            event.preventDefault()
+            event.stopPropagation()
+            return calendar.cancel()
+          }
+          const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
+          const key =
+            rtl && event.key === "ArrowLeft"
+              ? "ArrowRight"
+              : rtl && event.key === "ArrowRight"
+                ? "ArrowLeft"
+                : event.key
+          if (calendar.move(key, event.shiftKey)) event.preventDefault()
+        })
+      }
       className={mergeClassName(css.grid, props.className)}
     >
       {children ?? (
@@ -209,7 +220,7 @@ export function CalendarWeeks({
   )
 }
 
-export function CalendarDay({ value: date, children, onClick, ref, ...props }: CalendarDayProps) {
+export function CalendarDay({ value: date, children, ref, ...props }: CalendarDayProps) {
   const calendar = useCalendarContext()
   const { start, end, focused, locale, month } = calendar
   const outside = date.slice(0, 7) !== month.slice(0, 7)
@@ -234,11 +245,6 @@ export function CalendarDay({ value: date, children, onClick, ref, ...props }: C
 
   return (
     <td
-      ref={(node) => {
-        cell.current = node
-        if (typeof ref === "function") return ref(node)
-        if (ref) ref.current = node
-      }}
       role="gridcell"
       data-slot="calendar-day"
       data-value={date}
@@ -260,18 +266,26 @@ export function CalendarDay({ value: date, children, onClick, ref, ...props }: C
       aria-selected={selected}
       aria-disabled={outside || disabled || unavailable || undefined}
       tabIndex={outside || calendar.disabled ? undefined : active ? 0 : -1}
-      onMouseEnter={() => calendar.pending && !outside && calendar.setHovered(date)}
-      onFocus={() => calendar.pending && calendar.setHovered(date)}
-      onClick={(event) => {
-        onClick?.(event)
-        if (!event.defaultPrevented) select()
-      }}
-      onKeyDown={(event) => {
-        if (event.key !== "Enter" && event.key !== " ") return
-        event.preventDefault()
-        select()
-      }}
       {...props}
+      ref={(node) => setRefs(node, cell, ref)}
+      onMouseEnter={(event) =>
+        handle(
+          event,
+          props.onMouseEnter,
+          () => calendar.pending && !outside && calendar.setHovered(date),
+        )
+      }
+      onFocus={(event) =>
+        handle(event, props.onFocus, () => calendar.pending && calendar.setHovered(date))
+      }
+      onClick={(event) => handle(event, props.onClick, select)}
+      onKeyDown={(event) =>
+        handle(event, props.onKeyDown, (event) => {
+          if (event.key !== "Enter" && event.key !== " ") return
+          event.preventDefault()
+          select()
+        })
+      }
       className={mergeClassName(css.day, props.className)}
     >
       {typeof children === "function"

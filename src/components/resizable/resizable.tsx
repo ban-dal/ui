@@ -12,6 +12,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react"
+import { handle } from "../shared/handler"
 import { useControlled } from "../shared/use-controlled"
 import { handleRange, initialSizes, resizeAt } from "./sizes"
 import { resizableClassName } from "./styles"
@@ -68,7 +69,11 @@ export function Resizable({
         className={resizableClassName(className)}
       >
         {nodes.map((node, index) => (
-          <IndexContext key={index} value={nodes.slice(0, index + 1).filter(isPanel).length - 1}>
+          <IndexContext
+            // 앞 패널을 없애도 남은 패널이 다시 마운트되지 않도록 자식의 key를 그대로 쓴다.
+            key={isValidElement(node) ? node.key : index}
+            value={nodes.slice(0, index + 1).filter(isPanel).length - 1}
+          >
             {node}
           </IndexContext>
         ))}
@@ -111,30 +116,41 @@ export function ResizableHandle(props: Omit<ComponentPropsWithRef<"div">, "ref">
   const size = sizes[index]
   const { min, max, total } = handleRange(sizes, panels, index)
   const before = panels[index]
+  const after = panels[index + 1]
 
   const point = (event: PointerEvent) => (horizontal ? event.clientX : event.clientY)
   const isRTL = (node: HTMLElement) => horizontal && getComputedStyle(node).direction === "rtl"
 
+  /** 앞 패널을 접는다. 앞 패널을 접을 수 없으면 뒤 패널을 접는다. */
   const toggle = () => {
-    if (size > 0) {
+    const collapsed = before.collapsible ? 0 : total
+    if (size !== collapsed) {
       previous.current = size
-      resize(index, 0)
-    } else resize(index, previous.current ?? before.defaultSize ?? min)
+      resize(index, collapsed)
+    } else {
+      const initial = before.collapsible ? before.defaultSize : total - (after.defaultSize ?? total)
+      resize(index, previous.current ?? (initial || (before.collapsible ? min : max)))
+    }
+  }
+  /** 최소 크기에서 더 줄이면 접고, 접힌 패널은 첫 입력에서 최소 크기로 펼친다. */
+  const step = (next: number) => {
+    if (size === 0 && next > 0) return Math.max(next, min)
+    if (size === total && next < total) return Math.min(next, max)
+    if (before.collapsible && next < min) return 0
+    if (after.collapsible && next > max) return total
+    return next
   }
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const step = (event.shiftKey ? 10 : 2) * (isRTL(event.currentTarget) ? -1 : 1)
+    const by = (event.shiftKey ? 10 : 2) * (isRTL(event.currentTarget) ? -1 : 1)
     const next = {
-      [horizontal ? "ArrowLeft" : "ArrowUp"]: size - step,
-      [horizontal ? "ArrowRight" : "ArrowDown"]: size + step,
+      [horizontal ? "ArrowLeft" : "ArrowUp"]: size - by,
+      [horizontal ? "ArrowRight" : "ArrowDown"]: size + by,
       Home: min,
       End: max,
     }[event.key]
-    if (event.key === "Enter" && before.collapsible) toggle()
-    else if (next !== undefined) {
-      // 접힌 패널은 첫 입력에서 최소 크기로 펼친다.
-      if (before.collapsible && next < min) resize(index, 0)
-      else resize(index, size === 0 && next > 0 ? Math.max(next, min) : next)
-    } else return
+    if (event.key === "Enter" && (before.collapsible || after.collapsible)) toggle()
+    else if (next !== undefined) resize(index, step(next))
+    else return
     event.preventDefault()
   }
 
@@ -150,31 +166,40 @@ export function ResizableHandle(props: Omit<ComponentPropsWithRef<"div">, "ref">
       aria-controls={id + "-panel-" + index}
       aria-valuenow={Math.round(size)}
       aria-valuemin={before.collapsible ? 0 : Math.round(min)}
-      aria-valuemax={Math.round(panels[index + 1]?.collapsible ? total : max)}
+      aria-valuemax={Math.round(after.collapsible ? total : max)}
       {...props}
-      onKeyDown={(event) => {
-        props.onKeyDown?.(event)
-        if (!event.defaultPrevented) onKeyDown(event)
-      }}
-      onDoubleClick={() => before.defaultSize !== undefined && resize(index, before.defaultSize)}
-      onPointerDown={(event) => {
-        if (event.button !== 0) return
-        const node = event.currentTarget
-        const group = node.parentElement!.getBoundingClientRect()
-        node.setPointerCapture(event.pointerId)
-        start.current = {
-          point: point(event),
-          size,
-          scale: ((isRTL(node) ? -1 : 1) * 100) / (horizontal ? group.width : group.height),
-        }
-        setDragging(true)
-      }}
-      onPointerMove={(event) => {
-        if (!dragging) return
-        const { point: from, size: initial, scale } = start.current
-        resize(index, initial + (point(event) - from) * scale)
-      }}
-      onLostPointerCapture={() => setDragging(false)}
+      onKeyDown={(event) => handle(event, props.onKeyDown, onKeyDown)}
+      onDoubleClick={(event) =>
+        handle(
+          event,
+          props.onDoubleClick,
+          () => before.defaultSize !== undefined && resize(index, before.defaultSize),
+        )
+      }
+      onPointerDown={(event) =>
+        handle(event, props.onPointerDown, (event) => {
+          if (event.button !== 0) return
+          const node = event.currentTarget
+          const group = node.parentElement!.getBoundingClientRect()
+          node.setPointerCapture(event.pointerId)
+          start.current = {
+            point: point(event),
+            size,
+            scale: ((isRTL(node) ? -1 : 1) * 100) / (horizontal ? group.width : group.height),
+          }
+          setDragging(true)
+        })
+      }
+      onPointerMove={(event) =>
+        handle(event, props.onPointerMove, (event) => {
+          if (!dragging) return
+          const { point: from, size: initial, scale } = start.current
+          resize(index, initial + (point(event) - from) * scale)
+        })
+      }
+      onLostPointerCapture={(event) =>
+        handle(event, props.onLostPointerCapture, () => setDragging(false))
+      }
     />
   )
 }

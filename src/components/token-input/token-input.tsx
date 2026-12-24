@@ -2,7 +2,9 @@ import { Input } from "@base-ui/react/input"
 import { X } from "lucide-react"
 import { useRef, useState, type KeyboardEvent } from "react"
 import { announce } from "../shared/announce"
+import { handle } from "../shared/handler"
 import { useControlled } from "../shared/use-controlled"
+import { useFormReset } from "../shared/use-form-reset"
 import { tokenInputClassName, tokenInputEditorClassName } from "./styles"
 import { addTokens } from "./tokens"
 import type { TokenInputProps } from "./types"
@@ -16,6 +18,7 @@ export function TokenInput({
   getRemoveLabel = (token) => token + " 삭제",
   name,
   form,
+  required,
   disabled,
   readOnly,
   placeholder,
@@ -28,6 +31,15 @@ export function TokenInput({
   const root = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const locked = disabled || readOnly
+
+  useFormReset(
+    () => input.current?.form,
+    () => {
+      setTokens(defaultValue)
+      setText("")
+      setInvalid(false)
+    },
+  )
 
   const change = (next: string[]) => {
     setTokens(next)
@@ -117,6 +129,9 @@ export function TokenInput({
         data-slot="token-input-editor"
         className={tokenInputEditorClassName}
         aria-invalid={invalid || props["aria-invalid"] || undefined}
+        form={form}
+        // 입력창은 항목을 추가할 때마다 비워지므로 항목이 없을 때만 필수로 검사한다.
+        required={required && !tokens.length}
         disabled={disabled}
         readOnly={readOnly}
         placeholder={tokens.length ? undefined : placeholder}
@@ -125,16 +140,15 @@ export function TokenInput({
           setText(next)
           setInvalid(false)
         }}
-        onKeyDown={(event) => {
-          props.onKeyDown?.(event)
-          if (!event.defaultPrevented) onKeyDown(event)
-        }}
-        onPaste={(event) => {
-          const pasted = event.clipboardData.getData("text")
-          if (locked || !/[,\n\t]/.test(pasted)) return
-          event.preventDefault()
-          add(text + pasted)
-        }}
+        onKeyDown={(event) => handle(event, props.onKeyDown, onKeyDown)}
+        onPaste={(event) =>
+          handle(event, props.onPaste, (event) => {
+            const pasted = event.clipboardData.getData("text")
+            if (locked || !/[,\n\t]/.test(pasted)) return
+            event.preventDefault()
+            add(text + pasted)
+          })
+        }
         onBlur={(event) => {
           props.onBlur?.(event)
           // 입력만 하고 Enter를 누르지 않은 글자도 잃지 않도록 추가한다.

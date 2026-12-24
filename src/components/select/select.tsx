@@ -1,9 +1,11 @@
 import { Select as Base } from "@base-ui/react/select"
-import { createContext, use, useMemo, type ComponentPropsWithRef } from "react"
+import { createContext, use, useMemo, useRef, type ComponentPropsWithRef } from "react"
 import { mergeClassName } from "../shared/class-name"
+import { setRefs } from "../shared/set-refs"
 import { part } from "../shared/part"
 import { splitPlacement } from "../shared/placement"
 import { useControlled } from "../shared/use-controlled"
+import { useFormReset } from "../shared/use-form-reset"
 import { collectLabels } from "./labels"
 import { selectStyles as css } from "./styles"
 import type { SelectClearProps, SelectContentProps, SelectProps } from "./types"
@@ -45,9 +47,12 @@ export function Select<Value, Multiple extends boolean | undefined = false>({
   ...props
 }: SelectProps<Value, Multiple>) {
   type Selected = NonNullable<typeof value> | null
-  const [selected, setSelected] = useControlled<Selected>(
-    value as Selected | undefined,
-    (defaultValue ?? (props.multiple ? [] : null)) as Selected,
+  const initial = (defaultValue ?? (props.multiple ? [] : null)) as Selected
+  const [selected, setSelected] = useControlled<Selected>(value as Selected | undefined, initial)
+  const input = useRef<HTMLInputElement>(null)
+  useFormReset(
+    () => input.current?.form,
+    () => setSelected(initial),
   )
   const labels = useMemo(
     () => items ?? collectLabels(children, SelectItem, SelectItemIndicator, SelectItemText),
@@ -60,6 +65,7 @@ export function Select<Value, Multiple extends boolean | undefined = false>({
   return (
     <Base.Root
       {...props}
+      inputRef={(node) => setRefs(node, input, props.inputRef)}
       items={labels}
       value={selected as typeof value}
       defaultValue={defaultValue}

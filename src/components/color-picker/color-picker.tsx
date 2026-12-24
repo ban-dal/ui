@@ -14,6 +14,8 @@ import {
   type PointerEvent,
 } from "react"
 import { mergeClassName } from "../shared/class-name"
+import { handle } from "../shared/handler"
+import { useFormReset } from "../shared/use-form-reset"
 import { parseHex, toHex, type HSVA } from "./color"
 import { colorPickerClassName, colorPickerInputClassName } from "./styles"
 import type { ColorPickerProps, ColorPickerSliderProps, ColorPickerSwatchItemProps } from "./types"
@@ -50,6 +52,11 @@ export function ColorPicker({
   const outside = value === undefined ? null : parseHex(value)
   const color = outside && toHex(outside) !== toHex(own) ? outside : own
   const hex = toHex(color)
+  const input = useRef<HTMLInputElement>(null)
+  useFormReset(
+    () => input.current?.form,
+    () => setOwn(parseHex(defaultValue) ?? black),
+  )
 
   const set = (change: Partial<HSVA>) => {
     if (disabled) return
@@ -76,7 +83,7 @@ export function ColorPicker({
         }
       >
         {children}
-        {name && <input type="hidden" name={name} value={hex} disabled={disabled} />}
+        <input ref={input} type="hidden" name={name} value={hex} disabled={disabled} />
       </div>
     </ColorPickerContext>
   )
@@ -115,17 +122,21 @@ export function ColorPickerArea(props: ComponentPropsWithRef<"div">) {
     <div
       data-slot="color-picker-area"
       {...props}
-      onPointerDown={(event) => {
-        if (disabled || event.button !== 0) return
-        // 기본 동작을 막아야 드래그 중에 글자가 선택되지 않고 포커스도 손잡이에 남는다.
-        event.preventDefault()
-        event.currentTarget.setPointerCapture(event.pointerId)
-        saturation.current?.focus({ preventScroll: true })
-        pick(event)
-      }}
-      onPointerMove={(event) => {
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) pick(event)
-      }}
+      onPointerDown={(event) =>
+        handle(event, props.onPointerDown, (event) => {
+          if (disabled || event.button !== 0) return
+          // 기본 동작을 막아야 드래그 중에 글자가 선택되지 않고 포커스도 손잡이에 남는다.
+          event.preventDefault()
+          event.currentTarget.setPointerCapture(event.pointerId)
+          saturation.current?.focus({ preventScroll: true })
+          pick(event)
+        })
+      }
+      onPointerMove={(event) =>
+        handle(event, props.onPointerMove, (event) => {
+          if (event.currentTarget.hasPointerCapture(event.pointerId)) pick(event)
+        })
+      }
     >
       <span
         data-slot="color-picker-area-thumb"
@@ -186,6 +197,11 @@ export function ColorPickerInput(
 ) {
   const { hex, disabled, set } = useColorPicker()
   const [draft, setDraft] = useState<string | null>(null)
+  const commit = () => {
+    const color = draft === null ? null : parseHex(draft)
+    if (color) set(color)
+    setDraft(null)
+  }
   return (
     <BaseInput
       data-slot="color-picker-input"
@@ -202,12 +218,13 @@ export function ColorPickerInput(
         const color = text.replace("#", "").length >= 6 ? parseHex(text) : null
         if (color) set(color)
       }}
-      onBlur={(event) => {
-        props.onBlur?.(event)
-        const color = draft === null ? null : parseHex(draft)
-        if (color) set(color)
-        setDraft(null)
-      }}
+      // Enter는 포커스를 옮기지 않고 폼을 제출하므로 그 전에 입력한 색을 확정한다.
+      onKeyDown={(event) =>
+        handle(event, props.onKeyDown, (event) => {
+          if (event.key === "Enter") commit()
+        })
+      }
+      onBlur={(event) => handle(event, props.onBlur, commit)}
     />
   )
 }
@@ -236,10 +253,7 @@ export function ColorPickerSwatchItem({ value, style, ...props }: ColorPickerSwa
       disabled={disabled}
       {...props}
       style={{ "--color-picker-color": value, ...style } as CSSProperties}
-      onClick={(event) => {
-        props.onClick?.(event)
-        if (!event.defaultPrevented && color) set(color)
-      }}
+      onClick={(event) => handle(event, props.onClick, () => color && set(color))}
     />
   )
 }
@@ -271,8 +285,8 @@ export function ColorPickerEyeDropper({ children, ...props }: ComponentPropsWith
       data-slot="color-picker-eye-dropper"
       aria-label="화면에서 색 고르기"
       disabled={disabled}
-      onClick={() => void pick()}
       {...props}
+      onClick={(event) => handle(event, props.onClick, () => void pick())}
     >
       {children ?? <Pipette aria-hidden />}
     </button>

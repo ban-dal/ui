@@ -9,6 +9,7 @@ import {
 } from "../autocomplete"
 import { MatchedLabel } from "../combobox/parts"
 import { ClearIcon } from "../input/clear-icon"
+import { useFormReset } from "../shared/use-form-reset"
 import { revealCompletion, useEmailSuggestions } from "./behavior"
 import {
   emailInputControlClassName,
@@ -42,7 +43,8 @@ export function EmailInput(props: EmailInputProps) {
   // The list lines up with the whole bordered control, not just the text input inside it.
   const [control, setControl] = useState<HTMLDivElement | null>(null)
   const [keyboard, setKeyboard] = useState(false)
-  const { text, setText, suggestions, open, requestOpen } = useEmailSuggestions(props)
+  const { text, setText, reset, suggestions, open, requestOpen } = useEmailSuggestions(props)
+  useFormReset(() => inputRef.current?.form, reset)
 
   return (
     <Autocomplete

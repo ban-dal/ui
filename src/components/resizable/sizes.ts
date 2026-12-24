@@ -30,8 +30,8 @@ export function resizeAt(sizes: number[], panels: PanelLimits[], handle: number,
   const { total, min, max } = handleRange(sizes, panels, handle)
   const [before, after] = [panels[handle], panels[handle + 1]]
   let next = Math.min(max, Math.max(min, size))
-  if (before.collapsible && size < (before.minSize ?? 0) / 2) next = 0
-  else if (after.collapsible && total - size < (after.minSize ?? 0) / 2) next = total
+  if (before.collapsible && size <= (before.minSize ?? 0) / 2) next = 0
+  else if (after.collapsible && total - size <= (after.minSize ?? 0) / 2) next = total
   if (next === sizes[handle]) return sizes
   return sizes.with(handle, next).with(handle + 1, total - next)
 }

@@ -50,3 +50,46 @@ it("비활성 항목은 방향키로 건너뛰고 눌러도 선택하지 않는�
   await userEvent.keyboard("{ArrowDown}")
   await expect.element(screen.getByRole("treeitem", { name: "공지" })).toHaveFocus()
 })
+
+// 필수 6/10 (빈도 2 + 치명도 4): 실패하면 막아 둔 항목이 선택된 채 저장된다.
+it("비활성 항목은 포커스가 있어도 Enter로 선택하지 않는다", async () => {
+  const changes: string[][] = []
+  const screen = await render(
+    <Tree
+      aria-label="파일"
+      items={[{ id: "locked", label: "잠긴 파일", disabled: true }]}
+      onValueChange={(value) => changes.push(value)}
+    />,
+  )
+  screen.getByRole("treeitem").element().focus()
+  await userEvent.keyboard("{Enter} ")
+  expect(changes).toEqual([])
+})
+
+// 필수 5/10 (빈도 2 + 치명도 3): 실패하면 항목 안의 버튼을 키보드로 누를 수 없고 이름도 입력할 수 없다.
+it("항목 안의 버튼과 입력창에서 누른 키는 항목을 선택하지 않고 그대로 전달한다", async () => {
+  const changes: string[][] = []
+  let pressed = 0
+  const screen = await render(
+    <Tree
+      aria-label="파일"
+      items={[{ id: "a", label: "ab c 문서" }]}
+      onValueChange={(value) => changes.push(value)}
+    >
+      {() => (
+        <>
+          <input aria-label="이름" />
+          <button onClick={() => pressed++}>더 보기</button>
+        </>
+      )}
+    </Tree>,
+  )
+  const input = screen.getByRole("textbox", { name: "이름" })
+  await input.click()
+  await userEvent.keyboard("ab c")
+  await expect.element(input).toHaveValue("ab c")
+  screen.getByRole("button", { name: "더 보기" }).element().focus()
+  await userEvent.keyboard("{Enter}")
+  expect(pressed).toBe(1)
+  expect(changes).toEqual([])
+})

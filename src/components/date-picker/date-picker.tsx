@@ -3,6 +3,7 @@ import { CalendarDays } from "lucide-react"
 import {
   createContext,
   use,
+  useRef,
   useState,
   type ComponentProps,
   type ComponentPropsWithRef,
@@ -17,8 +18,10 @@ import {
 import type { CalendarMode, CalendarRange } from "../calendar/types"
 import { DateInput } from "../date-input"
 import { formatDate } from "../shared/date"
+import { setRefs } from "../shared/set-refs"
 import { splitPlacement } from "../shared/placement"
 import { useControlled } from "../shared/use-controlled"
+import { useFormReset } from "../shared/use-form-reset"
 import type { DatePickerContentProps, DatePickerInputProps, DatePickerProps } from "./types"
 import { mergeClassName } from "../shared/class-name"
 import { datePickerStyles as css } from "./styles"
@@ -26,9 +29,9 @@ import { datePickerStyles as css } from "./styles"
 interface Picker {
   name?: string
   required?: boolean
-  /** 한쪽만 입력한 기간. 둘 다 채워지면 값이 된다. */
-  partial: [string | null, string | null]
-  setPartial: (value: [string | null, string | null]) => void
+  /** 한쪽만 입력했거나 종료일이 시작일보다 빠른 기간. 순서대로 채워지면 값이 된다. */
+  partial: [string | null, string | null] | null
+  setPartial: (value: Picker["partial"]) => void
 }
 const PickerContext = createContext<Picker | null>(null)
 
@@ -58,10 +61,12 @@ export function DatePicker<Mode extends CalendarMode = "single">({
   defaultOpen = false,
   onOpenChange,
   children,
+  ref,
   ...props
 }: DatePickerProps<Mode>) {
   const [open, setOpen] = useControlled(controlledOpen, defaultOpen)
-  const [partial, setPartial] = useState<Picker["partial"]>([null, null])
+  const [partial, setPartial] = useState<Picker["partial"]>(null)
+  const root = useRef<HTMLDivElement>(null)
   const calendar = useCalendar({
     mode,
     value,
@@ -77,6 +82,14 @@ export function DatePicker<Mode extends CalendarMode = "single">({
     disabled,
     readOnly,
   }) as CalendarState
+  if (partial && calendar.value) setPartial(null)
+  useFormReset(
+    () => root.current?.closest("form"),
+    () => {
+      calendar.reset()
+      setPartial(null)
+    },
+  )
   const change = (next: boolean) => {
     setOpen(next)
     onOpenChange?.(next)
@@ -93,6 +106,7 @@ export function DatePicker<Mode extends CalendarMode = "single">({
             data-slot="date-picker"
             data-mode={mode ?? "single"}
             {...props}
+            ref={(node) => setRefs(node, root, ref)}
             className={mergeClassName(css.root, props.className)}
           >
             {children}
@@ -106,7 +120,8 @@ export function DatePicker<Mode extends CalendarMode = "single">({
 export function DatePickerInput({ end, ...props }: DatePickerInputProps) {
   const calendar = useCalendarContext()
   const { name, required, partial, setPartial } = usePicker()
-  const range = Array.isArray(calendar.value) ? calendar.value : partial
+  const range = Array.isArray(calendar.value) ? calendar.value : (partial ?? [null, null])
+  const isReversed = ([start, end]: typeof range) => Boolean(start && end && start > end)
   const side = end ? 1 : 0
 
   return (
@@ -118,15 +133,20 @@ export function DatePickerInput({ end, ...props }: DatePickerInputProps) {
       required={required}
       min={calendar.min}
       max={calendar.max}
+      isDateUnavailable={(date) =>
+        calendar.isUnavailable(date) || (calendar.range && isReversed(range))
+      }
       locale={calendar.locale}
       disabled={calendar.disabled}
       readOnly={calendar.readOnly}
       value={calendar.range ? range[side] : (calendar.value as string | null)}
       onValueChange={(next) => {
         if (!calendar.range) return calendar.change(next)
-        const pair: Picker["partial"] = side ? [range[0], next] : [next, range[1]]
-        setPartial(pair)
-        if (pair[0] && pair[1]) calendar.change([...pair].sort() as CalendarRange)
+        const pair: typeof range = side ? [range[0], next] : [next, range[1]]
+        // 입력하는 도중의 날짜가 앞설 수 있으므로 순서를 바꾸지 않고 오류로만 표시한다.
+        const complete = pair[0] && pair[1] && !isReversed(pair)
+        setPartial(complete ? null : pair)
+        if (complete) calendar.change(pair as CalendarRange)
         else if (calendar.value) calendar.change(null)
       }}
     />

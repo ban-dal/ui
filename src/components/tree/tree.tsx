@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react"
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react"
+import { handle } from "../shared/handler"
 import { useControlled } from "../shared/use-controlled"
 import { findByText, visibleRows } from "./navigation"
 import { treeClassName } from "./styles"
@@ -42,6 +43,7 @@ export function Tree({
     onExpandedChange?.(next)
   }
   const select = (item: TreeItem) => {
+    if (item.disabled) return
     const next = !multiple
       ? [item.id]
       : selected.includes(item.id)
@@ -52,9 +54,10 @@ export function Tree({
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
-    props.onKeyDown?.(event)
-    if (event.defaultPrevented || !active || event.metaKey || event.ctrlKey || event.altKey) return
+    if (!active || event.metaKey || event.ctrlKey || event.altKey) return
     const { item, parent } = active
+    // 항목 안에 넣은 버튼과 입력창의 키는 그대로 둔다.
+    if (event.target !== nodes.current.get(item.id)) return
     const enabled = rows.filter((row) => !row.item.disabled)
     const at = enabled.indexOf(active)
     const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
@@ -97,7 +100,8 @@ export function Tree({
       const isSelected = selected.includes(item.id)
       const press = (event: MouseEvent) => {
         event.stopPropagation()
-        if (item.disabled) return
+        if (item.disabled || (event.target as Element).closest("button, input, select, textarea"))
+          return
         select(item)
         toggle(item)
       }
@@ -157,7 +161,7 @@ export function Tree({
       aria-multiselectable={multiple || undefined}
       {...props}
       className={treeClassName(className)}
-      onKeyDown={onKeyDown}
+      onKeyDown={(event) => handle(event, props.onKeyDown, onKeyDown)}
     >
       {renderRows(items, 1)}
     </ul>

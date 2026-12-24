@@ -117,10 +117,11 @@ function PageControl({
     "aria-current": props["aria-current"],
     onClick: press,
   }
-  if (getHref && !disabled) {
-    return <a {...(props as ComponentPropsWithRef<"a">)} {...shared} href={getHref(target)} />
+  // 끝에 도달해도 포커스를 잃지 않도록 disabled 대신 aria-disabled를 쓰고, 링크는 href만 뺀다.
+  if (getHref) {
+    const link = disabled ? { role: "link", tabIndex: 0 } : { href: getHref(target) }
+    return <a {...(props as ComponentPropsWithRef<"a">)} {...shared} {...link} />
   }
-  // 끝에 도달해도 포커스를 잃지 않도록 disabled 대신 aria-disabled를 쓴다.
   return <button type="button" {...props} {...shared} />
 }
 

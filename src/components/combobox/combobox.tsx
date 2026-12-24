@@ -2,6 +2,7 @@ import { Combobox as Base } from "@base-ui/react/combobox"
 import { useMemo, useRef, useState, type FormEvent } from "react"
 import { ClearIcon } from "../input/clear-icon"
 import popup from "../shared/popup.module.css"
+import { useFormReset } from "../shared/use-form-reset"
 import { animateCommittedText, useComboboxSearch } from "./behavior"
 import { CheckIcon, ChevronIcon, MatchedLabel } from "./parts"
 import {
@@ -47,9 +48,16 @@ export function Combobox({
   )
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue ?? null)
   const selected = value !== undefined ? value : uncontrolledValue
-  const { text, setText, query, visibleOptions } = useComboboxSearch(
-    options,
-    selected == null ? undefined : labels.get(selected),
+  const labelOf = (item: string | null) => (item == null ? "" : labels.get(item))
+  const { text, setText, query, visibleOptions } = useComboboxSearch(options, labelOf(selected))
+  const hiddenRef = useRef<HTMLInputElement>(null)
+  useFormReset(
+    () => hiddenRef.current?.form,
+    () => {
+      const initial = defaultValue ?? null
+      setUncontrolledValue(initial)
+      setText(labelOf(value !== undefined ? value : initial) ?? "")
+    },
   )
 
   const values = useMemo(() => options.map((option) => option.value), [options])
@@ -57,6 +65,7 @@ export function Combobox({
   return (
     <Base.Root
       {...props}
+      inputRef={hiddenRef}
       items={values}
       filteredItems={visibleOptions.map((option) => option.value)}
       value={selected}

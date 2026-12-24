@@ -1,9 +1,11 @@
 import { Radio } from "@base-ui/react/radio"
 import { RadioGroup } from "@base-ui/react/radio-group"
 import { Star } from "lucide-react"
-import { createContext, use, useState, type ComponentProps } from "react"
+import { createContext, use, useRef, useState, type ComponentProps } from "react"
 import { mergeClassName } from "../shared/class-name"
+import { handle } from "../shared/handler"
 import { useControlled } from "../shared/use-controlled"
+import { useFormReset } from "../shared/use-form-reset"
 import { ratingStyles as css } from "./styles"
 import type { RatingProps } from "./types"
 
@@ -20,6 +22,11 @@ export function Rating({
 }: RatingProps) {
   const [value, setValue] = useControlled(controlled, defaultValue ?? null)
   const [hovered, setHovered] = useState<number | null>(null)
+  const input = useRef<HTMLInputElement>(null)
+  useFormReset(
+    () => input.current?.form,
+    () => setValue(defaultValue ?? null),
+  )
   const shown = hovered ?? value ?? 0
   const locked = props.disabled || props.readOnly
   return (
@@ -33,7 +40,8 @@ export function Rating({
         setValue(next)
         onValueChange?.(next)
       }}
-      onPointerLeave={() => setHovered(null)}
+      inputRef={input}
+      onPointerLeave={(event) => handle(event, props.onPointerLeave, () => setHovered(null))}
     >
       {Array.from({ length: max }, (_, index) => index + 1).map((item) => (
         <ItemContext

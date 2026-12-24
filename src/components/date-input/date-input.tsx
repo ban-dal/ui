@@ -25,6 +25,7 @@ export function DateInput({
   onValueChange,
   min,
   max,
+  isDateUnavailable,
   locale = "ko-KR",
   ...props
 }: DateInputProps) {
@@ -52,7 +53,10 @@ export function DateInput({
       value={value ?? ""}
       toValues={(text) => (isISODate(text) ? parts(text) : empty)}
       toValue={toValue}
-      outOfRange={Boolean(value && ((min && value < min) || (max && value > max)))}
+      outOfRange={Boolean(
+        value && ((min && value < min) || (max && value > max) || isDateUnavailable?.(value)),
+      )}
+      onFormReset={() => setValue(defaultValue ?? null)}
       onValueChange={(next) => {
         setValue(next || null)
         onValueChange?.(next || null)

@@ -29,6 +29,7 @@ export interface DatePickerInputProps extends Omit<
   | "onValueChange"
   | "min"
   | "max"
+  | "isDateUnavailable"
   | "locale"
   | "name"
   | "required"

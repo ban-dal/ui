@@ -30,12 +30,20 @@ export function animateCommittedText(input: HTMLInputElement | null) {
  * so "ㄱㅇ" narrows the list before its last letter is finished. Base UI's own filter waits for each
  * syllable to commit. While the input just shows the chosen label, every option stays and nothing is
  * marked, so reopening the list shows the full list.
+ *
+ * `selectedLabel` is "" when nothing is chosen and undefined while the chosen option isn't loaded yet.
  */
 export function useComboboxSearch<T extends { label: string }>(
   options: readonly T[],
   selectedLabel: string | undefined,
 ) {
   const [text, setText] = useState(selectedLabel ?? "")
+  // 앱에서 값을 바꾸거나 옵션을 나중에 불러오면 입력창도 새로 선택된 이름으로 바꾼다.
+  const [shownLabel, setShownLabel] = useState(selectedLabel)
+  if (shownLabel !== selectedLabel) {
+    setShownLabel(selectedLabel)
+    if (selectedLabel !== undefined) setText(selectedLabel)
+  }
   const query = text === selectedLabel ? "" : text
   const visibleOptions = useMemo(
     () => options.filter((option) => labelMatches(option.label, query)),

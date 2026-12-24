@@ -24,6 +24,9 @@
       min-height: 0;
       overflow: auto;
       &[data-collapsed] {
+        /* 사용자가 준 여백과 테두리가 남으면 끝까지 접히지 않는다. */
+        padding: 0 !important;
+        border-width: 0 !important;
         overflow: hidden;
       }
     }

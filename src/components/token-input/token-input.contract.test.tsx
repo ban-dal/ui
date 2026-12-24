@@ -64,3 +64,16 @@ it("검증에 실패한 값은 추가하지 않고 입력창에 남긴다", asyn
   await expect.element(input).toHaveValue("wrong")
   await expect.element(input).toHaveAttribute("aria-invalid", "true")
 })
+
+// 필수 6/10 (빈도 3 + 치명도 3): 실패하면 항목을 넣어도 폼을 제출할 수 없다.
+it("required는 항목이 있으면 통과하고 하나도 없으면 막는다", async () => {
+  const screen = await render(
+    <form>
+      <TokenInput aria-label="태그" required defaultValue={["a"]} />
+    </form>,
+  )
+  const form = screen.container.querySelector("form")!
+  expect(form.checkValidity()).toBe(true)
+  await screen.getByRole("button", { name: "a 삭제" }).click()
+  await expect.poll(() => form.checkValidity()).toBe(false)
+})

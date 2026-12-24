@@ -35,3 +35,23 @@ it("색 영역의 방향키는 채도와 명도를 바꾼 색을 폼 값에 반�
   await userEvent.keyboard("{Shift>}{ArrowDown}{/Shift}")
   await expect.element(screen.getByRole("slider", { name: "명도" })).toHaveValue("90")
 })
+
+// 필수 7/10 (빈도 3 + 치명도 4): 실패하면 입력한 색이 아니라 이전 색이 저장된다.
+it("#f00을 입력하고 Enter를 누르면 #ff0000을 제출한다", async () => {
+  let submitted: FormDataEntryValue | null = null
+  const screen = await render(
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        submitted = new FormData(event.currentTarget).get("color")
+      }}
+    >
+      <ColorPicker name="color" defaultValue="#112233">
+        <ColorPickerInput />
+      </ColorPicker>
+    </form>,
+  )
+  await screen.getByRole("textbox").fill("#f00")
+  await userEvent.keyboard("{Enter}")
+  await expect.poll(() => submitted).toBe("#ff0000")
+})

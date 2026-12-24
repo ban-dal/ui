@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 import {
   Children,
   createContext,
+  isValidElement,
   use,
   useEffect,
   useLayoutEffect,
@@ -132,7 +133,11 @@ export function CarouselContent({ children, ...props }: ComponentPropsWithRef<"d
   return (
     <div data-slot="carousel-content" {...props}>
       {slides.map((slide, index) => (
-        <SlideContext key={index} value={{ index, count }}>
+        <SlideContext
+          // 앞 슬라이드를 없애도 남은 슬라이드가 다시 마운트되지 않도록 자식의 key를 그대로 쓴다.
+          key={isValidElement(slide) ? slide.key : index}
+          value={{ index, count }}
+        >
           {slide}
         </SlideContext>
       ))}

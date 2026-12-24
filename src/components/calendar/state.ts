@@ -4,6 +4,7 @@ import {
   addMonths,
   firstDayOfWeek,
   formatDate,
+  isISODate,
   monthWeeks,
   parts,
   startOfMonth,
@@ -30,12 +31,14 @@ export function useCalendar<Mode extends CalendarMode>({
   disabled = false,
   readOnly = false,
 }: CalendarOptions<Mode>) {
-  const [value, setOwn] = useControlled<Value>(controlled, defaultValue ?? null)
+  const [current, setOwn] = useControlled<Value>(controlled, defaultValue ?? null)
+  // 폼의 빈 문자열처럼 날짜가 아닌 값은 선택하지 않은 것으로 다룬다.
+  const value = [current].flat().every(isISODate) ? current : null
   const range = mode === "range"
   const first = Array.isArray(value) ? value[0] : value
   // 화살표로 옮긴 위치. 그 달을 표시하고 Tab으로 들어올 날짜로도 쓴다.
   const [focused, setFocused] = useState(() => {
-    const date = defaultMonth ?? first ?? today()
+    const date = [defaultMonth, first].find(isISODate) ?? today()
     return min && date < min ? min : max && date > max ? max : date
   })
   /** 기간의 시작일만 고른 상태 */
@@ -55,8 +58,17 @@ export function useCalendar<Mode extends CalendarMode>({
   const show = (date: string) =>
     setFocused(min && date < min ? min : max && date > max ? max : date)
 
+  // 앱에서 값을 바꾸면 그 달을 표시한다. 달력에서 직접 고른 값은 이미 보고 있으므로 옮기지 않는다.
+  const key = String(value)
+  const [known, setKnown] = useState({ key, picked: key })
+  if (known.key !== key) {
+    setKnown({ key, picked: key })
+    if (first && known.picked !== key) show(first)
+  }
+
   const change = (next: Value) => {
     setOwn(next)
+    setKnown({ key, picked: String(next) })
     onValueChange?.(next as CalendarValue<Mode>)
   }
   /** 값이 정해졌으면 true, 종료일을 더 골라야 하면 false를 반환한다. */
@@ -97,6 +109,10 @@ export function useCalendar<Mode extends CalendarMode>({
     select,
     setHovered,
     cancel: () => setPending(null),
+    reset: () => {
+      setOwn(defaultValue ?? null)
+      setPending(null)
+    },
     canPage: (step: number) => {
       const target = addMonths(month, step)
       return step < 0 ? !min || target.slice(0, 7) >= min.slice(0, 7) : !max || target <= max

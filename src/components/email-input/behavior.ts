@@ -102,8 +102,10 @@ export function useEmailSuggestions({
     onValueChange?.(next)
   }
 
+  const reset = () => setUncontrolledText(defaultValue ?? "")
+
   const suggestions = useMemo(() => suggestEmails(text, domains), [text, domains])
   const [requested, setRequested] = useState(false)
   const open = requested && suggestions.length > 0
-  return { text, setText, suggestions, open, requestOpen: setRequested }
+  return { text, setText, reset, suggestions, open, requestOpen: setRequested }
 }

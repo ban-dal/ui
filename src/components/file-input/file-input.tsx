@@ -9,7 +9,9 @@ import {
   type RefObject,
 } from "react"
 import { announce } from "../shared/announce"
+import { handle } from "../shared/handler"
 import { useControlled } from "../shared/use-controlled"
+import { useFormReset } from "../shared/use-form-reset"
 import { addFiles, formatFileSize } from "./files"
 import { fileInputClassName } from "./styles"
 import type { FileInputListProps, FileInputProps } from "./types"
@@ -28,6 +30,14 @@ function useFileInput() {
   const context = use(FileInputContext)
   if (!context) throw new Error("FileInput 부품은 FileInput 안에서 사용해야 합니다.")
   return context
+}
+
+/** 화면의 목록과 같은 파일이 제출되도록 네이티브 입력의 파일을 바꾼다. */
+function submitFiles(input: HTMLInputElement | null, files: File[]) {
+  if (!input) return
+  const transfer = new DataTransfer()
+  for (const file of files) transfer.items.add(file)
+  input.files = transfer.files
 }
 
 export function FileInput({
@@ -49,27 +59,23 @@ export function FileInput({
   const [files, setFiles] = useControlled<File[]>(value, [])
   const input = useRef<HTMLInputElement>(null)
 
-  // 폼에는 화면의 목록과 같은 파일이 제출되어야 하므로 네이티브 입력의 파일도 함께 바꾼다.
-  useEffect(() => {
-    if (!input.current) return
-    const transfer = new DataTransfer()
-    for (const file of files) transfer.items.add(file)
-    input.current.files = transfer.files
-  }, [files])
-
-  useEffect(() => {
-    const form = input.current?.form
-    const reset = () => setFiles([])
-    form?.addEventListener("reset", reset)
-    return () => form?.removeEventListener("reset", reset)
-  }, [setFiles])
+  useEffect(() => submitFiles(input.current, files), [files])
 
   const change = (next: File[]) => {
     setFiles(next)
     onValueChange?.(next)
   }
+  // 브라우저가 파일 입력을 비우므로 앱이 관리하는 목록도 비우도록 알린다.
+  useFormReset(
+    () => input.current?.form,
+    () => {
+      if (files.length) change([])
+    },
+  )
   const add = (incoming: File[]) => {
     if (disabled) return
+    // 새로 고른 파일로 바뀐 네이티브 입력을 되돌린다. 목록이 바뀌면 렌더링한 뒤 다시 맞춘다.
+    submitFiles(input.current, files)
     const result = addFiles(files, incoming, { accept, maxFiles, maxSize, validate })
     if (result.rejected.length) onReject?.(result.rejected)
     const same =
@@ -119,10 +125,7 @@ export function FileInputTrigger(props: ComponentPropsWithRef<"button">) {
       data-slot="file-input-trigger"
       disabled={disabled}
       {...props}
-      onClick={(event) => {
-        props.onClick?.(event)
-        if (!event.defaultPrevented) input.current?.click()
-      }}
+      onClick={(event) => handle(event, props.onClick, () => input.current?.click())}
     />
   )
 }
@@ -136,17 +139,21 @@ export function FileInputDropzone(props: ComponentPropsWithRef<"div">) {
       data-slot="file-input-dropzone"
       data-dragging={dragging ? "" : undefined}
       {...props}
+      // 파일을 받으려면 넘긴 핸들러도 preventDefault를 호출하므로, 호출했더라도 기본 동작을 이어 간다.
       onDragOver={(event) => {
+        props.onDragOver?.(event)
         if (!event.dataTransfer.types.includes("Files")) return
         event.preventDefault()
         event.dataTransfer.dropEffect = disabled ? "none" : "copy"
         setDragging(!disabled)
       }}
       onDragLeave={(event) => {
+        props.onDragLeave?.(event)
         // 안쪽 요소로 옮겨 갈 때는 아직 영역 안에 있다.
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false)
       }}
       onDrop={(event) => {
+        props.onDrop?.(event)
         event.preventDefault()
         setDragging(false)
         add(Array.from(event.dataTransfer.files))
@@ -193,19 +200,19 @@ export function FileInputItemRemove({ children, ...props }: ComponentPropsWithRe
       aria-label={file.name + " 삭제"}
       disabled={disabled}
       {...props}
-      onClick={(event) => {
-        props.onClick?.(event)
-        if (event.defaultPrevented) return
-        // 지운 항목과 함께 포커스가 사라지지 않도록 옆 항목이나 선택 버튼으로 옮긴다.
-        const root = event.currentTarget.closest('[data-slot="file-input"]')
-        const item = event.currentTarget.closest('[data-slot="file-input-item"]')
-        const next =
-          (item?.nextElementSibling ?? item?.previousElementSibling)?.querySelector<HTMLElement>(
-            '[data-slot="file-input-item-remove"]',
-          ) ?? root?.querySelector<HTMLElement>('[data-slot="file-input-trigger"]')
-        next?.focus()
-        remove(file)
-      }}
+      onClick={(event) =>
+        handle(event, props.onClick, (event) => {
+          // 지운 항목과 함께 포커스가 사라지지 않도록 옆 항목이나 선택 버튼으로 옮긴다.
+          const root = event.currentTarget.closest('[data-slot="file-input"]')
+          const item = event.currentTarget.closest('[data-slot="file-input-item"]')
+          const next =
+            (item?.nextElementSibling ?? item?.previousElementSibling)?.querySelector<HTMLElement>(
+              '[data-slot="file-input-item-remove"]',
+            ) ?? root?.querySelector<HTMLElement>('[data-slot="file-input-trigger"]')
+          next?.focus()
+          remove(file)
+        })
+      }
     >
       {children ?? <X aria-hidden />}
     </button>
