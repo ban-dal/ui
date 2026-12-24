@@ -13,6 +13,8 @@
     justify-content: center;
     min-height: 44px;
     padding-block: 6px;
+    /* Tailwind 초기화가 없는 앱에서 브라우저 기본 테두리가 보이지 않게 한다. */
+    border: 1px solid transparent;
     border-radius: var(--radius-control);
     font-family: inherit;
     font-weight: 600;
@@ -23,7 +25,7 @@
     &::after {
       content: "";
       position: absolute;
-      inset: calc(-1 * var(--edge, 0px));
+      inset: calc(-1 * var(--edge, 1px));
       border-radius: inherit;
       background: var(--press-layer, black);
       opacity: 0;
@@ -69,12 +71,10 @@
 
   /*
    * 색. --hover-fill: 호버 면, --press-layer: 누름 레이어의 색(기본은 검정),
-   * --edge: 레이어가 덮어야 하는 테두리 두께
+   * --edge: 레이어가 덮어야 하는 테두리 두께(기본은 1px)
    */
   .default {
     --hover-fill: var(--background-color-accent-hover);
-    --edge: 1px;
-    border: 1px solid transparent;
     background-color: var(--background-color-accent);
     color: var(--text-color-on-accent);
     &[data-disabled]:not([data-pending]) {
@@ -93,7 +93,6 @@
   .secondary {
     --hover-fill: var(--background-color-secondary-hover);
     --press-layer: currentColor;
-    border-color: transparent;
     background-color: var(--background-color-secondary);
     color: var(--text-color-on-secondary);
   }
@@ -105,12 +104,7 @@
     color: var(--text-color-default);
   }
   .outline {
-    --edge: 1px;
-    border: 1px solid var(--border-color-input);
-  }
-
-  .ghost {
-    border-color: transparent;
+    border-color: var(--border-color-input);
   }
 
   .sm {
@@ -186,6 +180,7 @@
     color: inherit;
     padding: 0 0.4375rem;
     margin-inline: -0.4375rem;
+    --edge: 0px;
     border: 0;
     border-radius: calc(var(--radius-control) - 3px);
     vertical-align: middle;
@@ -212,6 +207,7 @@
     margin: 0;
     min-height: 44px;
     padding-inline: 12px;
+    --edge: 0px;
     border: 0;
     box-shadow: none;
   }
