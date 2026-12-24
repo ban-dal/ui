@@ -46,7 +46,14 @@ const descriptions = {
 }
 const defaults = {
   Table: { variant: "default", size: "regular", striped: false },
-  DataTable: { variant: "default", size: "regular", striped: false, initialPageSize: 10, searchable: true, emptyMessage: "표시할 데이터가 없습니다." },
+  DataTable: {
+    variant: "default",
+    size: "regular",
+    striped: false,
+    initialPageSize: 10,
+    searchable: true,
+    emptyMessage: "표시할 데이터가 없습니다.",
+  },
   Button: { variant: "default", size: "md", type: "button", loadingText: "처리 중" },
   Input: { size: "md", type: "text", clearable: false, clearLabel: "Clear" },
   Combobox: {
@@ -64,41 +71,116 @@ const docs = "node_modules/@base-ui/react/docs/react/components/"
 const content = ["Popup"]
 /** 문서 id마다 읽을 Base UI 문서와, 공개 부품에 대응하는 Base UI 부품을 적는다. */
 const base = {
-  accordion: ["accordion", { Accordion: ["Root"], AccordionItem: ["Item"], AccordionTrigger: ["Trigger"], AccordionPanel: ["Panel"] }],
-  "alert-dialog": ["alert-dialog", { AlertDialog: ["Root"], AlertDialogTrigger: ["Trigger"], AlertDialogContent: content }],
+  accordion: [
+    "accordion",
+    {
+      Accordion: ["Root"],
+      AccordionItem: ["Item"],
+      AccordionTrigger: ["Trigger"],
+      AccordionPanel: ["Panel"],
+    },
+  ],
+  "alert-dialog": [
+    "alert-dialog",
+    { AlertDialog: ["Root"], AlertDialogTrigger: ["Trigger"], AlertDialogContent: content },
+  ],
   avatar: ["avatar", { AvatarImage: ["Image"], AvatarFallback: ["Fallback"] }],
-  checkbox: ["checkbox", { Checkbox: ["Root"], CheckboxIndicator: ["Indicator"] }, ["checkbox-group", { CheckboxGroup: ["CheckboxGroup"] }]],
-  collapsible: ["collapsible", { Collapsible: ["Root"], CollapsibleTrigger: ["Trigger"], CollapsiblePanel: ["Panel"] }],
+  checkbox: [
+    "checkbox",
+    { Checkbox: ["Root"], CheckboxIndicator: ["Indicator"] },
+    ["checkbox-group", { CheckboxGroup: ["CheckboxGroup"] }],
+  ],
+  collapsible: [
+    "collapsible",
+    { Collapsible: ["Root"], CollapsibleTrigger: ["Trigger"], CollapsiblePanel: ["Panel"] },
+  ],
   command: ["autocomplete", { CommandInput: ["Input"], CommandItem: ["Item"] }],
   dialog: ["dialog", { Dialog: ["Root"], DialogTrigger: ["Trigger"], DialogContent: content }],
   drawer: ["drawer", { Drawer: ["Root"], DrawerTrigger: ["Trigger"], DrawerContent: content }],
-  field: ["field", { Field: ["Root"], FieldLabel: ["Label"], FieldControl: ["Control"], FieldError: ["Error"] }],
+  field: [
+    "field",
+    { Field: ["Root"], FieldLabel: ["Label"], FieldControl: ["Control"], FieldError: ["Error"] },
+  ],
   listbox: ["listbox", { Listbox: ["Root"], ListboxList: ["List"], ListboxItem: ["Item"] }],
-  menu: ["menu", { Menu: ["Root"], MenuTrigger: ["Trigger"], MenuContent: content, MenuItem: ["Item"], MenuCheckboxItem: ["CheckboxItem"], MenuRadioGroup: ["RadioGroup"], MenuRadioItem: ["RadioItem"], MenuFilterProvider: ["FilterProvider"], MenuInput: ["Input"] }],
+  menu: [
+    "menu",
+    {
+      Menu: ["Root"],
+      MenuTrigger: ["Trigger"],
+      MenuContent: content,
+      MenuItem: ["Item"],
+      MenuCheckboxItem: ["CheckboxItem"],
+      MenuRadioGroup: ["RadioGroup"],
+      MenuRadioItem: ["RadioItem"],
+      MenuFilterProvider: ["FilterProvider"],
+      MenuInput: ["Input"],
+    },
+  ],
   "number-field": ["number-field", { NumberField: ["Root"], NumberFieldScrubArea: ["ScrubArea"] }],
   "otp-input": ["otp-field", { OTPInput: ["Root"] }],
-  "password-input": ["password-field", { PasswordInput: ["Root"], PasswordInputControl: ["Input"], PasswordInputToggle: ["Toggle"], PasswordInputToggleIndicator: ["ToggleIndicator"] }],
+  "password-input": [
+    "password-field",
+    {
+      PasswordInput: ["Root"],
+      PasswordInputControl: ["Input"],
+      PasswordInputToggle: ["Toggle"],
+      PasswordInputToggleIndicator: ["ToggleIndicator"],
+    },
+  ],
   popover: ["popover", { Popover: ["Root"], PopoverTrigger: ["Trigger"], PopoverContent: content }],
   progress: ["progress", { Progress: ["Root"], ProgressValue: ["Value"] }],
   radio: ["radio-group", { RadioGroup: ["RadioGroup"], Radio: ["Root"] }],
-  "segmented-control": ["radio-group", { SegmentedControl: ["RadioGroup"], SegmentedControlItem: ["Root"] }],
-  select: ["select", { Select: ["Root"], SelectTrigger: ["Trigger"], SelectValue: ["Value"], SelectContent: content, SelectItem: ["Item"], SelectFilterProvider: ["FilterProvider"], SelectInput: ["Input"] }],
+  "segmented-control": [
+    "radio-group",
+    { SegmentedControl: ["RadioGroup"], SegmentedControlItem: ["Root"] },
+  ],
+  select: [
+    "select",
+    {
+      Select: ["Root"],
+      SelectTrigger: ["Trigger"],
+      SelectValue: ["Value"],
+      SelectContent: content,
+      SelectItem: ["Item"],
+      SelectFilterProvider: ["FilterProvider"],
+      SelectInput: ["Input"],
+    },
+  ],
   slider: ["slider", { Slider: ["Root"], SliderValue: ["Value"], SliderThumb: ["Thumb"] }],
   switch: ["switch", { Switch: ["Root"] }],
   tabs: ["tabs", { Tabs: ["Root"], TabsList: ["List"], TabsTab: ["Tab"], TabsPanel: ["Panel"] }],
   toggle: ["toggle", { Toggle: ["Toggle"] }, ["toggle-group", { ToggleGroup: ["ToggleGroup"] }]],
-  tooltip: ["tooltip", { TooltipProvider: ["Provider"], Tooltip: ["Root"], TooltipTrigger: ["Trigger"], TooltipContent: content }],
+  tooltip: [
+    "tooltip",
+    {
+      TooltipProvider: ["Provider"],
+      Tooltip: ["Root"],
+      TooltipTrigger: ["Trigger"],
+      TooltipContent: content,
+    },
+  ],
 }
 /** 부품마다 되풀이되는 속성. 표에는 넣지 않고 문서에서 한 번만 설명한다. */
 const shared = new Set(["className", "style", "render", "children", "actionsRef", "ref"])
 /** 이름만으로 뜻이 같은 속성은 한국어로 설명한다. */
-const translated = new Set(["disabled", "readOnly", "required", "name", "defaultValue", "value", "onValueChange"])
+const translated = new Set([
+  "disabled",
+  "readOnly",
+  "required",
+  "name",
+  "defaultValue",
+  "value",
+  "onValueChange",
+])
 /** 래퍼에서 Base UI와 다르게 정한 기본값 */
 const overridden = { TabsList: { activateOnFocus: "true" }, Drawer: { swipeDirection: null } }
 
 /** Base UI 문서의 "### 부품" 아래에 있는 속성 표를 읽는다. */
 function baseProps(file, part) {
-  const source = read(docs + file + ".md").split("## API reference").at(-1).split("\n## ")[0]
+  const source = read(docs + file + ".md")
+    .split("## API reference")
+    .at(-1)
+    .split("\n## ")[0]
   const section = source.split(/^### /m).find((text) => text.split("\n")[0].trim() === part)
   const table = section?.split("| Prop ")[1]?.split("\n\n")[0]
   if (!table) return []
@@ -128,9 +210,9 @@ function interfaces(path) {
   for (const [, name, body] of read(path).matchAll(
     /export interface (\w+)(?:<[^{]*?>)?[^{]*\{\n([\s\S]*?)\n\}/g,
   ))
-    found[name] = [
-      ...body.matchAll(/(?:\/\*\* (.+?) \*\/\s*)?^ {2}([\w?"-]+): (.+)$/gm),
-    ].map(([, description = "", prop, type]) => ({ name: prop.replaceAll('"', ""), type, description }))
+    found[name] = [...body.matchAll(/(?:\/\*\* (.+?) \*\/\s*)?^ {2}([\w?"-]+): (.+)$/gm)].map(
+      ([, description = "", prop, type]) => ({ name: prop.replaceAll('"', ""), type, description }),
+    )
   return found
 }
 
@@ -188,20 +270,35 @@ function anatomy(source, title) {
 }
 const tableText = {
   data: "검색과 정렬에 사용할 전체 행 배열입니다.",
-  columns: "TanStack 열 정의입니다. enableSorting과 enableGlobalFilter로 열별 동작을 제어하고 meta.align으로 정렬 위치를 지정합니다.",
+  columns:
+    "TanStack 열 정의입니다. enableSorting과 enableGlobalFilter로 열별 동작을 제어하고 meta.align으로 정렬 위치를 지정합니다.",
   getRowId: "정렬이나 검색 후에도 유지되는 고유한 행 ID를 반환합니다.",
-  selection: "선택한 ID를 키로 갖는 value와 상태 갱신 함수 onChange를 전달합니다. 생략하면 체크박스를 숨깁니다.",
+  selection:
+    "선택한 ID를 키로 갖는 value와 상태 갱신 함수 onChange를 전달합니다. 생략하면 체크박스를 숨깁니다.",
   initialPageSize: "한 페이지에 처음 표시할 행 수입니다.",
   searchable: "전체 검색 입력창을 표시합니다.",
   emptyMessage: "원본 데이터가 비어 있을 때 표시할 문구입니다.",
-  variant: "default는 외곽선과 헤더 배경을 표시하고 plain은 가로선만 남깁니다. grid는 세로선도 표시합니다.",
+  variant:
+    "default는 외곽선과 헤더 배경을 표시하고 plain은 가로선만 남깁니다. grid는 세로선도 표시합니다.",
   size: "셀의 좌우 여백과 행의 최소 높이를 정합니다.",
   striped: "본문의 짝수 행에 옅은 배경을 표시합니다.",
 }
 const tableDescriptions = { Table: tableText, DataTable: tableText }
-const composites = ["button", "group", "input", "email-input", "combobox", "rich-text-editor", "table", "data-table"]
+const composites = [
+  "button",
+  "group",
+  "input",
+  "email-input",
+  "combobox",
+  "rich-text-editor",
+  "table",
+  "data-table",
+]
 const catalog = Object.fromEntries(
-  [...read("src/catalog.ts").matchAll(/\[\s*"(\w+)",\s*"([\w-]+)"/g)].map(([, title, id]) => [id, title]),
+  [...read("src/catalog.ts").matchAll(/\[\s*"(\w+)",\s*"([\w-]+)"/g)].map(([, title, id]) => [
+    id,
+    title,
+  ]),
 )
 const placement = interfaces("src/components/shared/placement.ts").PlacementProps
 const calendarOptions = interfaces("src/components/calendar/types.ts").CalendarOptions
@@ -237,7 +334,18 @@ for (const file of readdirSync("src/examples")) {
       }
       if (new RegExp("interface " + name + "[^{]*PlacementProps").test(source))
         for (const { name: prop, type, description } of placement)
-          add(part, prop, type, description, { side: '"bottom"', sideOffset: "8", align: /^(Menu|DatePicker)/.test(part) ? '"start"' : '"center"', collisionPadding: "8" }[prop.replace("?", "")])
+          add(
+            part,
+            prop,
+            type,
+            description,
+            {
+              side: '"bottom"',
+              sideOffset: "8",
+              align: /^(Menu|DatePicker)/.test(part) ? '"start"' : '"center"',
+              collisionPadding: "8",
+            }[prop.replace("?", "")],
+          )
     }
   }
   const [doc, parts, extra] = base[id] ?? []

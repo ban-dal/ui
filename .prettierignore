@@ -1,0 +1,6 @@
+dist/
+dist-docs/
+src/api.generated.json
+package-lock.json
+# 표와 문단을 손으로 맞춘 문서
+DESIGN.md

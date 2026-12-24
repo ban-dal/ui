@@ -21,7 +21,8 @@ Use Base UI as the single headless implementation. Build a component by hand onl
 ## Commands
 
 - npm run dev starts the Vite documentation site.
-- npm run test:components runs Chromium tests.
+- npm test runs Chromium tests.
 - npm run build generates the library and the documentation site.
 - npm run test:docs checks the built pages in light and dark mode.
 - npm run lint checks source files.
+- npm run format formats the repository with Prettier.

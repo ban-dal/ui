@@ -65,7 +65,7 @@ UI를 작성하거나 수정할 때 먼저 `node_modules/@ban-dal/ui/dist/docs/R
 ```sh
 npm run lint
 npx playwright install chromium
-npm run test:components
+npm test
 npm run build
 npm run test:docs
 ```
