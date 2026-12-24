@@ -145,7 +145,10 @@ export function Navigation({
           >
             <Search />
             <span>검색</span>
-            <kbd>(Ctrl+K)</kbd>
+            <span className="shortcut">
+              <kbd>{/Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl"}</kbd>
+              <kbd>K</kbd>
+            </span>
           </button>
 
           <button aria-label={night ? "라이트 모드" : "다크 모드"} onClick={toggle}>

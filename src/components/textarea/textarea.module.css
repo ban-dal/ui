@@ -1,0 +1,20 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .root {
+    min-height: 80px;
+    padding-block: 8px;
+    resize: vertical;
+    &[data-auto-resize] {
+      field-sizing: content;
+      max-height: 60vh;
+      resize: none;
+    }
+    &:focus-visible {
+      border-color: var(--border-color-focus);
+      background: var(--background-color-field-focus);
+      outline-color: var(--border-color-focus);
+    }
+  }
+}

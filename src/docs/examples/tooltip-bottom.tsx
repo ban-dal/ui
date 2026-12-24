@@ -1,5 +1,5 @@
 import { Archive, Copy, Link2, Share2, Star } from "lucide-react"
-import { Tooltip, TooltipTrigger, TooltipContent } from "../../index"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../index"
 
 const actions = [
   { label: "즐겨찾기", Icon: Star },
@@ -11,17 +11,19 @@ const actions = [
 
 export default function Example() {
   return (
-    <div role="group" aria-label="일정 작업" style={{ display: "flex", gap: 4 }}>
-      {actions.map(({ label, Icon }) => (
-        <Tooltip key={label} delay={350} closeDelay={80}>
-          <TooltipTrigger aria-label={label}>
-            <Icon aria-hidden />
-          </TooltipTrigger>
-          <TooltipContent side="bottom" sideOffset={8}>
-            {label}
-          </TooltipContent>
-        </Tooltip>
-      ))}
-    </div>
+    <TooltipProvider delay={350} closeDelay={80}>
+      <div role="group" aria-label="일정 작업" style={{ display: "flex", gap: 4 }}>
+        {actions.map(({ label, Icon }) => (
+          <Tooltip key={label}>
+            <TooltipTrigger aria-label={label}>
+              <Icon aria-hidden />
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={8}>
+              {label}
+            </TooltipContent>
+          </Tooltip>
+        ))}
+      </div>
+    </TooltipProvider>
   )
 }

@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest"
 import { cdp, userEvent } from "vitest/browser"
 import { render } from "vitest-browser-react"
-import { comboboxImplementations, type ComboboxOption } from "."
+import { Combobox, type ComboboxOption } from "."
 
 const options: ComboboxOption[] = [
   { value: "seoul", label: "서울특별시" },
@@ -13,14 +13,19 @@ const options: ComboboxOption[] = [
 ]
 
 const optionNames = (screen: Awaited<ReturnType<typeof render>>) =>
-  screen.getByRole("option").elements().map((option) => option.textContent)
+  screen
+    .getByRole("option")
+    .elements()
+    .map((option) => option.textContent)
 
-describe.each(Object.entries(comboboxImplementations))("Combobox contract: %s", (_impl, Combobox) => {
+describe("Combobox", () => {
   test("typing Hangul initial consonants filters the options", async () => {
     const screen = await render(<Combobox options={options} aria-label="지역" />)
     await screen.getByRole("combobox", { name: "지역" }).click()
     await userEvent.keyboard("ㄱㅇ")
-    await expect.poll(() => optionNames(screen)).toEqual(["부산광역시", "대구광역시", "강원특별자치도"])
+    await expect
+      .poll(() => optionNames(screen))
+      .toEqual(["부산광역시", "대구광역시", "강원특별자치도"])
     await userEvent.keyboard("{Backspace}{Backspace}ㅅㅇ")
     await expect.poll(() => optionNames(screen)).toEqual(["서울특별시"])
   })
@@ -36,9 +41,16 @@ describe.each(Object.entries(comboboxImplementations))("Combobox contract: %s", 
 
   // Chromium's IME through CDP: the same composition events and input events a Korean keyboard produces.
   const ime = () => {
-    const session = cdp() as unknown as { send: (method: string, params: object) => Promise<unknown> }
+    const session = cdp() as unknown as {
+      send: (method: string, params: object) => Promise<unknown>
+    }
     return {
-      compose: (text: string) => session.send("Input.imeSetComposition", { text, selectionStart: text.length, selectionEnd: text.length }),
+      compose: (text: string) =>
+        session.send("Input.imeSetComposition", {
+          text,
+          selectionStart: text.length,
+          selectionEnd: text.length,
+        }),
       commit: (text: string) => session.send("Input.insertText", { text }),
     }
   }
@@ -50,7 +62,9 @@ describe.each(Object.entries(comboboxImplementations))("Combobox contract: %s", 
     const { compose, commit } = ime()
 
     await compose("ㅂ")
-    await expect.poll(() => optionNames(screen)).toEqual(["서울특별시", "부산광역시", "강원특별자치도"])
+    await expect
+      .poll(() => optionNames(screen))
+      .toEqual(["서울특별시", "부산광역시", "강원특별자치도"])
     await compose("부")
     await compose("붓")
     await expect.element(input).toHaveValue("붓")
@@ -69,19 +83,28 @@ describe.each(Object.entries(comboboxImplementations))("Combobox contract: %s", 
     await compose("ㄱ")
     await commit("ㄱ")
     await compose("ㅇ")
-    await expect.poll(() => optionNames(screen)).toEqual(["부산광역시", "대구광역시", "강원특별자치도"])
+    await expect
+      .poll(() => optionNames(screen))
+      .toEqual(["부산광역시", "대구광역시", "강원특별자치도"])
   })
 
   test("Enter that finishes an IME composition doesn't choose the highlighted option", async () => {
     const onValueChange = vi.fn()
-    const screen = await render(<Combobox options={options} aria-label="지역" onValueChange={onValueChange} />)
+    const screen = await render(
+      <Combobox options={options} aria-label="지역" onValueChange={onValueChange} />,
+    )
     const input = screen.getByRole("combobox", { name: "지역" })
     await input.click()
     await userEvent.keyboard("부산")
     await expect.poll(() => optionNames(screen)).toEqual(["부산광역시"])
 
     // What Chromium sends for Enter while a Korean syllable is composing.
-    const composingEnter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, isComposing: true })
+    const composingEnter = new KeyboardEvent("keydown", {
+      key: "Enter",
+      bubbles: true,
+      cancelable: true,
+      isComposing: true,
+    })
     Object.defineProperty(composingEnter, "keyCode", { value: 229 })
     Object.defineProperty(composingEnter, "which", { value: 229 })
     input.element().dispatchEvent(composingEnter)
@@ -92,7 +115,9 @@ describe.each(Object.entries(comboboxImplementations))("Combobox contract: %s", 
 
   test("choosing an option with the pointer reports its value and puts its label in the input", async () => {
     const onValueChange = vi.fn()
-    const screen = await render(<Combobox options={options} aria-label="지역" onValueChange={onValueChange} />)
+    const screen = await render(
+      <Combobox options={options} aria-label="지역" onValueChange={onValueChange} />,
+    )
     const input = screen.getByRole("combobox", { name: "지역" })
     await input.click()
     await userEvent.keyboard("대구")
@@ -104,7 +129,9 @@ describe.each(Object.entries(comboboxImplementations))("Combobox contract: %s", 
 
   test("arrow keys and Enter choose an option; Escape closes the list", async () => {
     const onValueChange = vi.fn()
-    const screen = await render(<Combobox options={options} aria-label="지역" onValueChange={onValueChange} />)
+    const screen = await render(
+      <Combobox options={options} aria-label="지역" onValueChange={onValueChange} />,
+    )
     const input = screen.getByRole("combobox", { name: "지역" })
     await input.click()
     await userEvent.keyboard("ㄱㅇ")
@@ -121,7 +148,9 @@ describe.each(Object.entries(comboboxImplementations))("Combobox contract: %s", 
 
   test("a disabled option can't be chosen", async () => {
     const onValueChange = vi.fn()
-    const screen = await render(<Combobox options={options} aria-label="지역" onValueChange={onValueChange} />)
+    const screen = await render(
+      <Combobox options={options} aria-label="지역" onValueChange={onValueChange} />,
+    )
     await screen.getByRole("combobox", { name: "지역" }).click()
     await userEvent.keyboard("폐쇄")
     const closed = screen.getByRole("option", { name: "폐쇄된 지역" })
@@ -133,7 +162,14 @@ describe.each(Object.entries(comboboxImplementations))("Combobox contract: %s", 
   test("the clear button empties the selection and the text", async () => {
     const onValueChange = vi.fn()
     const screen = await render(
-      <Combobox options={options} aria-label="지역" defaultValue="seoul" clearable clearLabel="지우기" onValueChange={onValueChange} />,
+      <Combobox
+        options={options}
+        aria-label="지역"
+        defaultValue="seoul"
+        clearable
+        clearLabel="지우기"
+        onValueChange={onValueChange}
+      />,
     )
     const input = screen.getByRole("combobox", { name: "지역" })
     await expect.element(input).toHaveValue("서울특별시")

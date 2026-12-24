@@ -1,0 +1,86 @@
+/*
+ * 모든 부품에 적용하는 초기화와, 컴포넌트 없이 쓰는 배치 도우미. 컴포넌트의 스타일은 각 폴더의
+ * module.css에 있다.
+ */
+@layer components {
+  /* 컴포넌트가 함께 쓰는 shared/*.module.css도 이 하위 레이어에 있다. */
+  @layer base {
+    [data-slot][hidden]:not([hidden="until-found"]) {
+      display: none;
+    }
+    [data-slot] {
+      box-sizing: border-box;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    [data-slot] > svg {
+      flex-shrink: 0;
+      width: 1rem;
+      height: 1rem;
+    }
+    [data-slot="visually-hidden"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* Checkbox, Radio, Switch를 감싼 이름표. 네이티브 label에도 적용한다. */
+    :is(label, [data-slot="label"]):has(
+      > :is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])
+    ) {
+      position: relative;
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: var(--ui-font-size);
+      line-height: var(--ui-line-height);
+      /* 이름이 여러 줄이어도 컨트롤은 첫 줄의 가운데에 맞춘다. */
+      & > :is([data-slot="checkbox"], [data-slot="radio"]) {
+        margin-block-start: calc((1lh - 1rem) / 2);
+      }
+      @media (pointer: coarse) {
+        &::after {
+          position: absolute;
+          inset: min(0px, calc((100% - 44px) / 2)) 0;
+          content: "";
+        }
+      }
+    }
+  }
+
+  [data-slot="row"] {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  [data-slot="stack"] {
+    display: grid;
+    gap: 6px;
+  }
+  :is(label, [data-slot="label"]):has(> [data-slot="switch"]) {
+    line-height: max(1.5em, 26px);
+    & > [data-slot="switch"] {
+      margin-block-start: calc((1lh - 26px) / 2);
+    }
+  }
+
+  :where(button, input, textarea, select)[data-slot] {
+    font-family: inherit;
+  }
+  [data-slot]:focus-visible {
+    outline: 2px solid var(--outline-color-focus);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot],
+    [data-slot]::before,
+    [data-slot]::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

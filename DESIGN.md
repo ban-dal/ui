@@ -4,9 +4,9 @@
 
 ## 확정 원칙
 
-- 기본 버튼과 선택한 날짜는 무채색으로 채운다. 선택 상태는 포커스가 다른 요소로 옮겨가도 남는다.
+- 기본 버튼은 블루로 채운다. 블루 면은 화면의 주 동작에만 쓴다. 선택한 날짜, 체크, 스위치는 무채색으로 채운다. 선택 상태는 포커스가 다른 요소로 옮겨가도 남는다.
 - Input과 Select의 일반 상태와 키보드 포커스는 무채색이다. Input 오류에는 빨간색을 사용한다. 버튼과 날짜 등 다른 요소의 키보드 포커스에는 블루 링을 유지한다. 선택한 날짜에서 포커스가 빠지면 링만 사라진다.
-- Solid 버튼은 위쪽의 가는 하이라이트, 미세한 명도 차이, 짧은 그림자로 표면을 표현한다. 눌렀을 때 그림자가 얕아진다.
+- Solid 버튼은 그라데이션, 하이라이트, 그림자 없이 단색 면으로 표현한다. 호버는 한 단계 어두운 블루를 쓴다. 누름은 색마다 토큰을 두지 않고 버튼 위에 12.5% 농도의 레이어를 덮어 표현한다. 색을 채운 버튼에는 검정, 나머지에는 글자색을 덮는다.
 - 입력창은 다크 모드에서도 주변 패널과 다른 면색을 갖는다. 활성화하면 면색과 외곽 빛이 함께 변한다. 하단 선을 추가하거나 테두리 두께를 바꾸지 않는다.
 - 오류, 경고, 성공에는 각각 의미에 맞는 색과 문구 또는 아이콘을 함께 쓴다. 오류 입력에 포커스가 오면 오류 문구가 유지되고 포커스 표시도 보여야 한다.
 - Lucide 아이콘을 사용한다. 제목 옆 아이콘에 별도 배지를 두지 않는다.
@@ -32,6 +32,9 @@
 | 패널 | `--background-color-surface` | #FFFFFF | #1C1D21 |
 | 기본 글자 | `--text-color-default` | #202126 | #F6F7FA |
 | 보조 글자 | `--text-color-muted` | #565B66 | #C2C6D0 |
+| 기본 버튼 면 | `--background-color-accent` | #2563EB | #3B6FE0 |
+| 기본 버튼 호버 | `--background-color-accent-hover` | #1D55D3 | #3464CF |
+| 기본 버튼 글자 | `--text-color-on-accent` | #FFFFFF | #FFFFFF |
 | 입력 글자 | `--text-color-field` | #202020 | #FAFAFA |
 | 입력 면 | `--background-color-field` | #F2F2F2 | #363636 |
 | 활성 입력 면 | `--background-color-field-focus` | #FFFFFF | #484848 |
@@ -74,7 +77,7 @@ Regular 크기의 기준으로 Satin을 확정했다. 버튼, 입력창, Select 
 
 | 요소 | 모서리 반경 | 그림자 |
 | --- | --- | --- |
-| Solid 버튼 | 9px | 상단 하이라이트와 두 겹의 바깥 그림자. 누르면 안쪽 그림자로 바뀐다. |
+| Solid 버튼 | 9px | 그림자 없이 단색 면으로 표시한다. |
 | Input, Select 트리거 | 9px | 얕은 안쪽 그림자. 포커스 시 무채색 링과 부드러운 외곽 빛을 표시한다. |
 | Select 팝업 | 14px | 경계 가까이의 짧은 그림자와 넓게 퍼지는 옅은 그림자를 겹친다. |
 | Select 항목 | 8px | 그림자 없이 면색과 체크 아이콘으로 선택을 표시한다. |
@@ -86,9 +89,6 @@ Regular 크기의 기준으로 Satin을 확정했다. 버튼, 입력창, Select 
 --shallow: light-dark(#0001, #0004);
 --shadow-field: inset 0 1px 2px var(--shallow);
 --shadow-field-focus: 0 4px 14px light-dark(#0002, #fff1);
---shadow-solid: inset 0 1px #ffffff55, inset 0 -1px #0002,
-  0 2px 3px var(--shade), 0 4px 9px var(--shallow);
---shadow-solid-pressed: inset 0 2px 4px #0003;
 --shadow-popup: 0 2px 5px var(--shade), 0 12px 28px var(--shallow);
 ```
 
@@ -98,10 +98,13 @@ Regular 크기의 기준으로 Satin을 확정했다. 버튼, 입력창, Select 
 
 | 컴포넌트 | 동작 | 시간 | 표현 |
 | --- | --- | --- | --- |
-| Button | 누름과 복귀 | 각각 100ms | 누를 때 1px 내려가고 98%로 줄어들며 바깥 그림자가 안쪽 그림자로 바뀐다. |
+| Button | 누름과 복귀 | 각각 100ms | 누를 때 1px 내려가고 98%로 줄어들며 누름 레이어가 나타난다. |
 | Switch | Stretch | 180ms | 손잡이가 이동 중간에 가로 152%, 세로 88%까지 변형되고 양 끝에서 원형으로 돌아온다. |
 | Select | Stretch | 열기 200ms · 닫기 140ms | 트리거에 가까운 모서리를 기준으로 가로 94%, 세로 84%에서 펼쳐진다. 항목은 짧은 시차로 나타나고 닫을 때는 함께 사라진다. |
 | Popover | Spring | 열기 200ms · 닫기 140ms | 91%에서 시작해 약 102.6%까지 한 번 커졌다가 100%에 안착한다. 닫을 때는 반동 없이 축소한다. |
+| Accordion, Collapsible | Height | 열기 200ms · 닫기 150ms | 내용의 높이만큼 펼쳐지며 아래 내용을 함께 밀어낸다. |
+| HoverCard, NavigationMenu | Grow | 열기 160ms · 닫기 120ms | Menu와 같이 트리거 쪽에서 97%부터 커진다. |
+| 트리거, 닫기, Toggle | 누름 | 즉시 | Button과 같은 12.5% 레이어를 덮는다. 팝업의 기준 위치가 흔들리지 않도록 크기는 바꾸지 않는다. |
 
 Select와 Popover는 트리거 방향으로 4px 이동한 위치에서 시작한다. 위쪽에 열릴 때는 아래쪽 가장자리를 기준으로 펼친다. Select 항목의 등장 지연은 앞에서부터 0ms, 22ms, 44ms이며 이후 항목도 44ms를 넘지 않는다. 키보드 포커스를 받은 항목은 즉시 표시한다.
 
@@ -113,7 +116,7 @@ Select와 Popover는 트리거 방향으로 4px 이동한 위치에서 시작한
 | --- | --- | --- |
 | Hover | 버튼 표면의 명도와 입력 경계를 조정한다. | 호버 가능한 포인터에만 적용한다. 호버에만 의존하는 정보는 두지 않는다. |
 | Focus | 입력은 무채색 링, 버튼은 블루 링을 2px 두께와 2px 간격으로 표시한다. | 키보드 포커스는 즉시 보인다. 그림자가 사라지는 강제 색상 모드에서도 외곽선을 유지한다. |
-| Pressed | 버튼이 1px 내려가고 98%로 줄어들며 안쪽 그림자가 생긴다. | 누르는 동안만 유지한다. 토글의 선택 상태와 구분한다. |
+| Pressed | 버튼이 1px 내려가고 98%로 줄어들며 누름 레이어가 나타난다. | 누르는 동안만 유지한다. 토글의 선택 상태와 구분한다. |
 | Disabled | 표면과 글자의 강조를 낮추고 입체감을 없앤다. | 기본 HTML 컨트롤은 disabled를 사용한다. 조작과 제출을 막고 탭 순서에서 제외한다. 필요한 설명은 컨트롤 밖에 둔다. |
 | Loading | Primary 버튼의 폭을 유지한다. 기존 내용은 6px 위로 사라지고 진행 아이콘과 문구는 아래에서 올라온다. 총 180ms이며 복귀는 역방향이다. | 버튼에 aria-busy와 aria-disabled를 적용하고 포커스를 유지한다. 클릭과 Enter 중복 제출을 모두 차단한다. 진행과 완료는 버튼 밖의 상태 영역에서 알린다. |
 | Error | Input은 옅은 붉은 배경과 빨간 경계, 포커스 링을 사용한다. 아래에 오류 아이콘과 구체적인 수정 안내를 표시한다. | 첫 입력 중에는 오류를 표시하지 않는다. 편집 후 이탈하거나 제출할 때 검사하고 aria-invalid와 aria-describedby를 동기화한다. 제출 실패 시 첫 오류로 이동하며 수정이 유효해지면 안내를 해제한다. |
@@ -131,6 +134,6 @@ Input의 기본 경계는 비활성 경계와 같은 색이다. 패널 대비는
 아래 자료는 VoltAgent의 마케팅 화면 분석이다. 제품에 사용할 색상은 별도로 설계한다.
 
 - [Vercel](https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/vercel/DESIGN.md)에서 무채색 중심의 글자 위계를 참고한다. 대형 장식 그라데이션은 제외한다.
-- [Linear](https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/linear.app/DESIGN.md)에서 어두운 표면의 단계 구분을 참고한다. 기본 동작에 브랜드색을 채우지 않는다.
-- [Raycast](https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/raycast/DESIGN.md)에서 어두운 배경 위 밝은 주 동작의 대비를 참고한다. 입력 면의 명도 차이는 더 크게 둔다.
-- [Resend](https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/resend/DESIGN.md)에서 얇은 경계와 낮은 불투명도의 빛 표현을 참고한다. 빛은 활성 입력과 버튼 표면에 한정한다.
+- [Linear](https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/linear.app/DESIGN.md)에서 어두운 표면의 단계 구분을 참고한다.
+- [Raycast](https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/raycast/DESIGN.md)에서 어두운 배경 위 주 동작의 대비를 참고한다. 입력 면의 명도 차이는 더 크게 둔다.
+- [Resend](https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/resend/DESIGN.md)에서 얇은 경계와 낮은 불투명도의 빛 표현을 참고한다. 빛은 활성 입력에 한정한다.

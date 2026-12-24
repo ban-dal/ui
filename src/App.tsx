@@ -9,6 +9,7 @@ import {
   Check,
   Copy,
 } from "lucide-react"
+import { buttonClassName } from "./components/button/styles"
 import { catalog } from "./catalog"
 import { byId, categories, content, examplesFor } from "./docs/content"
 import { pages } from "./docs/guides"
@@ -23,10 +24,7 @@ function Related({ ids }: { ids: string[] }) {
     <div className="cards">
       {ids.map((id) => (
         <a href={"#" + id} key={id}>
-          <strong>
-            {nameOf(id)}
-            <ArrowUpRight />
-          </strong>
+          <strong>{nameOf(id)}</strong>
           <span>{byId[id]?.[2] ?? pages[id]?.summary ?? "모든 컴포넌트를 한눈에 살펴봅니다."}</span>
         </a>
       ))}
@@ -310,7 +308,7 @@ export default function App() {
         ) : guide ? (
           <>
             {id === "start" && (
-              <a className="mainlink" href="#components">
+              <a className={"mainlink " + buttonClassName()} href="#components">
                 컴포넌트 둘러보기 <ArrowRight />
               </a>
             )}

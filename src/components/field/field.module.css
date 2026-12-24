@@ -1,0 +1,36 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .root,
+  .set {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .legend {
+    padding: 0;
+    color: var(--ui-foreground);
+    font-size: var(--ui-font-size);
+    font-weight: 600;
+  }
+  .description,
+  .error {
+    margin: 0;
+    color: var(--ui-muted-foreground);
+    font-size: 0.8125rem;
+    line-height: var(--ui-line-height);
+  }
+  .error {
+    color: var(--ui-destructive);
+  }
+}

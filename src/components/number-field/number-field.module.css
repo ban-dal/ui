@@ -1,0 +1,73 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .root {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .group {
+    display: inline-flex;
+    align-self: flex-start;
+    width: 10rem;
+    max-width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--border-color-field);
+    border-radius: var(--ui-radius);
+    background: var(--background-color-field);
+    color: var(--text-color-field);
+    &:has(input:focus-visible) {
+      border-color: var(--border-color-focus);
+      background: var(--background-color-field-focus);
+      outline: 2px solid var(--border-color-focus);
+      outline-offset: 2px;
+    }
+  }
+  .step {
+    .group > & {
+      width: 44px;
+      height: auto;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      @media (hover: hover) {
+        &:hover:not([data-disabled]) {
+          background: var(--ui-muted);
+        }
+      }
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+      @media not (pointer: coarse) {
+        &:has(> svg:only-child) {
+          width: 32px;
+        }
+      }
+    }
+  }
+  .input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    .group > &:focus-visible {
+      outline: none;
+    }
+  }
+  .scrubArea {
+    align-self: flex-start;
+    cursor: ew-resize;
+    user-select: none;
+    & label {
+      cursor: inherit;
+    }
+  }
+}

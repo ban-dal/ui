@@ -16,7 +16,9 @@ function labelUnits(label: string) {
   const starts: number[] = []
   for (let index = 0; index < label.length; index++) {
     const char = label[index]
-    const parts = isSyllable(char) ? disassembleToGroups(char)[0] : [...disassemble(char.toLocaleLowerCase())]
+    const parts = isSyllable(char)
+      ? disassembleToGroups(char)[0]
+      : [...disassemble(char.toLocaleLowerCase())]
     starts.push(units.length)
     for (const part of parts) {
       units.push(part)

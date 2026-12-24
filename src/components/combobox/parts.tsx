@@ -1,10 +1,6 @@
 import { Check, ChevronDown } from "lucide-react"
 import { matchLabel } from "./match"
-import {
-  comboboxIconClassName,
-  comboboxMatchClassName,
-  comboboxMatchRestClassName,
-} from "./styles"
+import { comboboxIconClassName, comboboxMatchClassName, comboboxMatchRestClassName } from "./styles"
 
 /** The label with the part that matched the query marked. Its text content stays the whole label. */
 export function MatchedLabel({ label, query }: { label: string; query: string }) {

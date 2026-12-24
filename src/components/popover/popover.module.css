@@ -1,0 +1,47 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .title {
+    margin: 0;
+    font-size: var(--ui-font-size);
+    font-weight: 600;
+  }
+  .description {
+    margin: 0;
+    color: var(--ui-muted-foreground);
+    font-size: 0.8125rem;
+  }
+  /* 트리거 쪽 모서리에서 살짝 튕기며 커진다. */
+  .content {
+    --entry: 0 -4px;
+    transform-origin: top center;
+    &[data-side="top"] {
+      --entry: 0 4px;
+      transform-origin: bottom center;
+    }
+    &[data-side="left"] {
+      --entry: 4px 0;
+      transform-origin: right center;
+    }
+    &[data-side="right"] {
+      --entry: -4px 0;
+      transform-origin: left center;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        opacity 200ms ease,
+        scale 200ms linear(0, 0.7 35%, 1.026 68%, 1),
+        translate 200ms var(--ease-out);
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+        scale: 0.91;
+        translate: var(--entry);
+      }
+      &[data-ending-style] {
+        transition-duration: 140ms;
+        transition-timing-function: var(--ease-out);
+      }
+    }
+  }
+}

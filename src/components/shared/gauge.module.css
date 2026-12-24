@@ -1,0 +1,25 @@
+/* Progress와 Meter의 막대 */
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components.base {
+  .root {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    width: 100%;
+    min-width: 12rem;
+  }
+  .track {
+    grid-column: 1 / -1;
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: 99px;
+    background: var(--ui-muted);
+  }
+  .indicator {
+    display: block;
+    background: var(--ui-primary);
+    transition: width 240ms var(--ease-out);
+  }
+}

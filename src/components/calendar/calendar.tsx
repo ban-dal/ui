@@ -1,27 +1,62 @@
+import { Check, ChevronDown } from "lucide-react"
 import { useRef, useState } from "react"
-import { Check, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react"
 import {
-  Calendar as SdkCalendar,
-  CalendarPrevious,
-  CalendarHeading,
-  CalendarNext,
-  CalendarYearSelect,
-  CalendarMonthSelect,
   CalendarGrid,
-  CalendarWeekdays,
-  CalendarWeekday,
-  CalendarWeeks,
-  CalendarDay,
-} from "@ui-sdk/react/calendar"
-import type { CalendarProps } from "./types"
+  CalendarHeading,
+  CalendarMonthSelect,
+  CalendarNext,
+  CalendarPrevious,
+  CalendarYearSelect,
+} from "./parts"
+import { mergeClassName } from "../shared/class-name"
+import { CalendarContext, useCalendar, type CalendarState } from "./state"
 import { calendarStyles as css } from "./styles"
+import type { CalendarMode, CalendarProps } from "./types"
 
-export function Calendar({ children, ...props }: CalendarProps) {
+export function Calendar<Mode extends CalendarMode = "single">({
+  mode,
+  value,
+  defaultValue,
+  onValueChange,
+  defaultMonth,
+  min,
+  max,
+  isDateUnavailable,
+  locale,
+  weekStartsOn,
+  fixedWeeks = true,
+  disabled,
+  readOnly,
+  children,
+  ...props
+}: CalendarProps<Mode>) {
+  const calendar = useCalendar({
+    mode,
+    value,
+    defaultValue,
+    onValueChange,
+    defaultMonth,
+    min,
+    max,
+    isDateUnavailable,
+    locale,
+    weekStartsOn,
+    fixedWeeks,
+    disabled,
+    readOnly,
+  }) as CalendarState
   return (
-    <SdkCalendar fixedWeeks {...props}>
-      {children ??
-        ((props.months ?? 1) === 1 ? <CalendarPanel disabled={props.disabled} /> : undefined)}
-    </SdkCalendar>
+    <CalendarContext value={calendar}>
+      <div
+        role="group"
+        data-slot="calendar"
+        data-disabled={disabled || undefined}
+        {...props}
+        className={mergeClassName(css.root, props.className)}
+      >
+        {children ?? <CalendarPanel disabled={disabled} />}
+      </div>
+    </CalendarContext>
   )
 }
 
@@ -49,11 +84,7 @@ export function CalendarPanel({ disabled }: { disabled?: boolean }) {
             setEditing(false)
         }}
       >
-        {!editing && (
-          <CalendarPrevious aria-label="이전 달">
-            <ChevronLeft aria-hidden />
-          </CalendarPrevious>
-        )}
+        {!editing && <CalendarPrevious />}
         <CalendarHeading className={editing ? css.hidden : undefined}>
           {({ label }) =>
             editing ? (
@@ -82,21 +113,10 @@ export function CalendarPanel({ disabled }: { disabled?: boolean }) {
             </button>
           </>
         ) : (
-          <CalendarNext aria-label="다음 달">
-            <ChevronRight aria-hidden />
-          </CalendarNext>
+          <CalendarNext />
         )}
       </div>
-      <CalendarGrid>
-        <CalendarWeekdays>{(index) => <CalendarWeekday index={index} />}</CalendarWeekdays>
-        <CalendarWeeks>
-          {(cell) => (
-            <CalendarDay value={cell.date}>
-              {(day) => day.label.replace(/^(\d+)일$/, "$1")}
-            </CalendarDay>
-          )}
-        </CalendarWeeks>
-      </CalendarGrid>
+      <CalendarGrid />
     </>
   )
 }

@@ -8,9 +8,9 @@ import {
 } from "../../index"
 export default function Example() {
   return (
-    <Select defaultValue="dev" name="team" placeholder="팀 선택">
+    <Select defaultValue="dev" name="team">
       <SelectTrigger aria-label="담당 팀">
-        <SelectValue />
+        <SelectValue placeholder="팀 선택" />
       </SelectTrigger>
       <SelectClear aria-label="팀 지우기">지우기</SelectClear>
       <SelectContent sideOffset={8}>

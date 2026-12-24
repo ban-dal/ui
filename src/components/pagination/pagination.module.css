@@ -1,0 +1,62 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .root {
+    & :global([data-slot="pagination-list"]) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      @media (width < 30rem) {
+        gap: 0;
+      }
+    }
+    & :is(button, a, :global([data-slot="pagination-ellipsis"])) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 32px;
+      height: 36px;
+      padding-inline: 8px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-control);
+      background: transparent;
+      color: var(--text-color-muted);
+      font: inherit;
+      font-size: var(--ui-font-size);
+      font-variant-numeric: tabular-nums;
+      text-decoration: none;
+      user-select: none;
+    }
+    & :is(button, a) {
+      cursor: pointer;
+      transition: background-color 120ms ease;
+      &:hover:not([data-disabled]) {
+        background: var(--background-color-muted);
+      }
+      &[aria-current] {
+        border-color: var(--border-color-input);
+        background: var(--background-color-surface);
+        color: var(--text-color-default);
+        font-weight: 600;
+      }
+      &[data-disabled] {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      &:dir(rtl) > svg {
+        scale: -1 1;
+      }
+    }
+    @media (pointer: coarse) {
+      & :is(button, a) {
+        min-width: 44px;
+        height: 44px;
+      }
+    }
+  }
+}

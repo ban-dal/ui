@@ -1,6 +1,5 @@
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
-import { Toolbar, ToolbarButton } from "@ui-sdk/react/toolbar"
 import {
   Bold,
   Italic,
@@ -13,6 +12,7 @@ import {
   Redo2,
 } from "lucide-react"
 import { useEffect } from "react"
+import { Toolbar, ToolbarButton } from "../toolbar"
 import type { RichTextEditorProps } from "./types"
 import { editorStyles as css } from "./styles"
 const tools = [

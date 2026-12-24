@@ -3,11 +3,10 @@ body {
   background: var(--background-color-surface);
   color: var(--text-color-default);
   font:
-    400 15px/1.6 "Geist Variable",
+    400 16px/1.6 "Geist Variable",
     "Pretendard Variable",
     system-ui,
     sans-serif;
-  letter-spacing: -0.012em;
 }
 .docs {
   --mut: light-dark(#707070, #aeaeae);
@@ -68,6 +67,9 @@ body {
   flex-wrap: wrap;
   min-width: 0;
 }
+.demo:has(> [data-slot="resizable"]) {
+  width: min(100%, 480px);
+}
 .demo > :is([data-slot="tabs"], [data-slot="accordion"], [data-slot="collapsible"]) {
   width: 100%;
 }
@@ -83,10 +85,10 @@ body {
 .demo > [data-slot="field"] {
   width: min(310px, 100%);
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 .demo > form p {
-  font-size: 13px;
+  font-size: 14px;
 }
 .demo > form button {
   justify-self: start;
@@ -100,7 +102,7 @@ body {
 }
 .demo > output {
   min-height: 1lh;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--mut);
 }
 
@@ -161,7 +163,7 @@ body {
 .top {
   grid-column: 1/-1;
   height: var(--header);
-  gap: 10px;
+  gap: 12px;
   font-weight: 500;
   font-size: 14px;
 }
@@ -171,25 +173,27 @@ body {
 .identity {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 .brand {
   font-size: 18px;
-  letter-spacing: -0.04em;
-  font-weight: 650;
+  letter-spacing: -0.02em;
+  font-weight: 600;
 }
 .version,
 kbd {
   font:
-    400 13px/1.5 "Geist Variable",
+    400 12px/1.5 "Geist Variable",
     sans-serif;
   color: var(--mut);
 }
-.keys kbd {
+kbd {
+  min-width: 20px;
+  text-align: center;
   background: var(--tint);
-  padding: 2px 6px;
+  padding: 0 4px;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: 4px;
 }
 .top button,
 .tools button,
@@ -198,29 +202,22 @@ kbd {
 .palette button {
   display: grid;
   place-items: center;
-  min-width: 34px;
-  height: 34px;
-  border-radius: 7px;
+  min-width: 36px;
+  height: 36px;
+  border-radius: 8px;
 }
 .top button:not(.search) svg,
 .drawer button svg {
-  width: 19px;
-  height: 19px;
+  width: 18px;
+  height: 18px;
 }
 .top .search {
   display: flex;
-  gap: 5px;
+  gap: 8px;
   min-width: 0;
   padding: 0 6px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 400;
-}
-.top .search kbd {
-  font: inherit;
-  border: 0;
-  padding: 0;
-  background: none;
-  box-shadow: none;
 }
 @media (min-width: 851px) {
   .top .search svg {
@@ -292,24 +289,23 @@ kbd {
   padding-inline: 1px 6px;
 }
 .side div + div {
-  margin-top: 18px;
+  margin-top: 16px;
 }
 .side strong {
   display: block;
   font: inherit;
   color: var(--mut);
-  padding: 3px 8px;
+  padding: 4px 8px;
 }
 .side a,
 .toc a,
 .results a {
-  padding: 3px 8px;
+  padding: 4px 8px;
   min-height: 28px;
   border-radius: 6px;
   font-weight: 400;
 }
 .side a {
-  letter-spacing: -0.01em;
 }
 .toc a {
   display: block;
@@ -375,12 +371,12 @@ kbd {
 }
 .docs main > h1 {
   font-size: clamp(30px, 2.5vw, 36px);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.22;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
 }
 .actions {
-  gap: 10px;
+  gap: 12px;
   margin: 20px 0 28px -6px;
   flex-wrap: wrap;
 }
@@ -410,8 +406,8 @@ kbd {
 .docs main h2:not(.demo *) {
   margin: 40px 0 16px;
   font-size: 22px;
-  letter-spacing: -0.025em;
-  font-weight: 650;
+  letter-spacing: -0.01em;
+  font-weight: 600;
   line-height: 1.4;
 }
 .docs main > .actions + details + section > h2 {
@@ -428,9 +424,9 @@ kbd {
   opacity: 1;
 }
 .docs main h3:not(.demo *) {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
-  margin: 30px 0 12px;
+  margin: 32px 0 12px;
 }
 .preview,
 .snippet,
@@ -452,7 +448,7 @@ kbd {
   gap: 6px;
 }
 .tools button:nth-child(-n + 2) {
-  padding: 0 11px;
+  padding: 0 12px;
 }
 .tools button:disabled {
   opacity: 0.45;
@@ -475,24 +471,24 @@ kbd {
 }
 .choices {
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
   margin-top: 12px;
 }
 .choices a {
-  padding: 6px 10px;
-  border-radius: 7px;
+  padding: 6px 12px;
+  border-radius: 8px;
 }
 .snippet,
 .tree {
-  margin-top: 18px;
+  margin-top: 16px;
   background: light-dark(white, #1e1e1e);
   overflow: hidden;
 }
 .language {
   display: flex;
   align-items: center;
-  height: 38px;
-  padding: 0 13px;
+  height: 40px;
+  padding: 0 16px;
   font-size: 14px;
   color: var(--fg);
   background: var(--tint);
@@ -516,7 +512,7 @@ kbd {
   font:
     14px/1.55 Consolas,
     monospace;
-  padding: 12px 14px;
+  padding: 12px 16px;
   overflow: auto;
   max-height: 460px;
   tab-size: 2;
@@ -540,13 +536,13 @@ kbd {
   align-items: flex-start;
 }
 .hint svg {
-  margin-top: 5px;
+  margin-top: 4px;
 }
 .keys {
   margin-top: 12px;
 }
 .keys > div {
-  padding: 10px 0;
+  padding: 12px 0;
   font-size: 14px;
 }
 .keys dt {
@@ -557,8 +553,8 @@ kbd {
   border-radius: 9px;
   padding: 0 12px;
   color: var(--mut);
-  margin: 18px 0 14px;
-  min-height: 42px;
+  margin: 16px 0 16px;
+  min-height: 44px;
 }
 .find input {
   min-width: 0;
@@ -589,7 +585,7 @@ kbd {
 .propRow summary {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 .propRow summary::after {
   content: "";
@@ -604,7 +600,7 @@ kbd {
 }
 .propRow code {
   font:
-    13px/1.65 Consolas,
+    14px/1.6 Consolas,
     monospace;
   overflow-wrap: anywhere;
   min-width: 0;
@@ -614,7 +610,7 @@ kbd {
   color: var(--mut);
 }
 .propRow small {
-  font-size: 11px;
+  font-size: 12px;
   flex: none;
 }
 summary::-webkit-details-marker {
@@ -625,7 +621,7 @@ summary::-webkit-details-marker {
 }
 .explain {
   align-items: flex-start;
-  padding: 0 0 10px 21px;
+  padding: 0 0 12px 20px;
   font-size: 14px;
   justify-content: space-between;
 }
@@ -639,11 +635,10 @@ summary::-webkit-details-marker {
   gap: 12px;
 }
 .cards a {
-  padding: 18px;
+  padding: 16px;
 }
 
 .cards strong {
-  justify-content: space-between;
   font-weight: 600;
   font-size: 16px;
 }
@@ -657,15 +652,7 @@ summary::-webkit-details-marker {
 .docs footer {
   border-top: 1px solid var(--line);
   margin-top: 48px;
-  padding-top: 22px;
-}
-.mainlink {
-  background: var(--fg);
-  color: var(--paper);
-  border-radius: 9px;
-  padding: 11px 16px;
-  font-weight: 550;
-  font-size: 14px;
+  padding-top: 24px;
 }
 .docs dialog {
   background: var(--paper);
@@ -696,10 +683,10 @@ html:has(.docs dialog[open]) {
 .results {
   max-height: 55dvh;
   overflow: auto;
-  padding: 10px;
+  padding: 12px;
 }
 .results a {
-  height: 42px;
+  height: 44px;
   font-size: 14px;
 }
 .results a:focus {
@@ -711,10 +698,10 @@ html:has(.docs dialog[open]) {
   max-height: none;
 }
 .drawer button {
-  margin: 10px 8px 0 auto;
+  margin: 12px 8px 0 auto;
 }
 .drawer .side {
-  padding: 8px 16px 54px;
+  padding: 8px 16px 56px;
 }
 .docs[data-layout="minimal"] {
   grid-template-columns: 210px minmax(0, 1fr);
@@ -754,7 +741,7 @@ html:has(.docs dialog[open]) {
   }
   .jump {
     display: block;
-    margin: 0 0 18px;
+    margin: 0 0 16px;
     color: var(--mut);
     font-size: 14px;
     min-height: 36px;
@@ -764,7 +751,7 @@ html:has(.docs dialog[open]) {
   .docs,
   .docs[data-layout="minimal"] {
     display: block;
-    padding: 0 18px;
+    padding: 0 16px;
     --header: 58px;
   }
   .rail,
@@ -777,7 +764,7 @@ html:has(.docs dialog[open]) {
     display: grid;
   }
   .top {
-    gap: 5px;
+    gap: 4px;
   }
   .top .search {
     min-width: 44px;
@@ -803,14 +790,14 @@ html:has(.docs dialog[open]) {
     margin-top: 6px;
   }
   .docs main {
-    padding: 14px 0 60px;
+    padding: 16px 0 60px;
   }
   .docs main p.lead {
     font-size: 16px;
     margin-bottom: 12px;
   }
   .actions {
-    margin: 12px 0 14px -6px;
+    margin: 12px 0 16px -6px;
   }
   .docs[data-layout="interactive"] #preview {
     display: flex;
@@ -825,7 +812,7 @@ html:has(.docs dialog[open]) {
     border-top: 1px solid var(--line);
   }
   .canvas {
-    padding: 26px 10px;
+    padding: 24px 12px;
     min-height: 200px;
   }
   .tools {
@@ -833,7 +820,7 @@ html:has(.docs dialog[open]) {
     gap: 0;
   }
   .tools button:nth-child(-n + 2) {
-    padding: 0 7px;
+    padding: 0 8px;
   }
   .props thead {
     position: absolute;
@@ -862,14 +849,14 @@ html:has(.docs dialog[open]) {
   .propRow > td:nth-child(2) {
     grid-column: 1 / -1;
     grid-row: 2;
-    padding-inline-start: 21px;
+    padding-inline-start: 20px;
   }
   .propRow > td:last-child {
     max-width: 115px;
   }
   .propRow > td:last-child::before {
     content: "기본 ";
-    font-size: 13px;
+    font-size: 14px;
   }
   .props .propRow + tr {
     display: block;
@@ -884,7 +871,7 @@ html:has(.docs dialog[open]) {
   }
   .snippet pre,
   .tree {
-    padding: 14px;
+    padding: 16px;
   }
 }
 
@@ -908,11 +895,11 @@ html:has(.docs dialog[open]) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 22px;
-  padding: 4px 14px;
+  gap: 4px 24px;
+  padding: 4px 16px;
   border-top: 1px solid var(--line);
   font:
-    13px Consolas,
+    14px Consolas,
     monospace;
 }
 .controls label {
@@ -932,7 +919,7 @@ html:has(.docs dialog[open]) {
   appearance: auto;
   background: var(--tint);
   border-radius: 6px;
-  padding: 5px;
+  padding: 4px;
   color: var(--fg);
 }
 .usageLine {
@@ -949,7 +936,7 @@ html:has(.docs dialog[open]) {
 }
 .jump a {
   display: block;
-  padding: 10px 16px;
+  padding: 12px 16px;
 }
 .jump nav {
   margin: 8px 0;
@@ -961,4 +948,8 @@ html:has(.docs dialog[open]) {
   color: var(--fg);
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+.shortcut {
+  display: flex;
+  gap: 4px;
 }

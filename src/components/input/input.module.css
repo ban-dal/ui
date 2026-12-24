@@ -151,6 +151,9 @@
   /* 24px meets the WCAG 2.2 minimum target size; the negative margin keeps the group's padding visually even. */
   .clear {
     display: inline-flex;
+    padding: 0;
+    border: 0;
+    background: transparent;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
@@ -170,6 +173,10 @@
     &:focus-visible {
       outline: 2px solid var(--outline-color-focus);
     }
+  }
+
+  .group:has(> .input:is(:placeholder-shown, :disabled, [readonly])) > .clear {
+    display: none;
   }
 
   .icon {

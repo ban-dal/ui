@@ -9,8 +9,8 @@ import {
   Minus,
   Search,
 } from "lucide-react"
-import { Checkbox, CheckboxIndicator } from "@ui-sdk/react/checkbox"
 import { Button } from "../button"
+import { Checkbox, CheckboxIndicator } from "../checkbox"
 import { Input } from "../input"
 import { Table } from "../table"
 import { features } from "./features"
@@ -92,8 +92,9 @@ export function DataTable<T extends RowData>({
                   <Checkbox
                     aria-label="현재 페이지 전체 선택"
                     disabled={!rows.length}
-                    checked={mixed ? "indeterminate" : all}
-                    onCheckedChange={(checked) => table.toggleAllPageRowsSelected(checked === true)}
+                    checked={all}
+                    indeterminate={mixed}
+                    onCheckedChange={(checked) => table.toggleAllPageRowsSelected(checked)}
                   >
                     <CheckboxIndicator>
                       {mixed ? <Minus aria-hidden size={16} /> : <Check aria-hidden size={16} />}
@@ -145,7 +146,7 @@ export function DataTable<T extends RowData>({
                   <Checkbox
                     aria-label={row.id + " 선택"}
                     checked={row.getIsSelected()}
-                    onCheckedChange={(checked) => row.toggleSelected(checked === true)}
+                    onCheckedChange={(checked) => row.toggleSelected(checked)}
                   >
                     <CheckboxIndicator>
                       <Check aria-hidden size={16} />

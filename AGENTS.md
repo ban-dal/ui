@@ -1,17 +1,20 @@
 # AGENTS.md
 
-## ui-sdk
+## Base UI
 
-Before using ui-sdk, follow the ui-sdk skill if installed and read `node_modules/@ui-sdk/react/docs/llms.txt`. For a new component also search `node_modules/@ui-sdk/react/docs/core.md` by heading and read `node_modules/@ui-sdk/react/docs/rendering.md`.
+Before using Base UI, read `node_modules/@base-ui/react/docs/index.md` and the page of each component you touch in `node_modules/@base-ui/react/docs/react/components/<name>.md`. The installed docs match the installed version, so prefer them over memory. Read `react/handbook/composition.md` for the render prop and `react/handbook/animation.md` before changing transitions.
 
 ## Components
 
-Use ui-sdk as the single headless implementation. Read DESIGN.md before changing interaction or visual behavior. Use Modern Web Guidance for browser behavior, accessibility and motion. Use Lucide for icons.
+Use Base UI as the single headless implementation. Build a component by hand only when Base UI has no counterpart. Read DESIGN.md before changing interaction or visual behavior. Use Modern Web Guidance for browser behavior, accessibility and motion. Use Lucide for icons.
 
-- Keep types.ts, <name>.tsx, and index.ts together in src/components/<name>/ for custom component props, implementation, and public exports. Register exports in src/index.ts.
-- Keep component states, transitions and keyframes in <name>.module.css and map classes in styles.ts. Start modules with `@layer theme, base, components, utilities;` and `@reference "../../styles/globals.css";`. Put rules in the components layer. Use data attributes, native nesting, @starting-style and reduced motion where appropriate.
-- Use src/styles/tokens.css for tokens and src/styles/satin.css for common SDK part styling. Tailwind utilities are for layout and overrides. Respect the host app's font and page typography.
-- Add a working example to src/examples and an entry in src/catalog.ts. The docs site renders the same source it shows. Regenerate API metadata via node scripts/api.mjs when needed.
+- Wrap Base UI parts with `part(Component, slot, className)` from src/components/shared/part.tsx so every element carries a data-slot and its own class. Merge a caller's className with `mergeClassName()` when you render an element directly. Keep Base UI's prop names. Popup wrappers merge Portal, Positioner and Popup and take placement props through `splitPlacement()`.
+- Style states with the attributes Base UI sets, such as data-popup-open, data-panel-open, data-highlighted, data-starting-style and data-ending-style.
+- Keep <name>.tsx and index.ts together in src/components/<name>/. Add types.ts when the component has props of its own and describe each prop with a Korean JSDoc line, which the API table uses. Register exports in src/index.ts.
+- Keep component states, transitions and keyframes in <name>.module.css and map classes in styles.ts. Start modules with `@layer theme, base, components, utilities;` and `@reference "../../styles/globals.css";`. Put rules in the components layer. Prefer CSS transitions; use the Web Animations API only when a value is known at runtime or the animation must be cancelled from code. Use data attributes, native nesting, @starting-style and reduced motion where appropriate.
+- Style parts through their class, not `[data-slot]`. Use a data-slot selector only to reach a part of another component or a caller's markup. Rules shared by several components live in src/components/shared/*.module.css in the `components.base` layer, so a component's own rules always win; import them in styles.ts before the component's module.
+- Use src/styles/tokens.css for tokens. src/styles/base.css holds only the reset, the focus ring and the row, stack and label helpers. Tailwind utilities are for layout and overrides. Respect the host app's font and page typography.
+- Add a working example to src/examples, an entry in src/catalog.ts and its usage in src/docs/content.ts. Map Base UI parts to their API table in scripts/api.mjs. The docs site renders the same source it shows. Regenerate API metadata via node scripts/api.mjs when needed.
 - Add browser contracts for keyboard, focus, accessible names and state transitions.
 
 ## Commands

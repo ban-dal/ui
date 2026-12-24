@@ -118,7 +118,7 @@ try {
             if (
               reducedMotion === "reduce"
                 ? motion[1] !== "0s"
-                : motion[0] !== property || motion[1] === "0s"
+                : !motion[0].split(", ").includes(property) || motion[1] === "0s"
             )
               failures.push([mode, id, reducedMotion, motion])
             await labels.nth(id === "radio" ? 1 : 0).click()
@@ -184,6 +184,8 @@ try {
             for (const node of demo.querySelectorAll("[data-slot]")) {
               const rect = node.getBoundingClientRect()
               if (rect.width <= 1 || rect.height <= 1 || node.closest("[hidden]")) continue
+              // 다음 슬라이드는 가려진 채 옆에서 기다린다.
+              if (node.closest('[data-slot="carousel-content"]')) continue
               if (rect.left < bounds.left - 1 || rect.right > bounds.right + 1)
                 errors.push([node.dataset.slot, "outside preview"])
             }
@@ -220,13 +222,25 @@ try {
           const panel = document.querySelector('.demo [data-slot="tabs-panel"]:not([hidden])')
           if (panel)
             await Promise.allSettled(panel.getAnimations().map((motion) => motion.finished))
+          // 팝업이 열린 동안 Base UI가 두는 포커스 경계와, 잠시 가려 두는 바깥 영역은 제외한다.
+          const owned = document.querySelector('[role="combobox"][aria-expanded="true"]')
+            ? "[data-base-ui-focus-guard], [aria-hidden=true]:not(.demo *, [role=listbox] *)"
+            : "[data-base-ui-focus-guard]"
           const report = await window.axe.run(document, {
             runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] },
           })
-          const rows = report.violations.map((v) => [
-            v.id,
-            v.nodes.slice(0, 2).map((n) => n.target.join(" ")),
-          ])
+          const rows = report.violations
+            .map(({ id, nodes }) => [
+              id,
+              nodes
+                .map((node) => node.target.join(" "))
+                .filter(
+                  (target) =>
+                    id !== "aria-hidden-focus" || !document.querySelector(target)?.matches(owned),
+                )
+                .slice(0, 2),
+            ])
+            .filter(([, targets]) => targets.length)
           for (const code of document.querySelectorAll(".snippet pre")) {
             const button = code.parentElement.querySelector("button").getBoundingClientRect()
             const box = code.getBoundingClientRect()

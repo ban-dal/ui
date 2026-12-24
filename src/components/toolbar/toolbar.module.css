@@ -1,0 +1,71 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .root {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    max-width: 100%;
+    padding: 2px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+    background: var(--ui-background);
+    &[data-orientation="vertical"] {
+      flex-direction: column;
+    }
+    /* 도구 모음의 테두리와 겹치지 않도록 안쪽 버튼의 테두리를 숨긴다. */
+    & :is(.button, .link, :global([data-slot="toggle"])) {
+      height: 28px;
+      margin: 0;
+      padding-inline: 10px;
+      border-color: transparent;
+      border-radius: 6px;
+      &[data-pressed] {
+        border-color: var(--ui-foreground);
+      }
+      &[aria-label]:has(> svg:only-child, > [data-slot$="-icon"]:only-child) {
+        width: 28px;
+        padding: 0;
+      }
+    }
+    & :global([data-slot="toggle"]) {
+      min-width: 28px;
+      @media (pointer: coarse) {
+        min-width: 44px;
+      }
+    }
+  }
+  .link {
+    min-width: 28px;
+  }
+  .button {
+    min-width: 28px;
+    @media (pointer: coarse) {
+      min-width: 44px;
+    }
+  }
+  .input {
+    width: 9rem;
+    min-height: 28px;
+    border-radius: 6px;
+    font-size: var(--ui-font-size);
+  }
+  .group {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .separator {
+    flex-shrink: 0;
+    align-self: stretch;
+    width: 1px;
+    margin: 4px;
+    background: var(--ui-border);
+    &[data-orientation="horizontal"] {
+      width: auto;
+      height: 1px;
+    }
+  }
+}

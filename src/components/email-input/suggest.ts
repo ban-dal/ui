@@ -1,5 +1,11 @@
 /** Well-known Korean mail domains, offered while an address is typed. */
-export const defaultEmailDomains = ["naver.com", "gmail.com", "daum.net", "hanmail.net", "kakao.com"] as const
+export const defaultEmailDomains = [
+  "naver.com",
+  "gmail.com",
+  "daum.net",
+  "hanmail.net",
+  "kakao.com",
+] as const
 
 export interface EmailSuggestion {
   /** The whole address, which is what choosing it puts in the field. */

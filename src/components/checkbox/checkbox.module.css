@@ -1,0 +1,30 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .root:is([data-checked], [data-indeterminate]) {
+    border-color: var(--ui-primary);
+    background: var(--ui-primary);
+  }
+  .indicator {
+    display: flex;
+    &[data-indeterminate] {
+      --ui-icon: var(--ui-icon-minus);
+    }
+    &::before {
+      scale: 0.75;
+    }
+    /* 체크 표시를 왼쪽부터 그린다. */
+    @media (prefers-reduced-motion: no-preference) {
+      clip-path: inset(0);
+      transition: clip-path 160ms var(--ease-out);
+      &:is([data-starting-style], [data-ending-style]) {
+        clip-path: inset(0 100% 0 0);
+      }
+      &[data-ending-style] {
+        visibility: visible;
+        transition-duration: 90ms;
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .root[data-pressed] {
+    border-color: var(--ui-foreground);
+    background-color: var(--ui-muted);
+    & .icon[data-variant="fill"] svg {
+      fill: currentColor;
+    }
+  }
+  .icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+  }
+  .group {
+    display: inline-flex;
+    & > .root {
+      position: relative;
+      border-radius: 0;
+      &:not(:first-child) {
+        margin-inline-start: -1px;
+      }
+      &:first-child {
+        border-start-start-radius: var(--ui-radius);
+        border-end-start-radius: var(--ui-radius);
+      }
+      &:last-child {
+        border-start-end-radius: var(--ui-radius);
+        border-end-end-radius: var(--ui-radius);
+      }
+      &:is([data-pressed], :focus-visible) {
+        z-index: 1;
+      }
+    }
+  }
+}

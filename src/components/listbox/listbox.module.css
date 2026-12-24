@@ -1,0 +1,20 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 16rem;
+    max-width: 100%;
+    padding: 4px;
+    border: 1px solid var(--ui-input);
+    border-radius: var(--radius-surface);
+    background: var(--ui-background);
+    font-size: var(--ui-font-size);
+  }
+  .item[data-selected] {
+    font-weight: 600;
+  }
+}

@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 const read = (p) => readFileSync(p, "utf8")
 const types = {}
 for (const name of ["button", "input", "table"]) {
@@ -16,6 +16,7 @@ const descriptions = {
   focusableWhenDisabled: "비활성 상태에서도 포커스를 받을 수 있게 합니다.",
   onClick: "클릭 시 실행합니다. Promise를 반환하면 완료될 때까지 다시 실행할 수 없습니다.",
   className: "바깥 요소에 적용할 CSS 클래스입니다.",
+  loopFocus: "마지막 항목 다음에 첫 항목으로 이동합니다.",
   "aria-label": "화면에 라벨이 없을 때 제공할 접근 가능한 이름입니다.",
   "aria-labelledby": "이름을 제공하는 요소의 ID입니다.",
   "aria-describedby": "도움말 또는 오류 문구의 ID입니다.",
@@ -35,6 +36,7 @@ const descriptions = {
   emptyMessage: "검색 결과가 없을 때 표시할 내용입니다.",
   domains: "@ 뒤에 제안할 도메인을 표시 순서대로 지정합니다.",
   options: "각 항목에 value와 label을 지정하고 필요한 경우 disabled를 추가하세요.",
+  onChange: "선택 상태가 바뀌면 실행합니다.",
   orientation: "컨트롤을 가로 또는 세로로 연결합니다.",
   autoComplete: "브라우저에 자동 완성할 정보의 종류를 알립니다.",
   inputMode: "모바일에서 표시할 키보드 종류를 제안합니다.",
@@ -56,86 +58,222 @@ const defaults = {
   },
   EmailInput: { size: "md", clearable: false, clearLabel: "Clear" },
   Group: { orientation: "horizontal" },
-  Calendar: { fixedWeeks: true },
 }
+
+const docs = "node_modules/@base-ui/react/docs/react/components/"
+const content = ["Popup"]
+/** 문서 id마다 읽을 Base UI 문서와, 공개 부품에 대응하는 Base UI 부품을 적는다. */
+const base = {
+  accordion: ["accordion", { Accordion: ["Root"], AccordionItem: ["Item"], AccordionTrigger: ["Trigger"], AccordionPanel: ["Panel"] }],
+  "alert-dialog": ["alert-dialog", { AlertDialog: ["Root"], AlertDialogTrigger: ["Trigger"], AlertDialogContent: content }],
+  avatar: ["avatar", { AvatarImage: ["Image"], AvatarFallback: ["Fallback"] }],
+  checkbox: ["checkbox", { Checkbox: ["Root"], CheckboxIndicator: ["Indicator"] }, ["checkbox-group", { CheckboxGroup: ["CheckboxGroup"] }]],
+  collapsible: ["collapsible", { Collapsible: ["Root"], CollapsibleTrigger: ["Trigger"], CollapsiblePanel: ["Panel"] }],
+  command: ["autocomplete", { CommandInput: ["Input"], CommandItem: ["Item"] }],
+  dialog: ["dialog", { Dialog: ["Root"], DialogTrigger: ["Trigger"], DialogContent: content }],
+  drawer: ["drawer", { Drawer: ["Root"], DrawerTrigger: ["Trigger"], DrawerContent: content }],
+  field: ["field", { Field: ["Root"], FieldLabel: ["Label"], FieldControl: ["Control"], FieldError: ["Error"] }],
+  listbox: ["listbox", { Listbox: ["Root"], ListboxList: ["List"], ListboxItem: ["Item"] }],
+  menu: ["menu", { Menu: ["Root"], MenuTrigger: ["Trigger"], MenuContent: content, MenuItem: ["Item"], MenuCheckboxItem: ["CheckboxItem"], MenuRadioGroup: ["RadioGroup"], MenuRadioItem: ["RadioItem"], MenuFilterProvider: ["FilterProvider"], MenuInput: ["Input"] }],
+  "number-field": ["number-field", { NumberField: ["Root"], NumberFieldScrubArea: ["ScrubArea"] }],
+  "otp-input": ["otp-field", { OTPInput: ["Root"] }],
+  "password-input": ["password-field", { PasswordInput: ["Root"], PasswordInputControl: ["Input"], PasswordInputToggle: ["Toggle"], PasswordInputToggleIndicator: ["ToggleIndicator"] }],
+  popover: ["popover", { Popover: ["Root"], PopoverTrigger: ["Trigger"], PopoverContent: content }],
+  progress: ["progress", { Progress: ["Root"], ProgressValue: ["Value"] }],
+  radio: ["radio-group", { RadioGroup: ["RadioGroup"], Radio: ["Root"] }],
+  "segmented-control": ["radio-group", { SegmentedControl: ["RadioGroup"], SegmentedControlItem: ["Root"] }],
+  select: ["select", { Select: ["Root"], SelectTrigger: ["Trigger"], SelectValue: ["Value"], SelectContent: content, SelectItem: ["Item"], SelectFilterProvider: ["FilterProvider"], SelectInput: ["Input"] }],
+  slider: ["slider", { Slider: ["Root"], SliderValue: ["Value"], SliderThumb: ["Thumb"] }],
+  switch: ["switch", { Switch: ["Root"] }],
+  tabs: ["tabs", { Tabs: ["Root"], TabsList: ["List"], TabsTab: ["Tab"], TabsPanel: ["Panel"] }],
+  toggle: ["toggle", { Toggle: ["Toggle"] }, ["toggle-group", { ToggleGroup: ["ToggleGroup"] }]],
+  tooltip: ["tooltip", { TooltipProvider: ["Provider"], Tooltip: ["Root"], TooltipTrigger: ["Trigger"], TooltipContent: content }],
+}
+/** 부품마다 되풀이되는 속성. 표에는 넣지 않고 문서에서 한 번만 설명한다. */
+const shared = new Set(["className", "style", "render", "children", "actionsRef", "ref"])
+/** 이름만으로 뜻이 같은 속성은 한국어로 설명한다. */
+const translated = new Set(["disabled", "readOnly", "required", "name", "defaultValue", "value", "onValueChange"])
+/** 래퍼에서 Base UI와 다르게 정한 기본값 */
+const overridden = { TabsList: { activateOnFocus: "true" }, Drawer: { swipeDirection: null } }
+
+/** Base UI 문서의 "### 부품" 아래에 있는 속성 표를 읽는다. */
+function baseProps(file, part) {
+  const source = read(docs + file + ".md").split("## API reference").at(-1).split("\n## ")[0]
+  const section = source.split(/^### /m).find((text) => text.split("\n")[0].trim() === part)
+  const table = section?.split("| Prop ")[1]?.split("\n\n")[0]
+  if (!table) return []
+  return table
+    .split("\n")
+    .slice(2)
+    .map((line) => {
+      const [name, type, initial, ...description] = line
+        .replaceAll("\\|", "\0")
+        .split("|")
+        .slice(1, -1)
+        .map((cell) => cell.replaceAll("\0", "|").replaceAll("&#xA;", " ").trim())
+      const plain = (text) => (text === "-" ? "" : text.replaceAll("`", ""))
+      return {
+        name: name.replace(/\\?\*$/, "") + (/\*$/.test(name) ? "" : "?"),
+        type: plain(type),
+        initial: plain(initial),
+        description: plain(description.join("|")).replace(/([a-z)])\.([A-Z])/g, "$1. $2"),
+      }
+    })
+    .filter(({ name }) => !shared.has(name.replace("?", "")))
+}
+
+/** types.ts의 인터페이스를 이름별로 읽는다. 설명은 JSDoc에서 가져온다. */
+function interfaces(path) {
+  const found = {}
+  for (const [, name, body] of read(path).matchAll(
+    /export interface (\w+)(?:<[^{]*?>)?[^{]*\{\n([\s\S]*?)\n\}/g,
+  ))
+    found[name] = [
+      ...body.matchAll(/(?:\/\*\* (.+?) \*\/\s*)?^ {2}([\w?"-]+): (.+)$/gm),
+    ].map(([, description = "", prop, type]) => ({ name: prop.replaceAll('"', ""), type, description }))
+  return found
+}
+
+/** 구현의 구조 분해에서 기본값을 읽는다. */
+function defaultsOf(source, component) {
+  const signature = source.match(
+    new RegExp("export function " + component + "(?:<[^(]*>)?\\(\\{([\\s\\S]*?)\\n?\\}: "),
+  )?.[1]
+  return Object.fromEntries(
+    [...(signature ?? "").matchAll(/(?:^|\s)(\w+)(?:: \w+)? = ("[^"]*"|[\w.[\]]+)(?=,|\s|$)/g)].map(
+      ([, name, value]) => [name, value],
+    ),
+  )
+}
+
+/** 예제의 JSX에서 이 컴포넌트의 부품이 놓인 구조를 그린다. */
+function anatomy(source, title) {
+  const root = { name: "", children: [] }
+  const stack = [root]
+  const parts = new Set(source.match(/import \{([^}]+)\} from "\.\.\/index"/)?.[1].match(/\w+/g))
+  for (let index = 0; index < source.length; index++) {
+    const tag = /^<(\/?)([A-Z]\w*)/.exec(source.slice(index, index + 60))
+    if (!tag) continue
+    let depth = 0
+    let end = index + tag[0].length
+    for (; source[end] !== ">" || depth; end++) {
+      if (source[end] === "{") depth++
+      if (source[end] === "}") depth--
+    }
+    if (parts.has(tag[2])) {
+      if (tag[1]) stack.pop()
+      else {
+        const node = { name: tag[2], children: [] }
+        const siblings = stack.at(-1).children
+        const same = siblings.find((sibling) => sibling.name === node.name)
+        if (!same) siblings.push(node)
+        if (source[end - 1] !== "/") stack.push(same ?? node)
+      }
+    }
+    index = end
+  }
+  const find = (node) =>
+    node.name.startsWith(title) ? node : node.children.map(find).find(Boolean)
+  const top = find(root)
+  if (!top?.children.length) return ""
+  const draw = (node, indent) =>
+    node.children.flatMap((child, index) => {
+      const last = index === node.children.length - 1
+      return [
+        indent + (last ? "└── " : "├── ") + child.name,
+        ...draw(child, indent + (last ? "    " : "│   ")),
+      ]
+    })
+  return [top.name, ...draw(top, "")].join("\n")
+}
+const tableText = {
+  data: "검색과 정렬에 사용할 전체 행 배열입니다.",
+  columns: "TanStack 열 정의입니다. enableSorting과 enableGlobalFilter로 열별 동작을 제어하고 meta.align으로 정렬 위치를 지정합니다.",
+  getRowId: "정렬이나 검색 후에도 유지되는 고유한 행 ID를 반환합니다.",
+  selection: "선택한 ID를 키로 갖는 value와 상태 갱신 함수 onChange를 전달합니다. 생략하면 체크박스를 숨깁니다.",
+  initialPageSize: "한 페이지에 처음 표시할 행 수입니다.",
+  searchable: "전체 검색 입력창을 표시합니다.",
+  emptyMessage: "원본 데이터가 비어 있을 때 표시할 문구입니다.",
+  variant: "default는 외곽선과 헤더 배경을 표시하고 plain은 가로선만 남깁니다. grid는 세로선도 표시합니다.",
+  size: "셀의 좌우 여백과 행의 최소 높이를 정합니다.",
+  striped: "본문의 짝수 행에 옅은 배경을 표시합니다.",
+}
+const tableDescriptions = { Table: tableText, DataTable: tableText }
+const composites = ["button", "group", "input", "email-input", "combobox", "rich-text-editor", "table", "data-table"]
+const catalog = Object.fromEntries(
+  [...read("src/catalog.ts").matchAll(/\[\s*"(\w+)",\s*"([\w-]+)"/g)].map(([, title, id]) => [id, title]),
+)
+const placement = interfaces("src/components/shared/placement.ts").PlacementProps
+const calendarOptions = interfaces("src/components/calendar/types.ts").CalendarOptions
+const inherited = { Calendar: calendarOptions, DatePicker: calendarOptions }
+
 const result = {}
 for (const file of readdirSync("src/examples")) {
   const id = file.replace(".tsx", "")
+  const folder = "src/components/" + id + "/"
   const rows = []
-  let tree = ""
-  function add(part, name, type, description) {
-    const key = name.replace(/[?"]/g, "")
-    if (part === "Table" || part === "DataTable") {
-      description = {
-        data: "검색과 정렬에 사용할 전체 행 배열입니다.",
-        columns: "TanStack 열 정의입니다. enableSorting과 enableGlobalFilter로 열별 동작을 제어하고 meta.align으로 정렬 위치를 지정합니다.",
-        getRowId: "정렬이나 검색 후에도 유지되는 고유한 행 ID를 반환합니다.",
-        selection: "선택한 ID를 키로 갖는 value와 상태 갱신 함수 onChange를 전달합니다. 생략하면 체크박스를 숨깁니다.",
-        initialPageSize: "한 페이지에 처음 표시할 행 수입니다.",
-        searchable: "전체 검색 입력창을 표시합니다.",
-        emptyMessage: "원본 데이터가 비어 있을 때 표시할 문구입니다.",
-        variant: "default는 외곽선과 헤더 배경을 표시하고 plain은 가로선만 남깁니다. grid는 세로선도 표시합니다.",
-        size: "셀의 좌우 여백과 행의 최소 높이를 정합니다.",
-        striped: "본문의 짝수 행에 옅은 배경을 표시합니다.",
-      }[key]
-    }
-    if (part === "Select" && key === "onValueChange") {
-      type = "(value: T | T[] | null, details: ChangeDetails<SelectValueChangeReason>) => void"
-      description =
-        "단일 선택은 T 또는 null, 다중 선택은 T[]를 받습니다. details.reason으로 변경 이유를 확인하고 details.cancel()로 변경을 취소할 수 있습니다."
-    }
-    if (part === "Select" && key === "value")
-      description =
-        "현재 선택값입니다. 단일 선택을 비우려면 null, 여러 값을 관리하려면 multiple과 배열을 사용하세요."
-    if (part === "Select" && key === "defaultValue")
-      description = "초기 선택값입니다. 폼을 초기화하면 이 값으로 돌아갑니다."
-    if (
-      rows.some(
-        (row) => row[0] === part && row[1] === name && row[2] === type && row[3] === description,
-      )
-    )
-      return
-    rows.push([
-      part,
-      name.replaceAll('"', ""),
-      types[type] ?? type,
-      description || descriptions[key] || "",
-      JSON.stringify(defaults[part]?.[key]) ?? "",
-    ])
+  const add = (part, name, type, description = "", initial = "") => {
+    if (rows.some((row) => row[0] === part && row[1] === name)) return
+    rows.push([part, name, types[type] ?? type, description, initial])
   }
-  if (["button", "group", "input", "email-input", "combobox", "rich-text-editor", "table", "data-table"].includes(id)) {
-    const source = read("src/components/" + id + "/types.ts")
-    for (const [, part, body] of source.matchAll(
-      /export interface (\w+)Props(?:<[^>]+>)?(?: extends [^{]+)?\s*\{([^}]+)\}/g,
-    ))
-      for (const [, prop, type] of body.matchAll(/^\s*([\w?"-]+):\s*(.+)$/gm))
-        add(part, prop, type.trim().replace(/;$/, ""))
-    if (id === "combobox") {
-      add("ComboboxOption", "label", "string", "표시 및 초성 검색에 사용하는 이름입니다.")
-      add("ComboboxOption", "value", "string", "선택하면 폼에 전달할 고유 값입니다.")
-      add("ComboboxOption", "disabled?", "boolean", "선택할 수 없는 항목입니다.")
+
+  // 래퍼에서 더한 속성과 직접 만든 컴포넌트
+  if (existsSync(folder + "types.ts")) {
+    const source = read(folder + "types.ts")
+    const implementation = existsSync(folder + id + ".tsx") ? read(folder + id + ".tsx") : ""
+    for (const [name, props] of Object.entries(interfaces(folder + "types.ts"))) {
+      const part = name.replace(/Props$/, "")
+      if (!name.endsWith("Props") && name !== "ComboboxOption" && name !== "TreeItem") continue
+      const initial = defaultsOf(implementation, part)
+      for (const prop of [...props, ...(inherited[part] ?? [])]) {
+        const key = prop.name.replace("?", "")
+        add(
+          part,
+          prop.name,
+          prop.type,
+          prop.description || tableDescriptions[part]?.[key] || descriptions[key],
+          initial[key] ?? JSON.stringify(defaults[part]?.[key]),
+        )
+      }
+      if (new RegExp("interface " + name + "[^{]*PlacementProps").test(source))
+        for (const { name: prop, type, description } of placement)
+          add(part, prop, type, description, { side: '"bottom"', sideOffset: "8", align: /^(Menu|DatePicker)/.test(part) ? '"start"' : '"center"', collisionPadding: "8" }[prop.replace("?", "")])
     }
-  } else {
-    const source = read("node_modules/@ui-sdk/react/docs/components/" + id + ".md")
-    tree = source.match(/`{3}text\r?\n([^`]*├──[^`]*)`{3}/)?.[1].trim() ?? ""
-    if (id === "date-picker") {
-      add("DateField", "label", "string")
-      add(
-        "DateField",
-        "...options?",
-        "Omit<DatePickerProps, 'mode' | 'children'>",
-        "단일 날짜용입니다. DatePicker의 나머지 속성을 전달하며 fixedWeeks는 기본적으로 켜집니다.",
-      )
-    }
-    let part = ""
-    for (const line of source.split("## API Reference").at(-1).split(/\r?\n/)) {
-      if (line.startsWith("### ")) part = line.slice(4).trim()
-      if (["State", "Controller", "Events", "Reasons", "Keyboard"].includes(part)) break
-      const m = line.match(/^- `([^`]+)` \(`(.+?)`\):\s*(.*)$/)
-      if (m && part) add(part, m[1], m[2], m[3].replaceAll("`", ""))
-    }
+  }
+  const [doc, parts, extra] = base[id] ?? []
+  for (const [source, map] of doc ? [[doc, parts], ...(extra ? [extra] : [])] : [])
+    for (const [part, names] of Object.entries(map))
+      for (const name of names)
+        for (const prop of baseProps(source, name)) {
+          const key = prop.name.replace("?", "")
+          const initial = overridden[part]?.[key]
+          if (initial === null) continue
+          add(
+            part,
+            prop.name,
+            prop.type,
+            (translated.has(key) && descriptions[key]) || prop.description,
+            initial ?? prop.initial,
+          )
+        }
+  if (id === "date-picker") {
+    add("DateField", "label", "string", descriptions.label)
+    add(
+      "DateField",
+      "...options?",
+      "Omit<DatePickerProps, 'mode' | 'children'>",
+      "단일 날짜용입니다. DatePicker의 나머지 속성을 전달하며 fixedWeeks는 기본적으로 켜집니다.",
+    )
   }
   if (!rows.length) throw Error("Missing API for " + id)
-  result[id] = { rows, tree }
+  for (const [part, name, , description] of rows)
+    if (!description) console.warn("설명이 없는 속성: " + id + " " + part + "." + name)
+  result[id] = {
+    // 바깥 부품부터 표시한다.
+    rows: Object.values(Object.groupBy(rows, (row) => row[0]))
+      .toSorted((a, b) => (b[0][0] === catalog[id]) - (a[0][0] === catalog[id]))
+      .flat(),
+    tree: composites.includes(id) ? "" : anatomy(read("src/examples/" + file), catalog[id]),
+  }
 }
 writeFileSync("src/api.generated.json", JSON.stringify(result))

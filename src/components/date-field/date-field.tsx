@@ -1,16 +1,16 @@
 import { CalendarDays } from "lucide-react"
 import {
   DatePicker,
-  DatePickerInput,
   DatePickerContent,
   DatePickerHint,
+  DatePickerInput,
   DatePickerTrigger,
-} from "@ui-sdk/react/date-picker"
-import { CalendarPanel } from "../calendar/calendar"
+} from "../date-picker"
 import type { DateFieldProps } from "./types"
+
 export function DateField({ label, ...options }: DateFieldProps) {
   return (
-    <DatePicker fixedWeeks {...options} mode="single">
+    <DatePicker {...options}>
       <div data-slot="row">
         <DatePickerInput aria-label={label} />
         <DatePickerTrigger aria-label={label + " 달력 열기"}>
@@ -18,9 +18,7 @@ export function DateField({ label, ...options }: DateFieldProps) {
         </DatePickerTrigger>
       </div>
       <DatePickerHint />
-      <DatePickerContent>
-        <CalendarPanel disabled={options.disabled} />
-      </DatePickerContent>
+      <DatePickerContent align="end" />
     </DatePicker>
   )
 }

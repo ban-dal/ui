@@ -1,0 +1,59 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .root {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .group {
+    display: flex;
+    max-width: 100%;
+  }
+  .slot {
+    position: relative;
+    width: 44px;
+    min-width: 0;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--ui-input);
+    border-radius: 0;
+    background: var(--background-color-field);
+    color: var(--text-color-field);
+    font: inherit;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    & + & {
+      margin-inline-start: -1px;
+    }
+    &:first-child {
+      border-start-start-radius: var(--ui-radius);
+      border-end-start-radius: var(--ui-radius);
+    }
+    &:last-child {
+      border-start-end-radius: var(--ui-radius);
+      border-end-end-radius: var(--ui-radius);
+    }
+    &:focus {
+      z-index: 1;
+      border-color: var(--border-color-focus);
+      background: var(--background-color-field-focus);
+      outline: 2px solid var(--border-color-focus);
+      outline-offset: -2px;
+    }
+    &[data-invalid] {
+      border-color: var(--border-color-error);
+    }
+    &[data-disabled] {
+      opacity: 0.5;
+    }
+  }
+  .separator {
+    width: 8px;
+    height: 1px;
+    background: var(--ui-input);
+  }
+}

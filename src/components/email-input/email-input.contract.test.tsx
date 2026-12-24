@@ -1,28 +1,35 @@
 import { describe, expect, test, vi } from "vitest"
 import { userEvent } from "vitest/browser"
 import { render } from "vitest-browser-react"
-import { emailInputImplementations } from "."
+import { EmailInput } from "."
 
 const domains = ["naver.com", "nate.com", "gmail.com"]
 
 const optionNames = (screen: Awaited<ReturnType<typeof render>>) =>
-  screen.getByRole("option").elements().map((option) => option.textContent)
+  screen
+    .getByRole("option")
+    .elements()
+    .map((option) => option.textContent)
 
-describe.each(Object.entries(emailInputImplementations))("EmailInput contract: %s", (_impl, EmailInput) => {
+describe("EmailInput", () => {
   test("suggests domains once @ is typed and narrows them as the domain is typed", async () => {
     const screen = await render(<EmailInput domains={domains} aria-label="이메일" />)
     await screen.getByRole("combobox", { name: "이메일" }).click()
     await userEvent.keyboard("kim")
     await expect.element(screen.getByRole("listbox")).not.toBeInTheDocument()
     await userEvent.keyboard("@")
-    await expect.poll(() => optionNames(screen)).toEqual(["kim@naver.com", "kim@nate.com", "kim@gmail.com"])
+    await expect
+      .poll(() => optionNames(screen))
+      .toEqual(["kim@naver.com", "kim@nate.com", "kim@gmail.com"])
     await userEvent.keyboard("na")
     await expect.poll(() => optionNames(screen)).toEqual(["kim@naver.com", "kim@nate.com"])
   })
 
   test("choosing a suggestion with the pointer fills in the whole address", async () => {
     const onValueChange = vi.fn()
-    const screen = await render(<EmailInput domains={domains} aria-label="이메일" onValueChange={onValueChange} />)
+    const screen = await render(
+      <EmailInput domains={domains} aria-label="이메일" onValueChange={onValueChange} />,
+    )
     const input = screen.getByRole("combobox", { name: "이메일" })
     await input.click()
     await userEvent.keyboard("kim@g")
@@ -54,7 +61,12 @@ describe.each(Object.entries(emailInputImplementations))("EmailInput contract: %
     const onValueChange = vi.fn()
     const screen = await render(
       <form onSubmit={(event) => onSubmit(event.nativeEvent as SubmitEvent)}>
-        <EmailInput domains={domains} aria-label="이메일" name="email" onValueChange={onValueChange} />
+        <EmailInput
+          domains={domains}
+          aria-label="이메일"
+          name="email"
+          onValueChange={onValueChange}
+        />
         {/* Base UI renders a second, hidden text input, which stops a form without a submit button from submitting on Enter. */}
         <button type="submit">Sign up</button>
       </form>,

@@ -1,5 +1,6 @@
 import { inputGroupClassName } from "../input/styles"
 import type { InputSize } from "../input/types"
+import popup from "../shared/popup.module.css"
 import css from "./combobox.module.css"
 
 export { inputClassName as comboboxInputClassName } from "../input/styles"
@@ -11,7 +12,7 @@ export function comboboxControlClassName(size?: InputSize, className?: string) {
 export const comboboxIconButtonClassName = css.iconButton
 export const comboboxChevronClassName = css.chevron
 export const comboboxListHeightClassName = css.listHeight
-export const comboboxPopupClassName = css.popup
+export const comboboxPopupClassName = [popup.surface, popup.anchored, css.popup].join(" ")
 export const comboboxListClassName = css.list
 export const comboboxItemClassName = css.item
 export const comboboxItemIndicatorClassName = css.indicator

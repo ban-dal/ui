@@ -1,7 +1,6 @@
 import { expect, test } from "vitest"
 import { render } from "vitest-browser-react"
 import { userEvent } from "vitest/browser"
-import { createAgent } from "@ui-sdk/react/agent"
 import { Switch, SwitchThumb, DateField, RichTextEditor } from "../index"
 import DialogExample from "../examples/dialog"
 import ToastExample from "../examples/toast"
@@ -37,8 +36,7 @@ test("Popover opens and closes from the keyboard", async () => {
   await userEvent.keyboard("{Escape}")
   await expect.element(trigger).toHaveFocus()
 })
-test("Switch exposes its name to agents and changes on Space", async () => {
-  const agent = createAgent()
+test("Switch exposes its name and changes on Space", async () => {
   const screen = await render(
     <Switch aria-label="알림">
       <SwitchThumb />
@@ -46,7 +44,6 @@ test("Switch exposes its name to agents and changes on Space", async () => {
   )
   const control = screen.getByRole("switch", { name: "알림" })
   await expect.element(control).toBeInTheDocument()
-  expect(agent.snapshot().some((x) => x.label === "알림")).toBe(true)
   await userEvent.tab()
   await userEvent.keyboard(" ")
   await expect.element(control).toHaveAttribute("aria-checked", "true")
@@ -91,7 +88,7 @@ test("RichTextEditor emits formatted JSON", async () => {
   )
   const field = screen.getByRole("textbox", { name: "메모" })
   await field.click()
-  await userEvent.keyboard("{Control>}b{/Control}hello")
+  await userEvent.keyboard("{ControlOrMeta>}b{/ControlOrMeta}hello")
   await expect.poll(() => doc).toContain("bold")
   expect(doc).toContain("hello")
 })

@@ -1,9 +1,9 @@
 import { Select, SelectTrigger, SelectValue, SelectItem, SelectContent } from "../../index"
 export default function Example() {
   return (
-    <Select name="team" placeholder="팀 선택">
+    <Select name="team">
       <SelectTrigger aria-label="담당 팀">
-        <SelectValue />
+        <SelectValue placeholder="팀 선택" />
       </SelectTrigger>
       <SelectContent sideOffset={8}>
         <SelectItem value="design">디자인</SelectItem>

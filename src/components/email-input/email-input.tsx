@@ -1,3 +1,4 @@
+import { useRef, useState } from "react"
 import {
   Autocomplete,
   AutocompleteClear,
@@ -5,8 +6,7 @@ import {
   AutocompleteInput,
   AutocompleteItem,
   AutocompleteList,
-} from "@ui-sdk/react/autocomplete"
-import { useRef, useState } from "react"
+} from "../autocomplete"
 import { MatchedLabel } from "../combobox/parts"
 import { ClearIcon } from "../input/clear-icon"
 import { revealCompletion, useEmailSuggestions } from "./behavior"
@@ -22,7 +22,7 @@ import {
 import type { EmailInputProps } from "./types"
 
 // Autocomplete, not Combobox: the value is the text, so an address on a domain outside the list is kept as
-// typed. The suggestions are filtered here (`filter={false}`) and complete only the domain.
+// typed. The suggestions are already filtered (`mode="none"`) and complete only the domain.
 export function EmailInput(props: EmailInputProps) {
   const {
     size,
@@ -41,6 +41,7 @@ export function EmailInput(props: EmailInputProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   // The list lines up with the whole bordered control, not just the text input inside it.
   const [control, setControl] = useState<HTMLDivElement | null>(null)
+  const [keyboard, setKeyboard] = useState(false)
   const { text, setText, suggestions, open, requestOpen } = useEmailSuggestions(props)
 
   return (
@@ -57,13 +58,20 @@ export function EmailInput(props: EmailInputProps) {
       }}
       open={open}
       onOpenChange={(next) => requestOpen(next)}
-      filter={false}
+      items={suggestions}
+      itemToStringValue={(suggestion) => suggestion.value}
+      mode="none"
+      onItemHighlighted={(_item, details) => setKeyboard(details.reason === "keyboard")}
       name={name}
       disabled={disabled}
       readOnly={readOnly}
       required={required}
     >
-      <div ref={setControl} className={emailInputControlClassName(size, className)}>
+      <div
+        ref={setControl}
+        data-slot="input-group"
+        className={emailInputControlClassName(size, className)}
+      >
         <AutocompleteInput
           ref={inputRef}
           type="email"
@@ -83,10 +91,19 @@ export function EmailInput(props: EmailInputProps) {
           </AutocompleteClear>
         )}
       </div>
-      <AutocompleteContent anchor={control} sideOffset={8} className={`${emailInputListHeightClassName} ${emailInputPopupClassName}`}>
+      <AutocompleteContent
+        anchor={control}
+        data-modality={keyboard ? "keyboard" : undefined}
+        className={`${emailInputListHeightClassName} ${emailInputPopupClassName}`}
+      >
         <AutocompleteList className={emailInputListClassName}>
           {suggestions.map((suggestion) => (
-            <AutocompleteItem key={suggestion.value} data-option={suggestion.value} value={suggestion.value} className={emailInputItemClassName}>
+            <AutocompleteItem
+              key={suggestion.value}
+              data-option={suggestion.value}
+              value={suggestion}
+              className={emailInputItemClassName}
+            >
               <MatchedLabel label={suggestion.label} query={text} />
             </AutocompleteItem>
           ))}

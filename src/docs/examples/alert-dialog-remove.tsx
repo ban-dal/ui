@@ -19,9 +19,7 @@ export default function Example() {
           <AlertDialogTitle>초안을 삭제할까요?</AlertDialogTitle>
           <AlertDialogDescription>삭제한 초안은 복구할 수 없습니다.</AlertDialogDescription>
           <AlertDialogClose>돌아가기</AlertDialogClose>
-          <AlertDialogClose value="confirm" onClick={() => setDeleted(true)}>
-            삭제
-          </AlertDialogClose>
+          <AlertDialogClose onClick={() => setDeleted(true)}>삭제</AlertDialogClose>
         </AlertDialogContent>
       </AlertDialog>
       <output>{deleted ? "초안 삭제됨" : "초안 1개"}</output>

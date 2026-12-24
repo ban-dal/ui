@@ -1,0 +1,82 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .root {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    font-size: var(--ui-font-size);
+    line-height: 1.5;
+    list-style: none;
+
+    & > :global([data-slot="timeline-item"]) {
+      position: relative;
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr);
+      column-gap: 12px;
+      padding-block-end: 20px;
+
+      & > * {
+        grid-column: 2;
+        margin: 0;
+      }
+      /* 표식 사이를 잇는 선. 마지막 항목 뒤에는 이을 것이 없다. */
+      &:not(:last-child)::before {
+        position: absolute;
+        inset-block: 24px 0;
+        inset-inline-start: 9.5px;
+        width: 1px;
+        background: var(--border-color-default);
+        content: "";
+      }
+      &[data-status="complete"]:not(:last-child)::before {
+        background: var(--text-color-muted);
+      }
+      &:last-child {
+        padding-block-end: 0;
+      }
+      &[data-status="upcoming"] {
+        color: var(--text-color-muted);
+      }
+    }
+    & :global([data-slot="timeline-marker"]) {
+      grid-row: 1;
+      grid-column: 1;
+      display: grid;
+      place-items: center;
+      width: 20px;
+      height: 1lh;
+      color: var(--text-color-muted);
+
+      & > svg {
+        width: 16px;
+        height: 16px;
+      }
+      &:empty::after {
+        box-sizing: border-box;
+        width: 9px;
+        height: 9px;
+        border: 1.5px solid var(--border-color-input);
+        border-radius: 50%;
+        content: "";
+      }
+      [data-status="complete"] > &:empty::after {
+        border-color: var(--text-color-muted);
+        background: var(--text-color-muted);
+      }
+      [data-status="current"] > &:empty::after {
+        border-color: var(--background-color-primary);
+        background: var(--background-color-primary);
+        box-shadow: 0 0 0 3px var(--background-color-muted);
+      }
+    }
+    & :global([data-slot="timeline-title"]) {
+      font-weight: 600;
+    }
+    & :is(:global([data-slot="timeline-time"]), :global([data-slot="timeline-description"])) {
+      color: var(--text-color-muted);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}

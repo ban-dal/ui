@@ -1,0 +1,44 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .root {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 14rem;
+    max-width: 100%;
+    /* 달력 버튼을 입력창 안쪽 끝에 겹쳐 놓는다. */
+    & > :global([data-slot="row"]) {
+      gap: 0;
+      & > .input {
+        min-width: 0;
+        padding-inline-end: 44px;
+      }
+      & > .trigger {
+        width: 36px;
+        height: 36px;
+        margin-inline: -40px 4px;
+      }
+    }
+  }
+  .input {
+    display: flex;
+    flex: 1;
+    align-self: auto;
+  }
+  .trigger {
+    position: relative;
+  }
+  .hint {
+    margin: 0;
+    color: var(--ui-muted-foreground);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .content {
+    max-width: calc(100vw - 16px);
+    max-height: var(--available-height);
+    overflow-y: auto;
+  }
+}

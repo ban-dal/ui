@@ -1,0 +1,21 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .root {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius);
+    & :global([data-slot="menu-trigger"]) {
+      height: 28px;
+      padding-inline: 10px;
+      border-color: transparent;
+      border-radius: 6px;
+      &[data-popup-open] {
+        background: var(--ui-muted);
+      }
+    }
+  }
+}

@@ -1,0 +1,73 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .trigger,
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding-inline: 12px;
+    border: 0;
+    border-radius: var(--ui-radius);
+    background: transparent;
+    color: var(--ui-foreground);
+    font: inherit;
+    font-size: var(--ui-font-size);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    &:is([data-popup-open], [data-active]) {
+      background: var(--ui-muted);
+    }
+    @media (hover: hover) {
+      &:hover {
+        background: var(--ui-muted);
+      }
+    }
+    &[data-popup-open]::after {
+      rotate: 180deg;
+    }
+  }
+  .popup {
+    width: var(--popup-width);
+    height: var(--popup-height);
+    max-width: var(--available-width);
+    padding: 0;
+  }
+  .viewport {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  .content {
+    width: max-content;
+    max-width: calc(100vw - 3rem);
+    padding: 4px;
+    & ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    & .link {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 8px;
+      white-space: normal;
+    }
+  }
+}

@@ -1,4 +1,3 @@
-import { EyeOff, Eye } from "lucide-react"
 import {
   Field,
   FieldLabel,
@@ -11,11 +10,9 @@ export default function Example() {
     <>
       <Field>
         <FieldLabel>비밀번호</FieldLabel>
-        <PasswordInput autoComplete="new-password">
-          <PasswordInputControl />
-          <PasswordInputToggle aria-label="비밀번호 표시">
-            {(s) => (s.visible ? <EyeOff aria-hidden /> : <Eye aria-hidden />)}
-          </PasswordInputToggle>
+        <PasswordInput>
+          <PasswordInputControl autoComplete="new-password" />
+          <PasswordInputToggle aria-label="비밀번호 표시" />
         </PasswordInput>
       </Field>
     </>

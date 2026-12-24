@@ -23,8 +23,8 @@ export default function Example() {
       </Field>
       <Field>
         <FieldLabel>비밀번호</FieldLabel>
-        <PasswordInput name="password" autoComplete="current-password" required>
-          <PasswordInputControl />
+        <PasswordInput>
+          <PasswordInputControl name="password" autoComplete="current-password" required />
         </PasswordInput>
       </Field>
       <Button type="submit">로그인</Button>

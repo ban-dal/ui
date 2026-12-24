@@ -1,0 +1,173 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 12rem;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-color-input);
+    border-radius: 9px;
+    background: var(--background-color-field);
+    color: var(--text-color-field);
+    font: inherit;
+    font-size: var(--ui-font-size);
+    text-align: start;
+    cursor: pointer;
+    user-select: none;
+    /* Group 안에서는 Group이 테두리를 대신 표시하므로 우선순위를 낮게 둔다. */
+    &:is(:focus-visible, [data-popup-open]):where(:not([data-disabled])) {
+      outline: 2px solid var(--border-color-focus);
+      outline-offset: 2px;
+      background: var(--background-color-field-focus);
+    }
+    & .value {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    & > svg:last-child,
+    &::after {
+      flex-shrink: 0;
+      @media (prefers-reduced-motion: no-preference) {
+        transition: rotate 180ms var(--ease-out);
+      }
+    }
+    &[data-popup-open] > svg:last-child,
+    &[data-popup-open]::after {
+      rotate: 180deg;
+    }
+    :global([data-slot="field"]) & {
+      width: 100%;
+    }
+  }
+  .value[data-placeholder] {
+    color: var(--text-color-placeholder);
+  }
+  .clear {
+    height: 36px;
+    padding-inline: 10px;
+    border: 0;
+    border-radius: var(--ui-radius);
+    background: transparent;
+    color: var(--ui-muted-foreground);
+    font: inherit;
+    font-size: var(--ui-font-size);
+    cursor: pointer;
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: var(--ui-muted);
+      }
+    }
+  }
+  .item {
+    min-height: 36px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+    &[data-selected] {
+      font-weight: 600;
+      background: var(--background-color-muted);
+    }
+    /* 표시할 아이콘을 넣지 않아도 선택한 항목은 체크로 구분한다. */
+    &[data-selected]:not(:has(.itemIndicator))::after {
+      content: "";
+      margin-inline-start: auto;
+      flex: 0 0 1rem;
+      height: 1rem;
+      background: currentColor;
+      mask: var(--ui-icon-check) center / contain no-repeat;
+    }
+    &[data-highlighted]:not([data-selected]) {
+      background: var(--background-color-canvas);
+    }
+    &:focus-visible {
+      outline-color: var(--border-color-focus);
+    }
+    &[data-disabled] {
+      cursor: not-allowed;
+      opacity: 1;
+      color: var(--text-color-muted);
+    }
+    @media (pointer: coarse) {
+      min-height: 44px;
+    }
+  }
+  .itemIndicator {
+    display: flex;
+  }
+  .itemText {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .itemIcon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+  }
+  /* 트리거 쪽 모서리에서 펼쳐지고 처음 세 항목이 차례로 뒤따른다. */
+  .content {
+    --entry: 0 -4px;
+    min-width: min(var(--anchor-width), var(--available-width));
+    max-width: min(var(--available-width), 100vw - 16px);
+    max-height: min(20rem, var(--available-height));
+    padding: 5px;
+    transform-origin: top center;
+    &[data-side="top"] {
+      --entry: 0 4px;
+      transform-origin: bottom center;
+    }
+    &[data-side="left"] {
+      --entry: 4px 0;
+      transform-origin: right center;
+    }
+    &[data-side="right"] {
+      --entry: -4px 0;
+      transform-origin: left center;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        opacity 200ms ease,
+        scale 200ms var(--ease-out),
+        translate 200ms var(--ease-out);
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+        scale: 0.94 0.84;
+        translate: var(--entry);
+      }
+      &[data-ending-style] {
+        transition-duration: 140ms;
+        transition-timing-function: var(--ease-out);
+      }
+      & .item {
+        --lag: 44ms;
+        transition:
+          opacity calc(200ms - var(--lag)) ease var(--lag),
+          translate calc(200ms - var(--lag)) var(--ease-out) var(--lag);
+        &:first-child {
+          --lag: 0ms;
+        }
+        &:nth-child(2) {
+          --lag: 22ms;
+        }
+        &:is(:focus-visible, [data-highlighted]) {
+          transition: none;
+        }
+      }
+      &[data-starting-style] .item:not(:focus-visible, [data-highlighted]) {
+        opacity: 0;
+        translate: var(--entry);
+      }
+      &[data-ending-style] .item {
+        transition: none;
+      }
+    }
+  }
+}

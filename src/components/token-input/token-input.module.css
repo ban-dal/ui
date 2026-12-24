@@ -1,0 +1,104 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .root {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px;
+    border: 1px solid var(--border-color-field);
+    border-radius: var(--radius-control);
+    background: var(--background-color-field);
+    color: var(--text-color-field);
+    cursor: text;
+    transition: background-color 120ms ease;
+
+    &:has(:focus-visible) {
+      border-color: var(--border-color-focus);
+      background: var(--background-color-field-focus);
+      outline: 2px solid var(--border-color-focus);
+      outline-offset: 2px;
+    }
+    &:has([aria-invalid="true"]) {
+      border-color: var(--border-color-error);
+    }
+    &[data-disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    & > :global([data-slot="token-input-token"]) {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      min-height: 30px;
+      padding-inline: 10px 2px;
+      border: 1px solid var(--border-color-field);
+      border-radius: 6px;
+      background: var(--background-color-surface);
+      color: var(--text-color-default);
+      font-size: var(--ui-font-size);
+      &:not(:has(button)) {
+        padding-inline-end: 10px;
+      }
+    }
+    & :global([data-slot="token-input-token-label"]) {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    & :global([data-slot="token-input-token-remove"]) {
+      display: grid;
+      flex-shrink: 0;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-color-muted);
+      cursor: pointer;
+      & > svg {
+        width: 14px;
+        height: 14px;
+      }
+      &:is(:hover, :focus-visible):not(:disabled) {
+        background: var(--background-color-muted);
+        color: var(--text-color-default);
+      }
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+    }
+    & > :global([data-slot="token-input-editor"]) {
+      flex: 1 1 6rem;
+      min-width: 0;
+      height: 30px;
+      padding-inline: 6px;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 1rem;
+      &::placeholder {
+        color: var(--text-color-placeholder);
+        opacity: 1;
+      }
+    }
+    @media (pointer: coarse) {
+      & > :global([data-slot="token-input-token"]) {
+        min-height: 40px;
+      }
+      & :global([data-slot="token-input-token-remove"]) {
+        width: 40px;
+        height: 38px;
+      }
+    }
+  }
+}

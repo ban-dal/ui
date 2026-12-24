@@ -1,0 +1,92 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .root {
+    display: flex;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--border-color-default);
+    border-radius: var(--radius-surface);
+    font-size: var(--ui-font-size);
+
+    &[data-orientation="vertical"] {
+      flex-direction: column;
+    }
+    /* 안에 넣은 Resizable은 바깥 테두리를 함께 쓴다. */
+    & & {
+      height: 100%;
+      border: 0;
+      border-radius: 0;
+    }
+    & > :global([data-slot="resizable-panel"]) {
+      min-width: 0;
+      min-height: 0;
+      overflow: auto;
+      &[data-collapsed] {
+        overflow: hidden;
+      }
+    }
+    & > :global([data-slot="resizable-handle"]) {
+      position: relative;
+      z-index: 1;
+      flex: 0 0 1px;
+      background: var(--border-color-default);
+      cursor: col-resize;
+      touch-action: none;
+      user-select: none;
+      transition: background-color 120ms ease;
+
+      /* 선은 1px이지만 잡는 영역은 넓게 둔다. */
+      &::before {
+        position: absolute;
+        inset: 0 -8px;
+        content: "";
+      }
+      /* 끌 수 있다는 표시 */
+      &::after {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 5px;
+        height: 28px;
+        border: 1px solid var(--border-color-input);
+        border-radius: 99px;
+        background: var(--background-color-surface);
+        content: "";
+        translate: -50% -50%;
+      }
+      &[aria-orientation="horizontal"] {
+        cursor: row-resize;
+        &::before {
+          inset: -8px 0;
+        }
+        &::after {
+          width: 28px;
+          height: 5px;
+        }
+      }
+      &:is(:hover, [data-dragging], :focus-visible) {
+        background: var(--border-color-focus);
+        &::after {
+          border-color: var(--border-color-focus);
+        }
+      }
+      &:focus-visible {
+        outline: none;
+        &::after {
+          outline: 2px solid var(--outline-color-focus);
+          outline-offset: 2px;
+        }
+      }
+      @media (pointer: coarse) {
+        &::before {
+          inset: 0 -22px;
+        }
+        &[aria-orientation="horizontal"]::before {
+          inset: -22px 0;
+        }
+      }
+    }
+  }
+}

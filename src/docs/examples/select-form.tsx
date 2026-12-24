@@ -10,9 +10,9 @@ export default function Example() {
         setTeam(String(new FormData(e.currentTarget).get("team")))
       }}
     >
-      <Select defaultValue="dev" name="team" placeholder="팀 선택">
+      <Select defaultValue="dev" name="team">
         <SelectTrigger aria-label="담당 팀">
-          <SelectValue />
+          <SelectValue placeholder="팀 선택" />
         </SelectTrigger>
         <SelectContent sideOffset={8}>
           <SelectItem value="design">디자인</SelectItem>

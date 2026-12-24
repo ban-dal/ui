@@ -1,0 +1,30 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .content {
+    max-width: min(20rem, var(--available-width));
+    padding: 4px 8px;
+    border-radius: var(--ui-radius);
+    background: var(--ui-foreground);
+    color: var(--ui-background);
+    font-size: 0.75rem;
+    line-height: var(--ui-line-height);
+    @media (prefers-reduced-motion: no-preference) {
+      &:not([data-instant]) {
+        transform-origin: var(--transform-origin, center);
+        transition:
+          opacity 100ms ease,
+          scale 100ms var(--ease-out);
+        &:is([data-starting-style], [data-ending-style]) {
+          opacity: 0;
+          scale: 0.97;
+        }
+        /* 다음 툴팁은 바로 열리므로 이전 툴팁이 그 위에 남지 않게 한다. */
+        &[data-ending-style] {
+          transition: none;
+        }
+      }
+    }
+  }
+}

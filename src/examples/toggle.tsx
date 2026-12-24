@@ -4,7 +4,7 @@ export default function Example() {
   return (
     <>
       <Toggle aria-label="즐겨찾기">
-        <ToggleIcon data-variant="fill">
+        <ToggleIcon variant="fill">
           <Star aria-hidden />
         </ToggleIcon>
       </Toggle>

@@ -1,0 +1,39 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .root {
+    display: inline-flex;
+    &[data-disabled] {
+      opacity: 0.5;
+    }
+  }
+  .slot {
+    display: flex;
+  }
+  .item {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    color: var(--ui-input);
+    cursor: pointer;
+    & > svg {
+      width: 20px;
+      height: 20px;
+      fill: var(--ui-input);
+      stroke: none;
+    }
+    &[data-filled] > svg {
+      fill: var(--ui-primary);
+    }
+    &:is([data-disabled], [data-readonly]) {
+      cursor: default;
+    }
+    @media (pointer: coarse) {
+      width: 36px;
+      height: 44px;
+    }
+  }
+}

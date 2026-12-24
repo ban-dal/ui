@@ -2,6 +2,103 @@
 @reference "../../styles/globals.css";
 
 @layer components {
+  .root {
+    display: inline-grid;
+    gap: 8px;
+    width: auto;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--radius-surface);
+    background: var(--ui-background);
+    color: var(--ui-foreground);
+    font-size: var(--ui-font-size);
+    &[data-disabled] {
+      opacity: 0.5;
+    }
+    & :global([data-slot="row"]) {
+      justify-content: space-between;
+      &:has(.heading) {
+        grid-column: 1 / -1;
+        width: 100%;
+      }
+    }
+  }
+  .heading {
+    font-weight: 600;
+    text-align: center;
+  }
+  .page {
+    width: 32px;
+    height: 32px;
+  }
+  .grid {
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+  .weekday,
+  .day {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    font-size: var(--ui-font-size);
+    text-align: center;
+    vertical-align: middle;
+  }
+  .weekday {
+    height: 28px;
+    color: var(--ui-muted-foreground);
+    font-size: 0.8125rem;
+    font-weight: 400;
+  }
+  .day {
+    border-radius: var(--ui-radius);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    user-select: none;
+    @media (hover: hover) {
+      &:hover:not([data-outside], [data-disabled], [data-unavailable], [data-selected]) {
+        background: var(--ui-muted);
+      }
+    }
+    &[data-today] {
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+    &:is([data-outside], [data-disabled]) {
+      color: var(--ui-muted-foreground);
+      cursor: default;
+    }
+    &[data-disabled] {
+      opacity: 0.5;
+    }
+    &[data-unavailable] {
+      color: var(--ui-muted-foreground);
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+    &[data-range-middle] {
+      border-radius: 0;
+      background: var(--ui-muted);
+    }
+    &:is([data-selected]:not([data-range-middle])) {
+      background: var(--ui-primary);
+      color: var(--ui-primary-foreground);
+    }
+    &[data-range-start]:not([data-range-end]) {
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+    }
+    &[data-range-end]:not([data-range-start]) {
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+    }
+    &:focus-visible {
+      position: relative;
+      z-index: 1;
+    }
+  }
   .header[data-slot="row"] {
     gap: 6px;
     min-width: 0;
@@ -41,8 +138,10 @@
     padding-inline: 8px;
     border-radius: var(--radius-control);
     cursor: pointer;
-    &:hover:not(:disabled) {
-      background: var(--background-color-muted);
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        background: var(--background-color-muted);
+      }
     }
   }
   .done {

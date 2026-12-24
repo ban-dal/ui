@@ -2,7 +2,14 @@ import { expect, test } from "vitest"
 import { userEvent, page } from "vitest/browser"
 import { render } from "vitest-browser-react"
 import SelectExample from "../../examples/select"
-import { Select, SelectContent, SelectTrigger, SelectItem, SelectValue } from "../../index"
+import {
+  Select,
+  SelectContent,
+  SelectTrigger,
+  SelectItem,
+  SelectItemText,
+  SelectValue,
+} from "../../index"
 
 test("Escape cancels keyboard exploration and restores the named trigger", async () => {
   const screen = await render(<SelectExample />)
@@ -23,7 +30,7 @@ test("Escape cancels keyboard exploration and restores the named trigger", async
   await expect.element(trigger).toHaveTextContent("30분")
 })
 
-test("keyboard selection skips unavailable options and submits the controlled value", async () => {
+test("an unavailable option cannot be chosen from the keyboard and the form submits the controlled value", async () => {
   const screen = await render(
     <form aria-label="일정">
       <SelectExample />
@@ -36,6 +43,9 @@ test("keyboard selection skips unavailable options and submits the controlled va
     .element(page.getByRole("option", { name: "60분 (마감)" }))
     .toHaveAttribute("aria-disabled", "true")
   await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}")
+  await expect.element(trigger).toHaveAttribute("aria-expanded", "true")
+  await expect.element(trigger).toHaveTextContent("30분")
+  await userEvent.keyboard("{ArrowDown}{Enter}")
   await expect.element(trigger).toHaveTextContent("90분")
   await expect.element(trigger).toHaveFocus()
   expect(new FormData(screen.getByRole("form").element() as HTMLFormElement).get("duration")).toBe(
@@ -45,9 +55,9 @@ test("keyboard selection skips unavailable options and submits the controlled va
 
 test("uncontrolled select displays its placeholder and accepts a pointer choice", async () => {
   const screen = await render(
-    <Select placeholder="선택">
+    <Select>
       <SelectTrigger aria-label="지역">
-        <SelectValue />
+        <SelectValue placeholder="선택" />
       </SelectTrigger>
       <SelectContent>
         <SelectItem value="seoul">서울</SelectItem>
@@ -77,4 +87,21 @@ test("disabled trigger skips Tab", async () => {
   )
   await userEvent.tab()
   await expect.element(screen.getByRole("button", { name: "다음" })).toHaveFocus()
+})
+
+// 필수 7/10 (빈도 2 + 치명도 5): 실패하면 Select를 그리는 순간 오류가 나 화면 전체가 사라진다.
+test("items 없이 SelectItemText로 이름을 적으면 트리거에 그 이름을 표시한다", async () => {
+  const screen = await render(
+    <Select defaultValue="seoul">
+      <SelectTrigger aria-label="도시">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="seoul">
+          <SelectItemText>서울</SelectItemText>
+        </SelectItem>
+      </SelectContent>
+    </Select>,
+  )
+  await expect.element(screen.getByRole("combobox", { name: "도시" })).toHaveTextContent("서울")
 })

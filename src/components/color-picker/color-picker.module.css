@@ -1,0 +1,170 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .root {
+    --checker: repeating-conic-gradient(#c8c8c8 0 25%, #fff 0 50%) 0 0 / 8px 8px;
+    display: grid;
+    gap: 12px;
+    width: 16rem;
+    max-width: 100%;
+    font-size: var(--ui-font-size);
+
+    & :global([data-slot="color-picker-area"]) {
+      position: relative;
+      height: 10rem;
+      border-radius: var(--radius-control);
+      background:
+        linear-gradient(to top, #000, transparent),
+        linear-gradient(to right, #fff, var(--color-picker-hue));
+      cursor: crosshair;
+      touch-action: none;
+    }
+    &
+      :is(
+        :global([data-slot="color-picker-area-thumb"]),
+        :global([data-slot="color-picker-slider-thumb"])
+      ) {
+      width: 18px;
+      height: 18px;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: var(--color-picker-opaque);
+      box-shadow: 0 0 0 1px #0006;
+      &:has(:focus-visible) {
+        outline: 2px solid var(--outline-color-focus);
+        outline-offset: 3px;
+      }
+    }
+    & :global([data-slot="color-picker-area-thumb"]) {
+      position: absolute;
+      translate: -50% -50%;
+      & > input {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+    & :global([data-slot="color-picker-slider-control"]) {
+      display: flex;
+      align-items: center;
+      height: 20px;
+      padding-inline: 9px;
+      cursor: pointer;
+      touch-action: none;
+    }
+    & :global([data-slot="color-picker-slider-track"]) {
+      position: relative;
+      width: 100%;
+      height: 12px;
+      /* 양 끝에서도 손잡이가 트랙 안에 머물도록 색 띠만 바깥으로 넓힌다. */
+      &::before {
+        position: absolute;
+        inset: 0 -9px;
+        border-radius: 99px;
+        background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+        content: "";
+        &:dir(rtl) {
+          scale: -1 1;
+        }
+      }
+    }
+    & [data-channel="hue"] :global([data-slot="color-picker-slider-thumb"]) {
+      background: var(--color-picker-hue);
+    }
+    & [data-channel="alpha"] :global([data-slot="color-picker-slider-track"])::before {
+      background:
+        linear-gradient(to right, transparent, var(--color-picker-opaque)), var(--checker);
+    }
+    &
+      :is(
+        :global([data-slot="color-picker-swatch"]),
+        :global([data-slot="color-picker-swatch-item"])
+      ) {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-control);
+      background:
+        linear-gradient(var(--color-picker-color), var(--color-picker-color)), var(--checker);
+      box-shadow: inset 0 0 0 1px light-dark(#0002, #fff3);
+    }
+    & :global([data-slot="color-picker-swatches"]) {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(28px, 1fr));
+      gap: 8px;
+    }
+    & :global([data-slot="color-picker-swatch-item"]) {
+      width: auto;
+      height: auto;
+      aspect-ratio: 1;
+      cursor: pointer;
+      &[aria-pressed="true"] {
+        outline: 2px solid var(--text-color-default);
+        outline-offset: 2px;
+      }
+      &:focus-visible {
+        outline: 2px solid var(--outline-color-focus);
+        outline-offset: 2px;
+      }
+    }
+    & :global([data-slot="color-picker-input"]) {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      height: 36px;
+      padding-inline: 10px;
+      border: 1px solid var(--border-color-field);
+      border-radius: var(--radius-control);
+      background: var(--background-color-field);
+      color: var(--text-color-field);
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+    & :global([data-slot="color-picker-eye-dropper"]) {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid var(--border-color-input);
+      border-radius: var(--radius-control);
+      background: var(--background-color-surface);
+      color: var(--text-color-default);
+      cursor: pointer;
+      &:hover:not(:disabled) {
+        background: var(--background-color-muted);
+      }
+    }
+    &[data-disabled] {
+      opacity: 0.5;
+      & * {
+        cursor: not-allowed;
+      }
+    }
+    @media (pointer: coarse) {
+      & :global([data-slot="color-picker-input"]) {
+        height: 44px;
+        font-size: 16px;
+      }
+      & :global([data-slot="color-picker-slider-control"]) {
+        height: 44px;
+      }
+      &
+        :is(
+          :global([data-slot="color-picker-swatch"]),
+          :global([data-slot="color-picker-eye-dropper"])
+        ) {
+        width: 44px;
+        height: 44px;
+      }
+      & :global([data-slot="color-picker-swatches"]) {
+        grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+      }
+    }
+  }
+}

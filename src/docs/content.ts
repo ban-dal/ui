@@ -2,12 +2,21 @@ import { catalog } from "../catalog.ts"
 
 export const categories: Record<string, string[]> = {
   "입력과 선택":
-    "button input switch select combobox email-input checkbox radio slider textarea group password-input otp-input field rating toggle segmented-control".split(
+    "button input number-field switch select listbox combobox email-input token-input checkbox radio slider textarea group password-input otp-input field file-input color-picker rating toggle segmented-control".split(
       " ",
     ),
-  "탐색과 구조": ["tabs", "accordion", "collapsible", "menu"],
+  "탐색과 구조": [
+    "tabs",
+    "accordion",
+    "collapsible",
+    "menu",
+    "command",
+    "pagination",
+    "tree",
+    "resizable",
+  ],
   오버레이: ["popover", "tooltip", "dialog", "alert-dialog", "drawer"],
-  "피드백과 표시": ["table", "data-table", "progress", "avatar", "toast"],
+  "피드백과 표시": ["table", "data-table", "progress", "avatar", "toast", "timeline", "carousel"],
   "날짜와 편집": ["time-input", "date-input", "calendar", "date-picker", "rich-text-editor"],
 }
 export const byId = Object.fromEntries(catalog.map((row) => [row[1], row]))
@@ -17,7 +26,7 @@ export const categoryOf = (id: string) =>
 type Entry = [usage: string, related: string, keys: string, examples: Record<string, string>]
 export const content: Record<string, Entry> = {
   table: [
-    "표에 caption이나 aria-label로 이름을 붙이고 th의 scope로 열과 행을 구분하세요. 표준 table 속성과 ref는 표에 전달됩니다. 정렬과 선택 상태는 앱에서 관리하고 선택한 tr에 data-selected=\"true\"를 지정하세요.",
+    '표에 caption이나 aria-label로 이름을 붙이고 th의 scope로 열과 행을 구분하세요. 표준 table 속성과 ref는 표에 전달됩니다. 정렬과 선택 상태는 앱에서 관리하고 선택한 tr에 data-selected="true"를 지정하세요.',
     "data-table checkbox button",
     "← / →|넘치는 표 가로 스크롤;Tab|표 안의 컨트롤로 이동;Space|주문 선택 또는 해제",
     {},
@@ -49,12 +58,13 @@ export const content: Record<string, Entry> = {
   select: [
     "SelectLabel로 질문을 표시하고 SelectTrigger 안에 SelectValue를 둡니다. SelectContent 안의 각 SelectItem에는 고유한 value를 지정하세요. 체크는 선택값을, 테두리는 탐색 중인 항목을 표시합니다.",
     "combobox radio group",
-    "↑ / ↓|선택 가능한 항목 탐색;Enter|항목 확정;Escape|변경 없이 닫기",
+    "↑ / ↓|항목 탐색;Enter|항목 확정;Escape|변경 없이 닫기",
     {
       basic: "안내 문구",
       form: "폼 제출",
       disabled: "비활성화",
       clear: "선택 지우기",
+      search: "목록 안에서 검색",
       group: "입력창과 조합",
     },
   ],
@@ -107,7 +117,7 @@ export const content: Record<string, Entry> = {
     { login: "기존 비밀번호" },
   ],
   "otp-input": [
-    "maxLength와 슬롯 수를 일치시키세요. 재전송 안내는 코드 입력 밖에 두어 입력을 방해하지 않도록 합니다.",
+    "length와 슬롯 수를 일치시키세요. 재전송 안내는 코드 입력 밖에 두어 입력을 방해하지 않도록 합니다.",
     "password-input field",
     "Ctrl / ⌘ + V|코드 붙여넣기",
     { six: "6자리 코드" },
@@ -155,10 +165,10 @@ export const content: Record<string, Entry> = {
     { open: "처음부터 펼치기" },
   ],
   menu: [
-    "복제나 보관처럼 즉시 실행하는 동작을 묶습니다. onAction에서 항목의 value를 구분하세요.",
+    "복제나 보관처럼 즉시 실행하는 동작을 묶습니다. 실행할 동작은 각 항목의 onClick에 지정하세요. 항목이 많으면 MenuFilterProvider로 검색을 더합니다.",
     "select popover",
     "↑ / ↓|작업 탐색;Enter|실행;Escape|닫기",
-    { locked: "권한별 작업" },
+    { locked: "권한별 작업", search: "이름으로 찾기" },
   ],
   popover: [
     "트리거와 가까운 곳에서 짧은 부가 정보를 제공합니다. 내용을 읽고 직접 닫을 수 있는 버튼을 두세요.",
@@ -203,7 +213,7 @@ export const content: Record<string, Entry> = {
     { people: "참여자 목록" },
   ],
   toast: [
-    "화면에 알림 영역을 한 번 두고 같은 toaster로 결과를 전달하세요. 반복 동작으로 여러 알림이 생길 수 있으므로 개별 닫기를 제공하세요.",
+    "화면에 알림 영역을 한 번 두고 같은 toastManager로 결과를 전달하세요. 반복 동작으로 여러 알림이 생길 수 있으므로 개별 닫기를 제공하세요.",
     "alert-dialog progress",
     "Tab|닫기 버튼으로 이동",
     { undo: "보관 취소" },
@@ -237,6 +247,72 @@ export const content: Record<string, Entry> = {
     "textarea field",
     "← / →|도구 모음 탐색;Ctrl / ⌘ + B|굵게 전환",
     { json: "JSON 저장과 복원", readonly: "읽기 전용" },
+  ],
+  "number-field": [
+    "값을 직접 입력할 수도 있고 조금씩 바꿀 수도 있을 때 사용합니다. 전화번호나 우편번호처럼 계산하지 않는 숫자에는 Input을 쓰세요. 통화나 단위는 format으로 표시합니다.",
+    "input slider",
+    "↑ / ↓|한 단계 조절;Shift + ↑ / ↓|큰 단위 조절;Home / End|최솟값과 최댓값",
+    { price: "통화 표시" },
+  ],
+  listbox: [
+    "선택지를 접지 않고 계속 보여 줄 때 사용합니다. 여러 값을 고르려면 multiple을 지정하세요. 값은 폼에 제출되지 않으므로 앱 상태로 관리합니다.",
+    "select radio checkbox",
+    "↑ / ↓|항목 이동;Space|선택 또는 해제;Home / End|처음과 끝",
+    { many: "여러 요일 선택" },
+  ],
+  "token-input": [
+    "정해진 목록이 없는 값을 여러 개 받을 때 사용합니다. validate로 형식을 확인하고 maxTokens로 개수를 제한하세요. name을 지정하면 같은 이름으로 값마다 하나씩 제출됩니다.",
+    "input combobox email-input",
+    "Enter / ,|값 추가;Backspace|빈 입력창에서 마지막 값 삭제;← / →|추가한 값 사이 이동",
+    { emails: "이메일 여러 개" },
+  ],
+  "file-input": [
+    "받을 수 있는 형식과 크기를 미리 적고, 거부된 파일은 onReject에서 이유와 함께 알리세요. 브라우저의 제한은 우회할 수 있으므로 서버에서도 확인합니다. 업로드는 앱에서 처리합니다.",
+    "button field",
+    "Enter / Space|파일 선택 창 열기;Tab|첨부한 파일의 삭제 버튼으로 이동",
+    { single: "사진 한 장" },
+  ],
+  "color-picker": [
+    "자주 쓰는 색은 ColorPickerSwatchItem으로 먼저 보여 주세요. 값은 #rrggbb이며 투명도를 조절하면 #rrggbbaa로 전달됩니다.",
+    "popover input",
+    "방향키|채도와 명도 조절;← / →|색상과 투명도 조절",
+    { alpha: "투명도와 팝오버" },
+  ],
+  pagination: [
+    "쪽 번호가 바뀌면 목록의 시작 위치로 이동하게 하세요. 한 화면에 여러 개를 둔다면 aria-label로 구분합니다.",
+    "data-table table",
+    "Tab|쪽 버튼 사이 이동;Enter / Space|선택한 쪽으로 이동",
+    { compact: "좁은 공간" },
+  ],
+  tree: [
+    "items에 고유한 id와 label을 지정하고 하위 항목은 children에 넣습니다. 한 단계뿐인 목록에는 Listbox가 더 간단합니다.",
+    "listbox accordion",
+    "↑ / ↓|항목 이동;→ / ←|펼치기와 접기;Enter / Space|선택",
+    { many: "여러 팀 선택" },
+  ],
+  command: [
+    "화면 곳곳에 흩어진 동작을 검색으로 모읍니다. 단축키로 여는 팔레트라면 Dialog 안에 넣으세요. 항목의 동작은 onClick에 지정합니다.",
+    "menu combobox dialog",
+    "↑ / ↓|명령 탐색;Enter|실행",
+    { palette: "대화상자에서 열기" },
+  ],
+  carousel: [
+    "모든 항목을 한눈에 비교해야 한다면 목록이나 표를 쓰세요. 슬라이드 수가 적을 때 적합하며 자동으로 넘어가지 않습니다.",
+    "tabs pagination",
+    "← / →|이전 또는 다음 슬라이드",
+    {},
+  ],
+  resizable: [
+    "Resizable 바로 아래에 영역과 구분선을 번갈아 두세요. 크기는 퍼센트이며 minSize로 내용이 읽히는 최소 크기를 지킵니다.",
+    "drawer tabs",
+    "방향키|크기 조절;Home / End|최소와 최대 크기;Enter|영역 접기",
+    { vertical: "위아래로 나누기" },
+  ],
+  timeline: [
+    "status로 끝난 일, 진행 중인 일, 예정된 일을 구분하세요. 마커의 색만으로 의미를 전달하지 말고 제목이나 시각에 함께 적습니다.",
+    "progress table",
+    "",
+    { activity: "활동 기록" },
   ],
 }
 export const examplesFor = (id: string) =>

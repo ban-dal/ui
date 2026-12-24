@@ -1,0 +1,21 @@
+/* 부품에 아이콘을 넣지 않았을 때만 그리는 기본 아이콘 */
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components.base {
+  .chevron:not(:has(> svg))::after,
+  .check:not(:has(svg))::before {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    background: currentColor;
+    content: "";
+    mask: var(--ui-icon, var(--ui-icon-check)) center / contain no-repeat;
+  }
+  .chevron {
+    --ui-icon: var(--ui-icon-chevron);
+    &::after {
+      color: var(--ui-muted-foreground);
+    }
+  }
+}

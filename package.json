@@ -16,11 +16,10 @@
     "predev": "node scripts/api.mjs"
   },
   "dependencies": {
+    "@base-ui/react": "^1.10.0",
     "@tanstack/react-table": "^9.3.1",
     "@tiptap/react": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",
-    "@ui-sdk/core": "0.1.0-beta.25",
-    "@ui-sdk/react": "0.1.0-beta.25",
     "es-hangul": "^2.4.0",
     "lucide-react": "^1.91.0"
   },

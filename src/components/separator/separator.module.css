@@ -1,0 +1,18 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .root {
+    align-self: center;
+    width: 100%;
+    height: 1px;
+    background: var(--ui-border);
+    &[data-orientation="vertical"] {
+      flex-shrink: 0;
+      align-self: stretch;
+      width: 1px;
+      height: auto;
+      min-height: 16px;
+    }
+  }
+}

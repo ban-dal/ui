@@ -2,7 +2,7 @@
 
 [컴포넌트 문서 보기](https://ui.bandal.dev/)
 
-React 19 이상을 위한 ui-sdk 기반 컴포넌트 패키지와 한국어 문서 사이트입니다. [DESIGN.md](./DESIGN.md)에서 색상과 모션 기준을 확인할 수 있습니다.
+React 19 이상을 위한 Base UI 기반 컴포넌트 패키지와 한국어 문서 사이트입니다. [DESIGN.md](./DESIGN.md)에서 색상과 모션 기준을 확인할 수 있습니다.
 
 ## 로컬 실행
 
@@ -37,7 +37,7 @@ export function Schedule() {
 }
 ```
 
-앱 진입점에서 스타일을 한 번 불러옵니다. 별도 Tailwind 설치가 필요 없고 글꼴은 앱에서 상속합니다. 제공 CSS에는 ui-sdk 기본 스타일이 포함되며 일부 기본 HTML 요소와 data-slot도 대상으로 합니다. 라이트와 다크를 자동 선택하며 루트의 color-scheme으로 고정할 수 있습니다. light-dark()가 지원되는 최신 브라우저를 대상으로 합니다.
+앱 진입점에서 스타일을 한 번 불러옵니다. 별도 Tailwind 설치가 필요 없고 글꼴은 앱에서 상속합니다. 제공 CSS는 컴포넌트의 data-slot을 대상으로 하며 최소한의 초기화 스타일을 포함합니다. 라이트와 다크를 자동 선택하며 루트의 color-scheme으로 고정할 수 있습니다. light-dark()가 지원되는 최신 브라우저를 대상으로 합니다.
 
 ## 설치한 앱에서 AI 개발 가이드 사용
 
@@ -54,7 +54,7 @@ UI를 작성하거나 수정할 때 먼저 `node_modules/@ban-dal/ui/dist/docs/R
 
 ## 구성
 
-- `src/index.ts`는 패키지 공개 진입점입니다. Button, Input, Combobox, EmailInput, DateField, RichTextEditor는 프로젝트 전용 API입니다. 나머지 조합형 부품은 ui-sdk의 공개 API를 그대로 내보내며 공통 테마를 사용합니다.
+- `src/index.ts`는 패키지 공개 진입점입니다. Button, Select, Dialog, Toast 같은 기본 부품은 Base UI에 테마와 `data-slot`을 더한 것이며 속성 이름은 Base UI를 따릅니다. Calendar, DatePicker, Tree, TokenInput, FileInput, ColorPicker, Resizable, Carousel, Pagination, Timeline, Rating처럼 Base UI에 없는 부품은 이 저장소에서 구현합니다. HoverCard, Menubar, NavigationMenu, ContextMenu, ScrollArea, Meter, Separator, Toolbar도 내보내며 사용법은 Base UI 문서와 같습니다.
 - `src/styles`에 테마와 공통 상태가 있고 전용 컴포넌트는 CSS Module을 사용합니다. Input의 기본 경계는 낮은 대비를 사용하므로 라벨과 편집 단서를 제공합니다.
 - `src/examples`의 기본 예제와 `src/docs/examples`의 추가 예제는 미리보기와 사용 코드에 함께 쓰입니다. `src/catalog.ts`에 기본 설명을, `src/docs/content.ts`에 분류, 키보드 조작과 예제를 등록합니다. `src/docs/guides.ts`에서 가이드와 패턴을 관리합니다. `scripts/api.mjs`가 개발 서버 시작과 빌드 전에 속성 표를 생성합니다.
 - DateField는 ISO 날짜 하나를 입력받습니다. 범위는 DatePicker 조합으로 구현합니다. RichTextEditor는 Tiptap 기반이며 초기값과 변경 결과에 JSON을 사용합니다. 저장과 서버 검증은 앱에서 담당합니다.

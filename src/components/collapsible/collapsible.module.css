@@ -1,0 +1,13 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .trigger {
+    display: inline-flex;
+    width: auto;
+    min-height: 32px;
+    @media (pointer: coarse) {
+      min-height: 44px;
+    }
+  }
+}

@@ -4,10 +4,10 @@ export default function Example() {
     <>
       <Field>
         <FieldLabel>인증번호</FieldLabel>
-        <OTPInput maxLength={4}>
+        <OTPInput length={4}>
           <OTPInputGroup>
             {[0, 1, 2, 3].map((index) => (
-              <OTPInputSlot key={index} index={index} />
+              <OTPInputSlot key={index} aria-label={index ? index + 1 + "번째 자리" : undefined} />
             ))}
           </OTPInputGroup>
         </OTPInput>

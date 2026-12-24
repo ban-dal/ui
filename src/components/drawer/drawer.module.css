@@ -1,0 +1,123 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: var(--ui-overlay);
+    opacity: calc(1 - var(--drawer-swipe-progress, 0));
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity var(--transition-duration-drawer) var(--ease-drawer);
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+      }
+      &[data-swiping] {
+        transition: none;
+      }
+    }
+  }
+  .viewport {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    &[data-side="top"] {
+      align-items: flex-start;
+    }
+    /* 방향은 물리적인 가장자리이므로 RTL에서도 바뀌지 않는다. */
+    &:is([data-side="left"], [data-side="right"]) {
+      align-items: stretch;
+      direction: ltr;
+    }
+    &[data-side="left"] {
+      justify-content: flex-start;
+    }
+    &[data-side="right"] {
+      justify-content: flex-end;
+    }
+  }
+  /* 패널은 손가락을 그대로 따라오고, 놓으면 남은 거리를 이어서 움직인다. */
+  .content {
+    /* 튕기듯 끌어당겨도 화면 가장자리와 벌어지지 않게 바깥으로 이어지는 여분 */
+    --bleed: 3rem;
+    --away: 0 calc(100% - var(--bleed));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-background);
+    box-shadow: var(--ui-shadow);
+    transform: translate(var(--drawer-swipe-movement-x, 0px), var(--drawer-swipe-movement-y, 0px));
+    &:is([data-side="top"], [data-side="bottom"]) {
+      max-width: 32rem;
+      max-height: calc(85dvh + var(--bleed));
+    }
+    &[data-side="bottom"] {
+      margin-block-end: calc(var(--bleed) * -1);
+      padding-block-end: var(--bleed);
+      border-radius: var(--radius-surface) var(--radius-surface) 0 0;
+    }
+    &[data-side="top"] {
+      --away: 0 calc(-100% + var(--bleed));
+      margin-block-start: calc(var(--bleed) * -1);
+      padding-block-start: var(--bleed);
+      border-radius: 0 0 var(--radius-surface) var(--radius-surface);
+    }
+    &:is([data-side="left"], [data-side="right"]) {
+      width: calc(min(20rem, 85vw) + var(--bleed));
+    }
+    &[data-side="left"] {
+      --away: calc(-100% + var(--bleed)) 0;
+      margin-left: calc(var(--bleed) * -1);
+      padding-left: var(--bleed);
+    }
+    &[data-side="right"] {
+      --away: calc(100% - var(--bleed)) 0;
+      margin-right: calc(var(--bleed) * -1);
+      padding-right: var(--bleed);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        transform var(--transition-duration-drawer) var(--ease-drawer),
+        translate var(--transition-duration-drawer) var(--ease-drawer);
+      &:is([data-starting-style], [data-ending-style]) {
+        translate: var(--away);
+      }
+      &[data-ending-style] {
+        transition-duration: calc(var(--drawer-swipe-strength, 1) * 280ms);
+      }
+      &[data-swiping] {
+        transition: none;
+        user-select: none;
+      }
+    }
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    padding: 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--ui-background);
+    color: var(--ui-foreground);
+    font-size: var(--ui-font-size);
+    line-height: var(--ui-line-height);
+  }
+  .handle {
+    flex-shrink: 0;
+    align-self: center;
+    width: 36px;
+    height: 4px;
+    margin-block: -8px 0;
+    border-radius: 99px;
+    background: var(--ui-input);
+  }
+}

@@ -2,9 +2,9 @@ import { useState } from "react"
 import { describe, expect, test, vi } from "vitest"
 import { userEvent } from "vitest/browser"
 import { render } from "vitest-browser-react"
-import { inputImplementations, type InputProps } from "."
+import { Input, type InputProps } from "."
 
-describe.each(Object.entries(inputImplementations))("Input contract: %s", (_impl, Input) => {
+describe("Input", () => {
   test("typing reports each new value", async () => {
     const onValueChange = vi.fn()
     const screen = await render(<Input aria-label="Name" onValueChange={onValueChange} />)
@@ -43,8 +43,12 @@ describe.each(Object.entries(inputImplementations))("Input contract: %s", (_impl
         <Input aria-label="Fine" />
       </>,
     )
-    await expect.element(screen.getByRole("textbox", { name: "Wrong" })).toHaveAttribute("aria-invalid", "true")
-    await expect.element(screen.getByRole("textbox", { name: "Fine" })).not.toHaveAttribute("aria-invalid")
+    await expect
+      .element(screen.getByRole("textbox", { name: "Wrong" }))
+      .toHaveAttribute("aria-invalid", "true")
+    await expect
+      .element(screen.getByRole("textbox", { name: "Fine" }))
+      .not.toHaveAttribute("aria-invalid")
   })
 
   test("disabled leaves the tab order", async () => {
@@ -77,7 +81,14 @@ describe.each(Object.entries(inputImplementations))("Input contract: %s", (_impl
 
   test("the clear button shows only while there is text, empties it, reports it and returns focus", async () => {
     const onValueChange = vi.fn()
-    const screen = await render(<Input aria-label="Search" clearable clearLabel="Clear search" onValueChange={onValueChange} />)
+    const screen = await render(
+      <Input
+        aria-label="Search"
+        clearable
+        clearLabel="Clear search"
+        onValueChange={onValueChange}
+      />,
+    )
     const input = screen.getByRole("textbox", { name: "Search" })
     const clear = screen.getByRole("button", { name: "Clear search" })
     await expect.element(clear).not.toBeInTheDocument()
@@ -97,7 +108,9 @@ describe.each(Object.entries(inputImplementations))("Input contract: %s", (_impl
       const [value, setValue] = useState("cats")
       return <Input {...props} value={value} onValueChange={setValue} />
     }
-    const screen = await render(<Controlled aria-label="Search" clearable clearLabel="Clear search" />)
+    const screen = await render(
+      <Controlled aria-label="Search" clearable clearLabel="Clear search" />,
+    )
     await screen.getByRole("button", { name: "Clear search" }).click()
     await expect.element(screen.getByRole("textbox", { name: "Search" })).toHaveValue("")
   })
@@ -105,12 +118,28 @@ describe.each(Object.entries(inputImplementations))("Input contract: %s", (_impl
   test("the clear button stays hidden while the input is disabled or read-only", async () => {
     const screen = await render(
       <>
-        <Input aria-label="Disabled" clearable clearLabel="Clear disabled" disabled defaultValue="text" />
-        <Input aria-label="Read only" clearable clearLabel="Clear read only" readOnly defaultValue="text" />
+        <Input
+          aria-label="Disabled"
+          clearable
+          clearLabel="Clear disabled"
+          disabled
+          defaultValue="text"
+        />
+        <Input
+          aria-label="Read only"
+          clearable
+          clearLabel="Clear read only"
+          readOnly
+          defaultValue="text"
+        />
       </>,
     )
     await expect.element(screen.getByRole("textbox", { name: "Read only" })).toHaveValue("text")
-    await expect.element(screen.getByRole("button", { name: "Clear disabled" })).not.toBeInTheDocument()
-    await expect.element(screen.getByRole("button", { name: "Clear read only" })).not.toBeInTheDocument()
+    await expect
+      .element(screen.getByRole("button", { name: "Clear disabled" }))
+      .not.toBeInTheDocument()
+    await expect
+      .element(screen.getByRole("button", { name: "Clear read only" }))
+      .not.toBeInTheDocument()
   })
 })

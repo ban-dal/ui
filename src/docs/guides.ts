@@ -48,7 +48,7 @@ export const guides: Record<string, Guide> = {
       ],
       [
         "상태 표현",
-        "선택값은 무채색으로 유지합니다. 입력 오류에는 수정 방법을 함께 표시하고, 키보드 포커스 표시를 제거하지 마세요.",
+        "기본 버튼은 블루로, 선택값은 무채색으로 표시합니다. 입력 오류에는 수정 방법을 함께 표시하고, 키보드 포커스 표시를 제거하지 마세요.",
       ],
     ],
     links: ["button", "input", "accessibility"],
@@ -98,7 +98,7 @@ export const guides: Record<string, Guide> = {
     sections: [
       [
         "제출 값",
-        "컨트롤의 name을 지정하고 FormData로 값을 읽습니다. Select에서는 보이는 이름과 제출되는 value가 다를 수 있습니다.",
+        "컨트롤의 name을 지정하고 FormData로 값을 읽습니다. Listbox는 폼에 값을 제출하지 않습니다. Select에서는 보이는 이름과 제출되는 value가 다를 수 있습니다.",
       ],
       [
         "오류 처리",
@@ -164,6 +164,22 @@ export const guides: Record<string, Guide> = {
     summary: "현재 저장소의 주요 변경 내역입니다.",
     sections: [
       [
+        "Base UI로 전환",
+        "내부 구현을 ui-sdk에서 Base UI로 바꿨습니다. 부품 이름은 대부분 그대로이고 속성은 Base UI를 따릅니다. 앱에서 ui-sdk를 직접 설치했다면 제거하세요.",
+      ],
+      [
+        "바꿔야 할 코드",
+        "Menu의 onAction은 항목마다 onClick으로, OTPInput의 maxLength는 length로, Tabs의 activation은 TabsList의 activateOnFocus로 옮기세요. Toast는 createToaster 대신 createToastManager를 쓰고 ToastRegion에 toastManager로 전달합니다. Select의 안내 문구는 SelectValue의 placeholder에 지정합니다.",
+      ],
+      [
+        "동작이 달라진 부분",
+        "Select와 Menu의 비활성 항목은 방향키로 포커스를 받지만 선택되지 않습니다. Rating은 1점 단위로만 선택합니다. confirm과 create…Controller 함수, 전역 toast, 단축키 훅은 제공하지 않습니다.",
+      ],
+      [
+        "새 컴포넌트",
+        "Listbox, NumberField, TokenInput, FileInput, ColorPicker, Command, Pagination, Tree, Resizable, Carousel, Timeline 문서를 추가했습니다. Select와 Menu 안에서 항목을 검색할 수도 있습니다.",
+      ],
+      [
         "문서",
         "예제별 코드와 API 속성 링크를 지원합니다. 설치한 패키지의 dist/docs에서도 가이드와 예제를 읽을 수 있습니다.",
       ],
@@ -172,7 +188,7 @@ export const guides: Record<string, Guide> = {
         "Group으로 입력 컨트롤을 연결할 수 있습니다. Calendar는 기본 6주를 표시하며 상단에서 연월을 변경할 수 있습니다.",
       ],
     ],
-    links: ["group", "calendar", "ai"],
+    links: ["select", "menu", "toast", "listbox"],
   },
 }
 const patternNotes: Record<string, [string, string]> = {

@@ -52,7 +52,7 @@ export default defineConfig(({ mode }) => ({
   ],
   optimizeDeps: {
     entries: ["index.html", "src/test/graphite.test.tsx", "src/examples/*.tsx"],
-    include: ["@ui-sdk/react/agent", "@tiptap/react", "@tiptap/starter-kit", "lucide-react"],
+    include: ["@tiptap/react", "@tiptap/starter-kit", "lucide-react"],
   },
   build:
     mode === "library"
@@ -67,7 +67,7 @@ export default defineConfig(({ mode }) => ({
           },
           rolldownOptions: {
             external: (id) =>
-              /^(react(-dom)?|@ui-sdk|@tiptap|@tanstack|lucide-react|es-hangul)(\/|$)/.test(id) &&
+              /^(react(-dom)?|@base-ui|@tiptap|@tanstack|lucide-react|es-hangul)(\/|$)/.test(id) &&
               !id.endsWith(".css"),
           },
         }

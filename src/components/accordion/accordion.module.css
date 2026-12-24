@@ -1,0 +1,23 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .root {
+    width: 100%;
+    max-width: 28rem;
+    border-top: 1px solid var(--ui-border);
+  }
+  .item {
+    border-bottom: 1px solid var(--ui-border);
+  }
+  .header {
+    margin: 0;
+    font: inherit;
+  }
+  /* 아래 여백. padding으로 두면 Base UI가 재는 높이에서 빠져 펼침이 끝날 때 튄다. */
+  .panel::after {
+    display: block;
+    height: 16px;
+    content: "";
+  }
+}

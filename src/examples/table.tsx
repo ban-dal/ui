@@ -28,7 +28,8 @@ export default function Example(props: Pick<TableProps, "variant" | "size" | "st
             <Checkbox
               className="flex"
               aria-label="전체 주문 선택"
-              checked={selected.length && !all ? "indeterminate" : all}
+              checked={all}
+              indeterminate={selected.length > 0 && !all}
               onCheckedChange={(checked) => setSelected(checked ? orders.map((o) => o.id) : [])}
             >
               <CheckboxIndicator>

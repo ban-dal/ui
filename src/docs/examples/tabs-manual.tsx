@@ -2,8 +2,8 @@ import { Tabs, TabsList, TabsTab, TabsPanel } from "../../index"
 export default function Example() {
   return (
     <>
-      <Tabs activation="manual" defaultValue="a">
-        <TabsList aria-label="일정">
+      <Tabs defaultValue="a">
+        <TabsList aria-label="일정" activateOnFocus={false}>
           <TabsTab value="a">예정</TabsTab>
           <TabsTab value="b">완료</TabsTab>
         </TabsList>

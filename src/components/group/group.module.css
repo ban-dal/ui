@@ -22,7 +22,7 @@
     &:has(
       > :focus-visible:not([data-slot="button"]),
       > :not(button) :focus-visible,
-      [data-slot="select-trigger"][data-open]
+      [data-slot="select-trigger"][data-popup-open]
     ) {
       --edge: var(--border-color-focus);
       outline: 2px solid var(--edge);
@@ -34,7 +34,7 @@
       background: var(--background-color-error-subtle);
     }
 
-    /* Only style the control surfaces. SDK popup and form parts share this parent. */
+    /* Only style the control surfaces. Hidden form inputs share this parent. */
     &
       > :is(
         [data-slot="select-trigger"],
@@ -59,12 +59,9 @@
       max-width: 50%;
       gap: 6px;
       &:focus-visible,
-      &[data-open] {
+      &[data-popup-open] {
         background-color: color-mix(in srgb, currentColor 8%, transparent);
       }
-    }
-    & > [data-slot="select-content"]:not([data-presentation="sheet"]) {
-      min-width: min(max(7rem, var(--anchor-width)), var(--available-width));
     }
     & > [data-slot="button"] {
       flex: none;

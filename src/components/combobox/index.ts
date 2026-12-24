@@ -1,4 +1,2 @@
-import { Combobox } from "./combobox"
-export { Combobox }
-export const comboboxImplementations = { "ui-sdk": Combobox }
+export { Combobox } from "./combobox"
 export * from "./types"

@@ -1,0 +1,32 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .root {
+    display: flex;
+    flex-direction: column;
+    width: 22rem;
+    max-width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--radius-surface);
+    background: var(--ui-background);
+    color: var(--ui-foreground);
+    font-size: var(--ui-font-size);
+  }
+  .input {
+    height: 44px;
+    padding-inline: 14px;
+  }
+  .list {
+    max-height: 18rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    &:not(:empty) {
+      padding: 4px;
+    }
+  }
+  .empty:not(:empty) {
+    padding: 14px;
+  }
+}

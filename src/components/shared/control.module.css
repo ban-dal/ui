@@ -1,0 +1,122 @@
+/* 여러 컴포넌트가 함께 쓰는 버튼과 선택 상자. 하위 레이어에 있어 각 컴포넌트의 규칙이 항상 이긴다. */
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components.base {
+  /* 트리거, 닫기, 토글처럼 버튼 모양인 부품 */
+  .button {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding-inline: 12px;
+    border: 1px solid var(--ui-input);
+    border-radius: var(--ui-radius);
+    background: var(--ui-background);
+    color: var(--ui-foreground);
+    font: inherit;
+    font-size: var(--ui-font-size);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    @media (hover: hover) {
+      &:hover:not([data-disabled]) {
+        background: var(--ui-muted);
+      }
+    }
+    /* Button처럼 누르는 동안 투명한 레이어를 덮는다. */
+    &:active:not([data-disabled]) {
+      background-image: linear-gradient(color-mix(in srgb, currentColor 12.5%, transparent) 0 0);
+    }
+    &[data-disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    &[aria-label]:has(> svg:only-child, > [data-slot$="-icon"]:only-child) {
+      width: 32px;
+      padding: 0;
+    }
+  }
+
+  /* 다른 부품 안에 놓는 테두리 없는 아이콘 버튼 */
+  .iconButton {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ui-muted-foreground);
+    cursor: pointer;
+    @media (hover: hover) {
+      &:hover:not([data-disabled]) {
+        background: var(--ui-muted);
+        color: var(--ui-foreground);
+      }
+    }
+    &[data-disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    /* 보이는 크기는 그대로 두고 누를 수 있는 영역만 44px로 넓힌다. */
+    @media (pointer: coarse) {
+      position: relative;
+      &::after {
+        position: absolute;
+        inset: min(0px, calc((100% - 44px) / 2));
+        content: "";
+      }
+    }
+  }
+
+  /* Checkbox와 Radio의 상자 */
+  .choice {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    padding: 0;
+    border: 1px solid var(--ui-input);
+    border-radius: calc(var(--ui-radius) / 2);
+    background: var(--ui-background);
+    color: var(--ui-primary-foreground);
+    cursor: pointer;
+    &[data-disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    &[data-invalid] {
+      border-color: var(--border-color-error);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        background-color 120ms var(--ease-out),
+        border-color 120ms var(--ease-out);
+    }
+  }
+  .choiceGroup {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+@layer components {
+  .touch {
+    @media (pointer: coarse) {
+      min-inline-size: 44px;
+      min-block-size: 44px;
+    }
+  }
+}

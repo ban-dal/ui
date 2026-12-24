@@ -1,0 +1,151 @@
+/* 팝업의 표면과 목록 항목. 하위 레이어에 있어 각 컴포넌트의 규칙이 항상 이긴다. */
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components.base {
+  .positioner {
+    z-index: 50;
+    outline: none;
+  }
+  .surface {
+    min-width: 10rem;
+    max-height: var(--available-height);
+    margin: 0;
+    padding: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--radius-surface);
+    background: var(--ui-background);
+    box-shadow: var(--ui-shadow);
+    color: var(--ui-foreground);
+    font-size: var(--ui-font-size);
+  }
+  /* 입력창 아래에 같은 너비로 펼치는 목록 */
+  .anchored {
+    width: var(--anchor-width);
+    max-width: var(--available-width);
+  }
+  /* 글을 담는 팝업 */
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: min(20rem, var(--available-width));
+    padding: 16px;
+    line-height: var(--ui-line-height);
+  }
+
+  /* 트리거에서 커지며 나타난다. */
+  .grow {
+    @media (prefers-reduced-motion: no-preference) {
+      transform-origin: var(--transform-origin, center);
+      transition:
+        opacity 160ms ease,
+        scale 160ms var(--ease-out);
+      &:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+        scale: 0.97;
+      }
+      &[data-ending-style] {
+        transition-duration: 120ms;
+      }
+    }
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding-inline: 8px;
+    border-radius: 10px;
+    color: inherit;
+    text-decoration: none;
+    cursor: default;
+    user-select: none;
+    &:is([data-highlighted], [data-popup-open]) {
+      background: var(--ui-muted);
+    }
+    &[data-disabled] {
+      opacity: 0.5;
+    }
+    @media (pointer: coarse) {
+      min-height: 44px;
+    }
+  }
+  .itemIndicator {
+    display: flex;
+    margin-inline-start: auto;
+  }
+  .shortcut {
+    margin-inline-start: auto;
+    color: var(--ui-muted-foreground);
+    font: inherit;
+    font-size: 0.75rem;
+  }
+  .groupLabel {
+    padding: 6px 8px 4px;
+    color: var(--ui-muted-foreground);
+    font-size: 0.75rem;
+  }
+  .separator {
+    height: 1px;
+    margin: 4px -4px;
+    background: var(--ui-border);
+  }
+  /* Base UI는 결과가 있어도 알림 영역을 남겨 두므로 내용이 있을 때만 여백을 준다. */
+  .empty:not(:empty) {
+    padding: 10px 8px;
+    color: var(--ui-muted-foreground);
+    font-size: 0.8125rem;
+  }
+
+  /* 목록 위에 붙는 검색창 */
+  .search {
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    padding-inline: 10px;
+    border: 0;
+    border-bottom: 1px solid var(--ui-border);
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--ui-font-size);
+    &::placeholder {
+      color: var(--text-color-placeholder);
+      opacity: 1;
+    }
+    /* 글자가 16px보다 작으면 iOS가 화면을 확대한다. */
+    @media (pointer: coarse) {
+      height: 44px;
+      font-size: 1rem;
+    }
+  }
+  .surface:has(.search) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    & .search {
+      flex-shrink: 0;
+      margin-block-end: 4px;
+    }
+    & .list {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  }
+}
+
+/* 전역 포커스 링보다 우선해야 하는 규칙 */
+@layer components {
+  /* 배경색만으로는 약하므로 키보드로 옮긴 위치는 외곽선도 표시한다. */
+  .item:focus-visible {
+    outline-offset: -2px;
+  }
+  .search:focus-visible {
+    outline: none;
+  }
+}

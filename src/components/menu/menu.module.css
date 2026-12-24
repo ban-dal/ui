@@ -1,0 +1,21 @@
+@layer theme, base, components, utilities;
+@reference "../../styles/globals.css";
+
+@layer components {
+  .subTrigger::after {
+    margin-inline-start: auto;
+    rotate: -90deg;
+    &:dir(rtl) {
+      rotate: 90deg;
+    }
+  }
+  .checkItem {
+    position: relative;
+    padding-inline-start: calc(16px + 1rem);
+  }
+  .itemIndicator {
+    position: absolute;
+    inset-inline-start: 8px;
+    display: flex;
+  }
+}

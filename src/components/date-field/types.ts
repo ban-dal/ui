@@ -1,5 +1,6 @@
-import type { ComponentProps } from "react"
-import type { DatePicker } from "@ui-sdk/react/date-picker"
-export type DateFieldProps = Omit<ComponentProps<typeof DatePicker>, "children" | "mode"> & {
+import type { DatePickerProps } from "../date-picker"
+
+export interface DateFieldProps extends Omit<DatePickerProps, "children" | "mode"> {
+  /** 날짜 입력창의 접근 가능한 이름입니다. */
   label: string
 }

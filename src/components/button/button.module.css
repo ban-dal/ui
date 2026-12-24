@@ -36,18 +36,46 @@
       filter: none;
       cursor: wait;
     }
+
+    /* 버튼을 덮는 투명한 레이어. 누르는 동안만 나타나므로 색마다 누름색을 정하지 않는다. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: calc(-1 * var(--edge, 0px));
+      border-radius: inherit;
+      background: var(--press-layer, black);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-duration-press) var(--ease-out);
+    }
+    &:active:not([data-disabled], [data-pending])::after {
+      opacity: 0.125;
+      transition-duration: 60ms;
+    }
+  }
+
+  /* 면이 옅거나 없는 버튼은 글자색으로 덮어야 다크 모드에서도 누름이 보인다. */
+  .secondary,
+  .outline,
+  .ghost {
+    --press-layer: currentColor;
+  }
+  /* 레이어가 테두리까지 덮게 한다. */
+  .default,
+  .outline {
+    --edge: 1px;
   }
 
   /* Variants: fill, text, and a hover fill that only applies while idle on devices that hover. */
   .default {
-    --hover-fill: var(--background-color-primary-hover);
-    background-color: var(--background-color-primary);
-    color: var(--text-color-on-primary);
+    --hover-fill: var(--background-color-accent-hover);
+    border: 1px solid transparent;
+    background-color: var(--background-color-accent);
+    color: var(--text-color-on-accent);
   }
 
   .secondary {
     --hover-fill: var(--background-color-secondary-hover);
-    --active-fill: var(--background-color-secondary-active);
     border-color: transparent;
     background-color: var(--background-color-secondary);
     color: var(--text-color-on-secondary);
@@ -56,7 +84,6 @@
   .outline,
   .ghost {
     --hover-fill: color-mix(in srgb, currentColor 6%, transparent);
-    --active-fill: color-mix(in srgb, currentColor 12%, transparent);
     background-color: transparent;
     color: var(--text-color-default);
   }
@@ -120,10 +147,6 @@
       ) {
       background-color: var(--hover-fill);
     }
-  }
-
-  :is(.secondary, .outline, .ghost):active:not([data-disabled], [data-pending]) {
-    background-color: var(--active-fill);
   }
 
   .sm {
@@ -194,21 +217,9 @@
   .button.default {
     &[data-disabled]:not([data-pending]) {
       background: var(--background-color-muted);
-      box-shadow: none;
       border-color: var(--border-color-field);
       color: var(--text-color-muted);
       opacity: 1;
-    }
-    @media (hover: hover) {
-      &:hover:not([data-disabled], [data-pending]) {
-        filter: contrast(0.83);
-      }
-    }
-    background: var(--satin-face);
-    box-shadow: var(--shadow-solid);
-    border: 1px solid var(--background-color-primary);
-    &:active:not([data-disabled], [data-pending]) {
-      box-shadow: inset 0 2px 4px #0003;
     }
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -239,6 +250,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .button,
+    .button::after,
     .label {
       transition: none;
     }

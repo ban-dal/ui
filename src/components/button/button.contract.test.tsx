@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest"
 import { userEvent } from "vitest/browser"
 import { render } from "vitest-browser-react"
-import { buttonImplementations } from "."
+import { Button } from "."
 
 const deferred = () => {
   let resolve!: () => void
@@ -9,7 +9,7 @@ const deferred = () => {
   return { promise, resolve }
 }
 
-describe.each(Object.entries(buttonImplementations))("Button contract: %s", (_impl, Button) => {
+describe("Button", () => {
   test("renders a native button named by its text, type=button, with no disabled state", async () => {
     const screen = await render(<Button>Save</Button>)
     const button = screen.getByRole("button", { name: "Save" })
@@ -42,7 +42,10 @@ describe.each(Object.entries(buttonImplementations))("Button contract: %s", (_im
     await screen.getByRole("button", { name: "Before" }).click()
     await userEvent.tab()
     await expect.element(screen.getByRole("button", { name: "After" })).toHaveFocus()
-    screen.getByRole("button", { name: "Save" }).element().dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))
+    screen
+      .getByRole("button", { name: "Save" })
+      .element()
+      .dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))
     expect(onClick).not.toHaveBeenCalled()
   })
 
