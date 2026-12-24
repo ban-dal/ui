@@ -15,25 +15,45 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* 한 요소로 된 입력창 */
+  /*
+   * 모든 입력 컨트롤의 면과 테두리. 컴포넌트는 크기와 배치만 정하고, 다르게 보여야 하면 아래 변수를 바꾼다.
+   * --field-edge: 테두리 색, --field-ring-offset: 포커스 외곽선 간격
+   */
+  .surface {
+    --field-edge: var(--border-color-field);
+    --field-halo: transparent;
+    border: 1px solid var(--field-edge);
+    border-radius: var(--radius-control);
+    background: var(--background-color-field);
+    color: var(--text-color-field);
+    /* 번짐은 항상 3px이고 색만 바뀌어 상자가 커져 보이지 않는다. */
+    box-shadow:
+      0 0 0 3px var(--field-halo),
+      var(--shadow-xs);
+    transition-property: border-color, box-shadow, background-color;
+    transition-duration: var(--transition-duration-press);
+    transition-timing-function: var(--ease-out);
+  }
+
+  /* 한 요소로 된 입력창의 크기 */
   .input {
     width: 100%;
     min-width: 0;
     min-height: 44px;
     padding-inline: 10px;
-    border: 1px solid var(--border-color-field);
-    border-radius: var(--ui-radius);
-    background: var(--background-color-field);
-    color: var(--text-color-field);
     font: inherit;
     font-size: 1rem;
+    /* .text와 같은 이유로 한 줄 입력에만 적용한다. */
+    &:where(input) {
+      line-height: normal;
+    }
     &::placeholder {
       color: var(--text-color-placeholder);
       opacity: 1;
     }
   }
 
-  /* 여러 입력을 테두리 하나로 묶은 컨트롤 */
+  /* 여러 입력을 한 줄로 묶은 컨트롤의 크기 */
   .frame {
     position: relative;
     display: inline-flex;
@@ -42,29 +62,81 @@
     min-width: 0;
     min-height: 44px;
     padding-inline: 10px;
-    border: 1px solid var(--border-color-field);
-    border-radius: var(--radius-control);
-    background: var(--background-color-field);
-    color: var(--text-color-field);
     font-size: 1rem;
     font-variant-numeric: tabular-nums;
-    &:focus-within {
-      border-color: var(--border-color-focus);
-      background: var(--background-color-field-focus);
-      outline: 2px solid var(--border-color-focus);
-      outline-offset: 2px;
+  }
+
+  /* 표면 안에 놓는 입력. 면과 테두리는 바깥 표면이 그린다. */
+  .text {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    /* 줄 높이를 고정하면 브라우저가 글자 위치를 반올림해 1px쯤 위로 올라간다. */
+    line-height: normal;
+    &::placeholder {
+      color: var(--text-color-placeholder);
+      opacity: 1;
+    }
+    &:disabled {
+      cursor: not-allowed;
     }
   }
 }
 
+/* 상태는 base.css의 포커스 링보다 앞서야 해서 상위 레이어에 둔다. 뒤에 오는 상태가 이긴다. */
 @layer components {
-  .states {
-    &:is([data-invalid], [aria-invalid="true"]) {
-      border-color: var(--border-color-error);
+  /* 포커스와 오류. 표면이 입력 자신이거나 입력을 감싼 요소일 때 모두 적용한다. */
+  .surface {
+    /* 안쪽 버튼은 자기 포커스 링을 쓰므로 입력의 포커스만 따른다. */
+    &:is(
+      :focus-visible,
+      [data-popup-open],
+      :has(input:focus-visible),
+      :has(> :where([data-slot="select-trigger"]):is(:focus-visible, [data-popup-open]))
+    ) {
+      --field-edge: var(--border-color-focus);
+      --field-halo: var(--ring-color-focus);
+      background: var(--background-color-field-focus);
+      outline: 2px solid var(--field-edge);
+      outline-offset: var(--field-ring-offset, 2px);
     }
-    &[data-disabled] {
-      opacity: 0.5;
+    &:is(
+      [data-invalid],
+      [aria-invalid="true"],
+      :has(input[aria-invalid="true"]),
+      :has(> [data-invalid])
+    ) {
+      --field-edge: var(--border-color-error);
+      background: var(--background-color-error-subtle);
+      &:is(:focus-visible, [data-popup-open], :has(input:focus-visible)) {
+        --field-halo: var(--ring-color-error);
+      }
+    }
+  }
+
+  /* 컨트롤 하나의 호버, 읽기 전용, 비활성. 여러 컨트롤을 묶는 Group에는 쓰지 않는다. */
+  .states {
+    @media (hover: hover) {
+      &:where(:hover:not([data-disabled], [data-readonly], :disabled, [readonly])) {
+        --field-edge: var(--border-color-field-hover);
+      }
+    }
+    &:is([data-readonly], [readonly], :has(input[readonly])) {
+      background: var(--background-color-muted);
+    }
+    &:is([data-disabled], :disabled, :has(input:disabled)) {
+      background: var(--background-color-muted);
+      color: var(--text-color-muted);
+      box-shadow: none;
       cursor: not-allowed;
     }
+  }
+
+  .text:is(input:focus-visible) {
+    outline: none;
   }
 }

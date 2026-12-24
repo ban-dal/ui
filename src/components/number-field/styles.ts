@@ -6,8 +6,8 @@ import css from "./number-field.module.css"
 export const numberFieldStyles = {
   root: css.root,
   scrubArea: css.scrubArea,
-  group: cx(field.states, css.group),
+  group: cx(field.surface, field.states, css.group),
   decrement: cx(control.button, css.step),
   increment: cx(control.button, css.step),
-  input: css.input,
+  input: cx(field.text, css.input),
 }

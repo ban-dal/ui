@@ -78,7 +78,7 @@
     --background-color-canvas: light-dark(#f1f2f4, #101114);
     --background-color-surface: light-dark(white, #1c1d21);
     --background-color-muted: light-dark(#eaeaea, #303030);
-    --background-color-field: light-dark(#f2f2f2, #363636);
+    --background-color-field: light-dark(#fff, #363636);
     --background-color-field-focus: light-dark(#fff, #484848);
     --background-color-error-subtle: light-dark(#fff3f2, #402729);
     --background-color-primary: light-dark(#202126, #f6f7fa);
@@ -89,7 +89,7 @@
     --text-color-default: light-dark(#202126, #f6f7fa);
     --text-color-muted: light-dark(#565b66, #c2c6d0);
     --text-color-field: light-dark(#202020, #fafafa);
-    --text-color-placeholder: light-dark(#606060, #c9c9c9);
+    --text-color-placeholder: light-dark(#767676, #b8b8b8);
     --text-color-error: light-dark(#b42318, #ffa69e);
     --text-color-on-primary: light-dark(white, #19191c);
     --text-color-on-secondary: var(--text-color-default);

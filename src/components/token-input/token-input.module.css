@@ -10,25 +10,11 @@
     width: 100%;
     min-height: 44px;
     padding: 6px;
-    border: 1px solid var(--border-color-field);
-    border-radius: var(--radius-control);
-    background: var(--background-color-field);
-    color: var(--text-color-field);
     cursor: text;
-    transition: background-color 120ms ease;
 
-    &:has(:focus-visible) {
-      border-color: var(--border-color-focus);
-      background: var(--background-color-field-focus);
-      outline: 2px solid var(--border-color-focus);
-      outline-offset: 2px;
-    }
-    &:has([aria-invalid="true"]) {
-      border-color: var(--border-color-error);
-    }
-    &[data-disabled] {
-      opacity: 0.5;
-      cursor: not-allowed;
+    &[data-disabled] > :global([data-slot="token-input-token"]) {
+      background: transparent;
+      color: inherit;
     }
     & > :global([data-slot="token-input-token"]) {
       display: inline-flex;
@@ -76,20 +62,10 @@
       }
     }
     & > :global([data-slot="token-input-editor"]) {
-      flex: 1 1 6rem;
-      min-width: 0;
+      flex-basis: 6rem;
       height: 30px;
       padding-inline: 6px;
-      border: 0;
-      outline: none;
-      background: transparent;
-      color: inherit;
-      font: inherit;
       font-size: 1rem;
-      &::placeholder {
-        color: var(--text-color-placeholder);
-        opacity: 1;
-      }
     }
     @media (pointer: coarse) {
       & > :global([data-slot="token-input-token"]) {

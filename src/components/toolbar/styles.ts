@@ -8,6 +8,6 @@ export const toolbarStyles = {
   group: css.group,
   button: cx(control.button, control.touch, css.button),
   link: cx(control.button, css.link),
-  input: cx(field.input, css.input),
+  input: cx(field.surface, field.states, field.input, css.input),
   separator: css.separator,
 }

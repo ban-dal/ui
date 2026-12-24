@@ -118,10 +118,6 @@
       min-width: 0;
       height: 36px;
       padding-inline: 10px;
-      border: 1px solid var(--border-color-field);
-      border-radius: var(--radius-control);
-      background: var(--background-color-field);
-      color: var(--text-color-field);
       font: inherit;
       font-variant-numeric: tabular-nums;
     }

@@ -6,7 +6,7 @@ import css from "./select.module.css"
 
 export const selectStyles = {
   label: field.label,
-  trigger: cx(field.states, glyph.chevron, css.trigger),
+  trigger: cx(field.surface, field.states, glyph.chevron, css.trigger),
   value: css.value,
   clear: css.clear,
   item: cx(popup.item, css.item),

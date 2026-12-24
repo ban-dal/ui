@@ -12,21 +12,12 @@
     max-width: 100%;
     min-height: 44px;
     padding: 8px 10px;
-    border: 1px solid var(--border-color-input);
-    border-radius: 9px;
-    background: var(--background-color-field);
-    color: var(--text-color-field);
+    --field-edge: var(--border-color-input);
     font: inherit;
     font-size: var(--ui-font-size);
     text-align: start;
     cursor: pointer;
     user-select: none;
-    /* Group 안에서는 Group이 테두리를 대신 표시하므로 우선순위를 낮게 둔다. */
-    &:is(:focus-visible, [data-popup-open]):where(:not([data-disabled])) {
-      outline: 2px solid var(--border-color-focus);
-      outline-offset: 2px;
-      background: var(--background-color-field-focus);
-    }
     & .value {
       min-width: 0;
       overflow: hidden;

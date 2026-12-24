@@ -13,8 +13,9 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react"
+import { mergeClassName } from "../shared/class-name"
 import { parseHex, toHex, type HSVA } from "./color"
-import { colorPickerClassName } from "./styles"
+import { colorPickerClassName, colorPickerInputClassName } from "./styles"
 import type { ColorPickerProps, ColorPickerSliderProps, ColorPickerSwatchItemProps } from "./types"
 
 interface State {
@@ -193,6 +194,7 @@ export function ColorPickerInput(
       autoComplete="off"
       disabled={disabled}
       {...props}
+      className={mergeClassName(colorPickerInputClassName, props.className)}
       value={draft ?? hex}
       onValueChange={(text) => {
         setDraft(text)

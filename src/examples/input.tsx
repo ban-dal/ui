@@ -5,7 +5,7 @@ import { Input, Button } from "../index"
 export default function Example(
   options: Pick<ComponentProps<typeof Input>, "size" | "clearable" | "readOnly">,
 ) {
-  const [name, setName] = useState("Design Review")
+  const [name, setName] = useState("")
   const [tried, setTried] = useState(false)
   const id = useId()
   const invalid = name.trim().length < 2
@@ -23,6 +23,7 @@ export default function Example(
           {...options}
           id={id}
           value={name}
+          placeholder="디자인 리뷰"
           endAddon={<Pencil aria-hidden size={16} />}
           invalid={tried && invalid}
           onValueChange={setName}

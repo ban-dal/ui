@@ -108,10 +108,6 @@
       flex: 1 1 0;
       width: 0;
       height: 36px;
-      border-radius: var(--radius-control);
-      background-color: var(--background-color-field);
-      color: var(--text-color-field);
-      border: 1px solid var(--border-color-field);
       font: inherit;
       padding-inline: 6px;
       cursor: pointer;
@@ -146,6 +142,6 @@
   }
   .done {
     width: 36px;
-    background: var(--background-color-field);
+    background: var(--background-color-secondary);
   }
 }

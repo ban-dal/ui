@@ -11,10 +11,5 @@
       max-height: 60vh;
       resize: none;
     }
-    &:focus-visible {
-      border-color: var(--border-color-focus);
-      background: var(--background-color-field-focus);
-      outline-color: var(--border-color-focus);
-    }
   }
 }

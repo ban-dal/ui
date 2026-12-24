@@ -3,7 +3,7 @@ import { X } from "lucide-react"
 import { useRef, useState, type KeyboardEvent } from "react"
 import { announce } from "../shared/announce"
 import { useControlled } from "../shared/use-controlled"
-import { tokenInputClassName } from "./styles"
+import { tokenInputClassName, tokenInputEditorClassName } from "./styles"
 import { addTokens } from "./tokens"
 import type { TokenInputProps } from "./types"
 
@@ -115,6 +115,7 @@ export function TokenInput({
         {...props}
         ref={input}
         data-slot="token-input-editor"
+        className={tokenInputEditorClassName}
         aria-invalid={invalid || props["aria-invalid"] || undefined}
         disabled={disabled}
         readOnly={readOnly}

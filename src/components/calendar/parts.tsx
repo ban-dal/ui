@@ -81,6 +81,7 @@ export function CalendarYearSelect(props: ComponentPropsWithRef<"select">) {
       value={current.year}
       onChange={(event) => show(toISO(Number(event.target.value), current.month, 1))}
       {...props}
+      className={mergeClassName(css.select, props.className)}
     >
       {Array.from({ length: last - first + 1 }, (_, index) => (
         <option key={index} value={first + index}>
@@ -101,6 +102,7 @@ export function CalendarMonthSelect(props: ComponentPropsWithRef<"select">) {
       value={current.month}
       onChange={(event) => show(toISO(current.year, Number(event.target.value), 1))}
       {...props}
+      className={mergeClassName(css.select, props.className)}
     >
       {Array.from({ length: 12 }, (_, index) => {
         const first = toISO(current.year, index + 1, 1)

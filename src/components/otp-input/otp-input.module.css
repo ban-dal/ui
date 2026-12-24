@@ -18,10 +18,10 @@
     min-width: 0;
     height: 44px;
     padding: 0;
-    border: 1px solid var(--ui-input);
+    --field-edge: var(--border-color-input);
+    --field-ring-offset: -2px;
     border-radius: 0;
-    background: var(--background-color-field);
-    color: var(--text-color-field);
+    box-shadow: none;
     font: inherit;
     font-size: 1rem;
     font-variant-numeric: tabular-nums;
@@ -39,16 +39,6 @@
     }
     &:focus {
       z-index: 1;
-      border-color: var(--border-color-focus);
-      background: var(--background-color-field-focus);
-      outline: 2px solid var(--border-color-focus);
-      outline-offset: -2px;
-    }
-    &[data-invalid] {
-      border-color: var(--border-color-error);
-    }
-    &[data-disabled] {
-      opacity: 0.5;
     }
   }
   .separator {

@@ -166,7 +166,7 @@ export function SegmentedInput({
           aria-labelledby={named ? undefined : labelledBy || undefined}
           aria-describedby={describedBy}
           {...props}
-          className={mergeClassName(cx(field.frame, field.states), props.className)}
+          className={mergeClassName(cx(field.surface, field.states, field.frame), props.className)}
           ref={(node) => {
             root.current = node
             if (typeof ref === "function") return ref(node)

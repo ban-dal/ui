@@ -1,5 +1,6 @@
 import { cx } from "../shared/class-name"
 import control from "../shared/control.module.css"
+import field from "../shared/field.module.css"
 import css from "./calendar.module.css"
 
 export const calendarStyles = {
@@ -9,6 +10,7 @@ export const calendarStyles = {
   weekday: css.weekday,
   day: css.day,
   header: css.header,
+  select: cx(field.surface, field.states),
   hidden: css.hidden,
   trigger: css.trigger,
   done: css.done,

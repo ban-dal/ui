@@ -36,10 +36,12 @@
 | 기본 버튼 호버 | `--background-color-accent-hover` | #1D55D3 | #3464CF |
 | 기본 버튼 글자 | `--text-color-on-accent` | #FFFFFF | #FFFFFF |
 | 입력 글자 | `--text-color-field` | #202020 | #FAFAFA |
-| 입력 면 | `--background-color-field` | #F2F2F2 | #363636 |
+| 입력 안내 문구 | `--text-color-placeholder` | #767676 | #B8B8B8 |
+| 입력 면 | `--background-color-field` | #FFFFFF | #363636 |
 | 활성 입력 면 | `--background-color-field-focus` | #FFFFFF | #484848 |
 | Input 기본 경계 | `--border-color-field` | #CACACA | #555555 |
 | Select 경계 및 고대비 Input | `--border-color-input` | #858585 | #8C8C8C |
+| 읽기 전용, 비활성 입력 면 | `--background-color-muted` | #EAEAEA | #303030 |
 | Input 오류 경계와 링 | `--border-color-field-error` | #B42318 | #FFA69E |
 | Input 오류 면 | `--background-color-field-error` | #FFF3F2 | #402729 |
 | 입력 포커스 링과 커서 | `--outline-color-field-focus` | #303030 | #EEEEEE |
